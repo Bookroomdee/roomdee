@@ -189,22 +189,25 @@ proxy.ts                      # Unified middleware: auth + i18n + rate limiting
 | `/[locale]/dashboard`       | Host dashboard |
 | `/[locale]/admin/dashboard` | Admin panel    |
 
+## Documentation
+
+| Document                                                                   | Description                                                                             |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Good Practices](docs/good-practices.md)                                   | Branching, commits, TypeScript, DB, and security conventions — read before contributing |
+| [Team Workflow](docs/superpowers/specs/2026-03-28-team-workflow-design.md) | Sprints, standups, PR process, and CI pipeline                                          |
+| [Security Guidelines](docs/security-guidelines.md)                         | Security requirements across all platform layers                                        |
+| [Tech Stack Guide](docs/tech-stack-guide.md)                               | Why each technology was chosen                                                          |
+| [ER Diagram](docs/er-diagram.md)                                           | Database schema and table relationships                                                 |
+| [Service Costs](docs/service-costs.md)                                     | Pricing and cost estimates for all third-party services                                 |
+
 ## Contributing
 
-Before writing any code, read these docs in order:
+1. Branch off the current sub-project branch: `feat/your-feature-name`
+2. Open a PR when ready and tag a teammate for review
+3. 1 approval required — CI build must pass before merging
+4. Never commit directly to `main`
 
-| Doc                                                                                                                      | Purpose                                                      |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| [`docs/good-practices.md`](docs/good-practices.md)                                                                       | Branching, commits, TypeScript, DB, and security conventions |
-| [`docs/superpowers/specs/2026-03-28-team-workflow-design.md`](docs/superpowers/specs/2026-03-28-team-workflow-design.md) | Team workflow — sprints, standups, PRs, CI                   |
-| [`docs/security-guidelines.md`](docs/security-guidelines.md)                                                             | Security requirements across all layers                      |
-
-**Workflow summary:**
-
-- Branch off the current sub-project branch for every feature (`feat/your-feature-name`)
-- Open a PR when ready, tag a teammate for review
-- 1 approval required before merging
-- CI runs `next build` automatically on every PR — it must pass
+Read [Good Practices](docs/good-practices.md) and [Team Workflow](docs/superpowers/specs/2026-03-28-team-workflow-design.md) before writing any code.
 
 ## Environment Variables
 
