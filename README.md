@@ -12,22 +12,22 @@ A two-sided marketplace similar to Traveloka/Airbnb:
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16 + Turbopack |
-| Styling | Tailwind CSS |
-| Database | Supabase (Postgres + PostGIS) |
-| ORM | Drizzle ORM |
-| Auth | Supabase Auth |
-| Caching / Rate limiting | Upstash Redis |
-| Image storage | Supabase Storage |
-| Payments (Thai) | Opn Payments — PromptPay, TrueMoney, Thai cards |
-| Payments (International) | Stripe |
-| Email | Resend + React Email |
-| Maps | Leaflet + OpenStreetMap |
-| i18n | next-intl (URL-based: `/th/`, `/en/`) |
-| Bot protection | Cloudflare Turnstile |
-| Deployment | Vercel |
+| Layer                    | Technology                                      |
+| ------------------------ | ----------------------------------------------- |
+| Framework                | Next.js 16 + Turbopack                          |
+| Styling                  | Tailwind CSS                                    |
+| Database                 | Supabase (Postgres + PostGIS)                   |
+| ORM                      | Drizzle ORM                                     |
+| Auth                     | Supabase Auth                                   |
+| Caching / Rate limiting  | Upstash Redis                                   |
+| Image storage            | Supabase Storage                                |
+| Payments (Thai)          | Opn Payments — PromptPay, TrueMoney, Thai cards |
+| Payments (International) | Stripe                                          |
+| Email                    | Resend + React Email                            |
+| Maps                     | Leaflet + OpenStreetMap                         |
+| i18n                     | next-intl (URL-based: `/th/`, `/en/`)           |
+| Bot protection           | Cloudflare Turnstile                            |
+| Deployment               | Vercel                                          |
 
 ## Prerequisites
 
@@ -110,17 +110,17 @@ Open [http://localhost:3000](http://localhost:3000) — it will redirect to [htt
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start dev server with Turbopack |
-| `npm run build` | Build for production |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+| Command               | Description                                  |
+| --------------------- | -------------------------------------------- |
+| `npm run dev`         | Start dev server with Turbopack              |
+| `npm run build`       | Build for production                         |
+| `npm run start`       | Start production server                      |
+| `npm run lint`        | Run ESLint                                   |
 | `npm run db:generate` | Generate Drizzle migration files from schema |
-| `npm run db:push` | Push schema to database (dev) |
-| `npm run db:migrate` | Run migrations (production) |
-| `npm run db:studio` | Open Drizzle Studio to browse the database |
-| `npm run db:seed` | Seed amenities data |
+| `npm run db:push`     | Push schema to database (dev)                |
+| `npm run db:migrate`  | Run migrations (production)                  |
+| `npm run db:studio`   | Open Drizzle Studio to browse the database   |
+| `npm run db:seed`     | Seed amenities data                          |
 
 ## Project Structure
 
@@ -164,40 +164,57 @@ proxy.ts                      # Unified middleware: auth + i18n + rate limiting
 
 25 tables across these domains:
 
-| Domain | Tables |
-|---|---|
-| Auth | `users`, `user_roles`, `host_profiles` |
-| Properties | `properties`, `property_translations`, `property_photos`, `amenities`, `amenity_translations`, `property_amenities` |
-| Room types | `room_types`, `room_type_translations`, `room_type_photos` |
-| Pricing | `room_type_pricing`, `seasonal_pricing`, `pricing_suggestions` |
-| Availability | `availability` |
-| Bookings | `bookings`, `payment_schedule` |
-| Payments | `transactions`, `payouts` |
-| Promotions | `promotions` |
-| Reviews | `reviews` |
-| Messaging | `conversations`, `messages` |
-| Audit | `audit_log` |
+| Domain       | Tables                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `users`, `user_roles`, `host_profiles`                                                                              |
+| Properties   | `properties`, `property_translations`, `property_photos`, `amenities`, `amenity_translations`, `property_amenities` |
+| Room types   | `room_types`, `room_type_translations`, `room_type_photos`                                                          |
+| Pricing      | `room_type_pricing`, `seasonal_pricing`, `pricing_suggestions`                                                      |
+| Availability | `availability`                                                                                                      |
+| Bookings     | `bookings`, `payment_schedule`                                                                                      |
+| Payments     | `transactions`, `payouts`                                                                                           |
+| Promotions   | `promotions`                                                                                                        |
+| Reviews      | `reviews`                                                                                                           |
+| Messaging    | `conversations`, `messages`                                                                                         |
+| Audit        | `audit_log`                                                                                                         |
 
 ## Routes
 
-| URL | Description |
-|---|---|
-| `/th` or `/en` | Homepage |
-| `/[locale]/login` | Login |
-| `/[locale]/register` | Register |
-| `/[locale]/callback` | OAuth callback |
-| `/[locale]/dashboard` | Host dashboard |
-| `/[locale]/admin/dashboard` | Admin panel |
+| URL                         | Description    |
+| --------------------------- | -------------- |
+| `/th` or `/en`              | Homepage       |
+| `/[locale]/login`           | Login          |
+| `/[locale]/register`        | Register       |
+| `/[locale]/callback`        | OAuth callback |
+| `/[locale]/dashboard`       | Host dashboard |
+| `/[locale]/admin/dashboard` | Admin panel    |
+
+## Contributing
+
+Before writing any code, read these docs in order:
+
+| Doc                                                                                                                      | Purpose                                                      |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [`docs/good-practices.md`](docs/good-practices.md)                                                                       | Branching, commits, TypeScript, DB, and security conventions |
+| [`docs/superpowers/specs/2026-03-28-team-workflow-design.md`](docs/superpowers/specs/2026-03-28-team-workflow-design.md) | Team workflow — sprints, standups, PRs, CI                   |
+| [`docs/security-guidelines.md`](docs/security-guidelines.md)                                                             | Security requirements across all layers                      |
+
+**Workflow summary:**
+
+- Branch off the current sub-project branch for every feature (`feat/your-feature-name`)
+- Open a PR when ready, tag a teammate for review
+- 1 approval required before merging
+- CI runs `next build` automatically on every PR — it must pass
 
 ## Environment Variables
 
 See `.env.example` for the full list. Required for local development:
 
-| Variable | Where to get it |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → Settings → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase dashboard → Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase dashboard → Settings → API |
-| `DATABASE_URL` | Supabase dashboard → Settings → Database → Connection string (use the pooler URL) |
-| `UPSTASH_REDIS_REST_URL` | Upstash dashboard → your Redis database |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash dashboard → your Redis database |
+| Variable                        | Where to get it                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase dashboard → Settings → API                                               |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase dashboard → Settings → API                                               |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase dashboard → Settings → API                                               |
+| `DATABASE_URL`                  | Supabase dashboard → Settings → Database → Connection string (use the pooler URL) |
+| `UPSTASH_REDIS_REST_URL`        | Upstash dashboard → your Redis database                                           |
+| `UPSTASH_REDIS_REST_TOKEN`      | Upstash dashboard → your Redis database                                           |
