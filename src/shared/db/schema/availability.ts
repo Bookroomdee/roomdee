@@ -8,7 +8,7 @@ export const availability = pgTable("availability", {
     .references(() => roomTypes.id, { onDelete: "cascade" }),
   date: date("date").notNull(),
   availableCount: integer("available_count").notNull().default(0),
-  status: text("status", { enum: ["available", "blocked"] })
+  status: text("status", { enum: ["available", "blocked", "booked"] })
     .notNull()
     .default("available"),
   source: text("source", { enum: ["platform", "channex"] })

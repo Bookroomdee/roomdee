@@ -1,11 +1,39 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { eq, and } from "drizzle-orm";
+import { createClient } from "@/shared/lib/supabase/server";
+import { db } from "@/shared/db";
+import { userRoles } from "@/shared/db/schema/user";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  const t = useTranslations("admin");
+  const { locale } = await params;
+
+  // Server-side auth guard — defence-in-depth on top of proxy enforcement
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect(`/${locale}/login`);
+  }
+
+  const adminRole = await db
+    .select()
+    .from(userRoles)
+    .where(and(eq(userRoles.userId, user.id), eq(userRoles.role, "admin")));
+
+  if (adminRole.length === 0) {
+    redirect(`/${locale}`);
+  }
+
+  const t = await getTranslations("admin");
 
   return (
     <div className="min-h-screen flex">
