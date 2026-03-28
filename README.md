@@ -1,4 +1,4 @@
-# StayHub
+# RoomDee
 
 A property booking marketplace for Thailand. Guests search and book hotels, resorts, condos, and rental houses for short or long stays. The platform serves both Thai and international travelers with bilingual support (Thai + English) and dual payment processing.
 
