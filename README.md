@@ -44,7 +44,7 @@ Payment, email, and other service credentials are optional for local development
 ```bash
 git clone <repo-url>
 cd startupProject
-npm install
+pnpm install
 ```
 
 **2. Set up environment variables**
@@ -86,8 +86,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 **4. Run database migrations**
 
 ```bash
-npm run db:generate   # generate migration files from schema
-npm run db:push       # apply schema to your Supabase database
+pnpm db:generate   # generate migration files from schema
+pnpm db:push       # apply schema to your Supabase database
 ```
 
 Then apply the custom SQL constraints (PostGIS column, indexes, triggers) by copying `src/shared/db/migrations/0001_custom_constraints.sql` and running it in the Supabase SQL editor.
@@ -95,7 +95,7 @@ Then apply the custom SQL constraints (PostGIS column, indexes, triggers) by cop
 **5. Seed the database**
 
 ```bash
-npm run db:seed
+pnpm db:seed
 ```
 
 This inserts the default amenities (Wi-Fi, pool, parking, kitchen, etc.) with Thai and English translations.
@@ -103,24 +103,24 @@ This inserts the default amenities (Wi-Fi, pool, parking, kitchen, etc.) with Th
 **6. Start the development server**
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) — it will redirect to [http://localhost:3000/th](http://localhost:3000/th) (Thai is the default locale).
 
 ## Available Scripts
 
-| Command               | Description                                  |
-| --------------------- | -------------------------------------------- |
-| `npm run dev`         | Start dev server with Turbopack              |
-| `npm run build`       | Build for production                         |
-| `npm run start`       | Start production server                      |
-| `npm run lint`        | Run ESLint                                   |
-| `npm run db:generate` | Generate Drizzle migration files from schema |
-| `npm run db:push`     | Push schema to database (dev)                |
-| `npm run db:migrate`  | Run migrations (production)                  |
-| `npm run db:studio`   | Open Drizzle Studio to browse the database   |
-| `npm run db:seed`     | Seed amenities data                          |
+| Command            | Description                                  |
+| ------------------ | -------------------------------------------- |
+| `pnpm dev`         | Start dev server with Turbopack              |
+| `pnpm build`       | Build for production                         |
+| `pnpm start`       | Start production server                      |
+| `pnpm lint`        | Run ESLint                                   |
+| `pnpm db:generate` | Generate Drizzle migration files from schema |
+| `pnpm db:push`     | Push schema to database (dev)                |
+| `pnpm db:migrate`  | Run migrations (production)                  |
+| `pnpm db:studio`   | Open Drizzle Studio to browse the database   |
+| `pnpm db:seed`     | Seed amenities data                          |
 
 ## Project Structure
 
