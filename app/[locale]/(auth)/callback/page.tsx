@@ -1,25 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/shared/lib/i18n/routing";
 import { createClient } from "@/shared/lib/supabase/client";
 
+function isValidNext(path: string | null): path is string {
+  if (!path) return false;
+  return path.startsWith("/") && !path.includes("//");
+}
+
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const params = useParams();
-  const locale = (params.locale as string) ?? "th";
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next");
 
   useEffect(() => {
     const supabase = createClient();
     const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN") {
-        // useRouter from i18n routing prepends the current locale automatically
-        router.push("/");
+        router.push(isValidNext(nextPath) ? nextPath : "/");
       }
     });
     return () => subscription.subscription.unsubscribe();
-  }, [router, locale]);
+  }, [router, nextPath]);
 
   return <p>Completing login...</p>;
 }
