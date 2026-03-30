@@ -2,7 +2,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/shared/lib/i18n/routing";
 import { updateSession } from "@/shared/lib/supabase/proxy";
 import { rateLimit, getRateLimitKey } from "@/shared/middleware/rate-limit";
-import { getRequiredRole } from "@/shared/middleware/auth";
+import { getRequiredRole, isAuthRoute } from "@/shared/middleware/auth";
 import { type NextRequest, NextResponse } from "next/server";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -37,10 +37,17 @@ export async function proxy(request: NextRequest) {
   if (requiredRole && !user) {
     const locale = pathname.split("/")[1] ?? routing.defaultLocale;
     const loginUrl = new URL(`/${locale}/login`, request.url);
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // 4. i18n locale routing
+  // 4. Redirect authenticated users away from auth routes (login, register, etc.)
+  if (isAuthRoute(pathname) && user) {
+    const locale = pathname.split("/")[1] ?? routing.defaultLocale;
+    return NextResponse.redirect(new URL(`/${locale}`, request.url));
+  }
+
+  // 5. i18n locale routing
   const intlResponse = intlMiddleware(request);
 
   // Merge Supabase session cookies into intl response
