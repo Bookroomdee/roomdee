@@ -63,9 +63,9 @@ Backlog → This Week → In Progress → In Review → Done
 
 | Day     | Activity                                                         | Duration     |
 | ------- | ---------------------------------------------------------------- | ------------ |
-| Monday  | Sprint kickoff — lead assigns issues, moves cards to "This Week" | 30 min       |
-| Tue–Thu | Async standup in group chat — Done / Doing / Blocked             | 3 lines each |
-| Friday  | Sprint retro — what slowed us down? blockers for next week?      | 15 min       |
+| Sunday 20.00  | Sprint kickoff — lead assigns issues, moves cards to "This Week" | 30 min       |
+| Monday–Thu | Async standup in group chat — Done / Doing / Blocked                | 3 lines each |
+| Friday  | Sprint retro — what slowed us down? blockers for next week?            | 15 min       |
 
 **Sprint length:** 1 week
 
