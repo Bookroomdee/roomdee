@@ -1,11 +1,18 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Use the real filesystem path to avoid Windows casing mismatches
+// that break Turbopack's pnpm symlink resolution.
+const dirname = fs.realpathSync.native(path.dirname(fileURLToPath(import.meta.url)));
 
 const withNextIntl = createNextIntlPlugin("./src/shared/lib/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   turbopack: {
-    root: process.cwd(),
+    root: dirname,
   },
   images: {
     remotePatterns: [
