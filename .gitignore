@@ -41,6 +41,9 @@ yarn.lock
 # vercel
 .vercel
 
+# claude code — local per-developer settings (contains machine-specific paths/permissions)
+.claude/settings.local.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
