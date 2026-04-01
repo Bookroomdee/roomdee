@@ -13,12 +13,36 @@
   "auth": {
     "loginTitle": "Log in to your account",
     "registerTitle": "Create an account",
-    "email": "Email",
-    "password": "Password",
+    "email": "EMAIL",
+    "password": "PASSWORD",
     "forgotPassword": "Forgot password?",
     "googleLogin": "Continue with Google",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "fullName": "FULL NAME",
+    "confirmPassword": "CONFIRM PASSWORD",
+    "createAccount": "Create My Account",
+    "submitting": "Creating account...",
+    "validation": {
+      "fullNameMin": "Full name must be at least 2 characters",
+      "fullNameMax": "Full name must be less than 100 characters",
+      "emailInvalid": "Invalid email address",
+      "passwordMin": "Password must be at least 8 characters",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordNumber": "Password must contain at least one number",
+      "passwordSpecial": "Password must contain at least one special character",
+      "passwordMismatch": "Passwords do not match"
+    },
+    "errors": {
+      "duplicateEmail": "An account with this email already exists",
+      "invalidTurnstile": "Security check failed. Please try again.",
+      "serverError": "Something went wrong. Please try again."
+    },
+    "confirmation": {
+      "title": "Check your email",
+      "message": "We sent a verification link to {email}. Click the link to activate your account.",
+      "spam": "Can't find it? Check your spam folder."
+    }
   },
   "host": {
     "dashboard": "Dashboard",
