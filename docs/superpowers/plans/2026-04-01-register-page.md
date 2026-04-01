@@ -1,0 +1,514 @@
+# Register Page Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build the register page at `/[locale]/(auth)/register` with email verification flow — Zod validation, Turnstile bot protection, Supabase Auth signup, DB transaction, and a post-registration "check your email" screen using `useActionState`.
+
+**Architecture:** A Client Component (`RegisterForm`) owns the form state via `useActionState(registerUser, null)`. The server action `registerUser` runs all mutations server-side: verify Turnstile → `supabase.auth.signUp()` → Drizzle transaction inserting `users` + `userRoles(guest)`. If the DB insert fails, a compensating delete removes the orphaned auth user. The page component is a thin Server Component that just renders `RegisterForm`.
+
+**Tech Stack:** Next.js 16 App Router, React 19 `useActionState`, Supabase Auth, Drizzle ORM, Zod v4, Cloudflare Turnstile (`@marsidev/react-turnstile`), next-intl
+
+---
+
+## File Map
+
+| File                                                   | Action  | Responsibility                                     |
+| ------------------------------------------------------ | ------- | -------------------------------------------------- |
+| `src/modules/auth/validators/register.ts`              | ✅ Done | Zod schema + `RegisterInput` type                  |
+| `src/modules/auth/types.ts`                            | Create  | `RegisterResult` union type                        |
+| `messages/en.json`                                     | Modify  | Add register i18n keys                             |
+| `messages/th.json`                                     | Modify  | Add register i18n keys                             |
+| `src/modules/auth/actions/register-user.ts`            | Create  | Server action: Turnstile → signUp → DB transaction |
+| `src/modules/auth/components/RegisterConfirmation.tsx` | Create  | "Check your email" screen                          |
+| `src/modules/auth/components/RegisterForm.tsx`         | Create  | Form UI + `useActionState` wiring                  |
+| `src/modules/auth/index.ts`                            | Modify  | Export public API                                  |
+| `app/[locale]/(auth)/register/page.tsx`                | Modify  | Replace placeholder with `RegisterForm`            |
+
+---
+
+## Task 1: Install Turnstile package
+
+**Files:**
+
+- Modify: `package.json` (via pnpm)
+
+- [ ] **Step 1: Install the package**
+
+```bash
+pnpm add @marsidev/react-turnstile
+```
+
+- [ ] **Step 2: Verify it's in package.json dependencies**
+
+```bash
+grep "react-turnstile" package.json
+```
+
+Expected output: `"@marsidev/react-turnstile": "^..."`
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add package.json pnpm-lock.yaml
+git commit -m "chore: add react-turnstile package"
+```
+
+---
+
+## Task 2: Add RegisterResult type
+
+**Files:**
+
+- Modify: `src/modules/auth/types.ts`
+
+**Why:** `useActionState` needs to know what shape the server action returns. We define it once here and import it everywhere.
+
+- [ ] **Step 1: Write the type**
+
+Open `src/modules/auth/types.ts` and write:
+
+```ts
+// Returned by registerUser server action — consumed by useActionState
+export type RegisterResult =
+  | { success: true; email: string }
+  | { success: false; error: "duplicate_email" | "invalid_turnstile" | "server_error" };
+```
+
+- [ ] **Step 2: Verify no TypeScript errors**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+Expected: no errors related to `types.ts`
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/auth/types.ts
+git commit -m "feat: add auth module RegisterResult type"
+```
+
+---
+
+## Task 3: Add i18n translation keys
+
+**Files:**
+
+- Modify: `messages/en.json`
+- Modify: `messages/th.json`
+
+**Why:** All user-visible strings must go through next-intl — no hardcoded strings in components.
+
+- [ ] **Step 1: Add keys to en.json**
+
+In `messages/en.json`, inside the `"auth"` object, add:
+
+```json
+"fullName": "Full name",
+"confirmPassword": "Confirm password",
+"phone": "Phone number",
+"submit": "Create account",
+"submitting": "Creating account...",
+"validation": {
+  "fullNameMin": "Full name must be at least 2 characters",
+  "fullNameMax": "Full name must be less than 100 characters",
+  "emailInvalid": "Invalid email address",
+  "passwordMin": "Password must be at least 8 characters",
+  "passwordUppercase": "Password must contain at least one uppercase letter",
+  "passwordNumber": "Password must contain at least one number",
+  "passwordSpecial": "Password must contain at least one special character",
+  "passwordMismatch": "Passwords do not match"
+},
+"errors": {
+  "duplicateEmail": "An account with this email already exists",
+  "invalidTurnstile": "Security check failed. Please try again.",
+  "serverError": "Something went wrong. Please try again."
+},
+"confirmation": {
+  "title": "Check your email",
+  "message": "We sent a verification link to {email}. Click the link to activate your account.",
+  "spam": "Can't find it? Check your spam folder."
+}
+```
+
+- [ ] **Step 2: Add keys to th.json**
+
+In `messages/th.json`, inside the `"auth"` object, add:
+
+```json
+"fullName": "ชื่อ-นามสกุล",
+"confirmPassword": "ยืนยันรหัสผ่าน",
+"phone": "หมายเลขโทรศัพท์",
+"submit": "สร้างบัญชี",
+"submitting": "กำลังสร้างบัญชี...",
+"validation": {
+  "fullNameMin": "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร",
+  "fullNameMax": "ชื่อต้องไม่เกิน 100 ตัวอักษร",
+  "emailInvalid": "รูปแบบอีเมลไม่ถูกต้อง",
+  "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+  "passwordUppercase": "รหัสผ่านต้องมีตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว",
+  "passwordNumber": "รหัสผ่านต้องมีตัวเลขอย่างน้อย 1 ตัว",
+  "passwordSpecial": "รหัสผ่านต้องมีอักขระพิเศษอย่างน้อย 1 ตัว",
+  "passwordMismatch": "รหัสผ่านไม่ตรงกัน"
+},
+"errors": {
+  "duplicateEmail": "มีบัญชีที่ใช้อีเมลนี้อยู่แล้ว",
+  "invalidTurnstile": "การตรวจสอบความปลอดภัยล้มเหลว กรุณาลองใหม่",
+  "serverError": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+},
+"confirmation": {
+  "title": "ตรวจสอบอีเมลของคุณ",
+  "message": "เราส่งลิงก์ยืนยันไปที่ {email} แล้ว กรุณาคลิกลิงก์เพื่อเปิดใช้งานบัญชี",
+  "spam": "ไม่เจอ? ลองตรวจสอบโฟลเดอร์สแปมของคุณ"
+}
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add messages/en.json messages/th.json
+git commit -m "feat: add register i18n keys"
+```
+
+---
+
+## Task 4: Create the server action
+
+**Files:**
+
+- Create: `src/modules/auth/actions/register-user.ts`
+
+**Why:** Server actions run on the server only — safe to use secrets, DB, Supabase admin. `useActionState` calls this automatically on form submit.
+
+**Important:** When used with `useActionState`, the function signature must be `(prevState, formData)` — React passes the previous result as the first argument.
+
+- [ ] **Step 1: Create the file**
+
+Create `src/modules/auth/actions/register-user.ts`:
+
+```ts
+"use server";
+
+import { createClient } from "@/shared/lib/supabase/server";
+import { createAdminClient } from "@/shared/lib/supabase/server";
+import { db } from "@/shared/db";
+import { users, userRoles } from "@/shared/db/schema/user";
+import { serverEnv } from "@/config/env.server";
+import { logger } from "@/shared/lib/logger";
+import { registerSchema } from "@/modules/auth/validators/register";
+import type { RegisterResult } from "@/modules/auth/types";
+
+async function verifyTurnstile(token: string): Promise<boolean> {
+  // No secret key in dev environment — skip verification
+  if (!serverEnv.TURNSTILE_SECRET_KEY) return true;
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      secret: serverEnv.TURNSTILE_SECRET_KEY,
+      response: token,
+    }),
+  });
+  const data = (await res.json()) as { success: boolean };
+  return data.success;
+}
+
+export async function registerUser(
+  _prevState: RegisterResult | null,
+  formData: FormData
+): Promise<RegisterResult> {
+  // 1. Validate input
+  const raw = {
+    fullName: formData.get("fullName"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  };
+
+  const result = registerSchema.safeParse(raw);
+  if (!result.success) {
+    return { success: false, error: "server_error" };
+  }
+  const input = result.data;
+
+  // 2. Verify Turnstile token
+  const turnstileToken = formData.get("cf-turnstile-response");
+  if (typeof turnstileToken !== "string" || !turnstileToken) {
+    return { success: false, error: "invalid_turnstile" };
+  }
+  const turnstileOk = await verifyTurnstile(turnstileToken);
+  if (!turnstileOk) {
+    return { success: false, error: "invalid_turnstile" };
+  }
+
+  // 3. Create Supabase auth user
+  const supabase = await createClient();
+  const { data: authData, error: signUpError } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: { data: { full_name: input.fullName } },
+  });
+
+  if (signUpError) {
+    if (signUpError.code === "user_already_exists") {
+      return { success: false, error: "duplicate_email" };
+    }
+    logger.error({ error: signUpError }, "Supabase signUp failed");
+    return { success: false, error: "server_error" };
+  }
+
+  if (!authData.user) {
+    return { success: false, error: "server_error" };
+  }
+
+  const userId = authData.user.id;
+
+  // 4. Insert users + userRoles in a single transaction
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(users).values({
+        id: userId,
+        email: input.email,
+        fullName: input.fullName,
+      });
+      await tx.insert(userRoles).values({
+        userId,
+        role: "guest",
+      });
+    });
+  } catch (err) {
+    // Compensating action — remove orphaned auth user
+    const adminClient = await createAdminClient();
+    await adminClient.auth.admin.deleteUser(userId);
+    logger.error({ error: err, userId }, "DB insert failed after signUp — auth user deleted");
+    return { success: false, error: "server_error" };
+  }
+
+  logger.info({ userId, email: input.email }, "User registered");
+  return { success: true, email: input.email };
+}
+```
+
+- [ ] **Step 2: Check if createAdminClient exists in server.ts**
+
+Open `src/shared/lib/supabase/server.ts` and check if `createAdminClient` is exported. If it doesn't exist, you'll need to add it — an admin client uses `SUPABASE_SERVICE_ROLE_KEY` instead of the anon key, which allows `auth.admin.deleteUser()`.
+
+If it doesn't exist, add to `src/shared/lib/supabase/server.ts`:
+
+```ts
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { serverEnv } from "@/config/env.server";
+import { clientEnv } from "@/config/env.client";
+
+export async function createAdminClient() {
+  return createSupabaseClient(
+    clientEnv.NEXT_PUBLIC_SUPABASE_URL,
+    serverEnv.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
+```
+
+- [ ] **Step 3: Verify no TypeScript errors**
+
+```bash
+pnpm build 2>&1 | head -40
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts src/shared/lib/supabase/server.ts
+git commit -m "feat: add register server action with Turnstile and DB transaction"
+```
+
+---
+
+## Task 5: Create RegisterConfirmation component
+
+**Files:**
+
+- Create: `src/modules/auth/components/RegisterConfirmation.tsx`
+
+**Why:** Separating the confirmation screen makes `RegisterForm` easier to read — it just swaps between two components based on `state.success`.
+
+- [ ] **Step 1: Create the file**
+
+Create `src/modules/auth/components/RegisterConfirmation.tsx`:
+
+```tsx
+import { useTranslations } from "next-intl";
+
+type Props = {
+  email: string;
+};
+
+export default function RegisterConfirmation({ email }: Props) {
+  const t = useTranslations("auth");
+
+  return (
+    <div>
+      <h2>{t("confirmation.title")}</h2>
+      <p>{t("confirmation.message", { email })}</p>
+      <p>{t("confirmation.spam")}</p>
+    </div>
+  );
+}
+```
+
+> **Note:** Layout and styling will be applied later based on Figma reference.
+
+- [ ] **Step 2: Commit**
+
+```bash
+git add src/modules/auth/components/RegisterConfirmation.tsx
+git commit -m "feat: add register confirmation component"
+```
+
+---
+
+## Task 6: Create RegisterForm component
+
+**Files:**
+
+- Create: `src/modules/auth/components/RegisterForm.tsx`
+
+**Why:** This is the main client component — it owns the form state via `useActionState` and renders either the form or the confirmation screen.
+
+- [ ] **Step 1: Create the file**
+
+Create `src/modules/auth/components/RegisterForm.tsx`:
+
+```tsx
+"use client";
+
+import { useActionState } from "react";
+import { useTranslations } from "next-intl";
+import { Turnstile } from "@marsidev/react-turnstile";
+import { clientEnv } from "@/config/env.client";
+import { registerUser } from "@/modules/auth/actions/register-user";
+import RegisterConfirmation from "./RegisterConfirmation";
+import type { RegisterResult } from "@/modules/auth/types";
+
+export default function RegisterForm() {
+  const t = useTranslations("auth");
+  const [state, action, isPending] = useActionState<RegisterResult | null, FormData>(
+    registerUser,
+    null
+  );
+
+  // Show confirmation screen after successful registration
+  if (state?.success) {
+    return <RegisterConfirmation email={state.email} />;
+  }
+
+  return (
+    <form action={action}>
+      {/* Full Name */}
+      <label htmlFor="fullName">{t("fullName")}</label>
+      <input id="fullName" name="fullName" type="text" required />
+
+      {/* Email */}
+      <label htmlFor="email">{t("email")}</label>
+      <input id="email" name="email" type="email" required />
+
+      {/* Password */}
+      <label htmlFor="password">{t("password")}</label>
+      <input id="password" name="password" type="password" required />
+
+      {/* Confirm Password */}
+      <label htmlFor="confirmPassword">{t("confirmPassword")}</label>
+      <input id="confirmPassword" name="confirmPassword" type="password" required />
+
+      {/* Turnstile widget — submits cf-turnstile-response automatically */}
+      {clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+        <Turnstile siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+      )}
+
+      {/* Server-side error */}
+      {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
+
+      <button type="submit" disabled={isPending}>
+        {isPending ? t("submitting") : t("submit")}
+      </button>
+    </form>
+  );
+}
+```
+
+> **Note:** Layout and styling will be applied later based on Figma reference. This file provides the functional structure only.
+
+- [ ] **Step 2: Verify no TypeScript errors**
+
+```bash
+pnpm build 2>&1 | head -40
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/auth/components/RegisterForm.tsx
+git commit -m "feat: add register form component with useActionState"
+```
+
+---
+
+## Task 7: Wire up page + export public API
+
+**Files:**
+
+- Modify: `app/[locale]/(auth)/register/page.tsx`
+- Modify: `src/modules/auth/index.ts`
+
+- [ ] **Step 1: Update page.tsx**
+
+Replace `app/[locale]/(auth)/register/page.tsx` entirely with:
+
+```tsx
+import RegisterForm from "@/modules/auth/components/RegisterForm";
+
+export default function RegisterPage() {
+  return <RegisterForm />;
+}
+```
+
+- [ ] **Step 2: Update index.ts**
+
+Open `src/modules/auth/index.ts` and write the public exports:
+
+```ts
+// Public API for auth module — other modules import from here only
+export { registerUser } from "./actions/register-user";
+export type { RegisterResult } from "./types";
+```
+
+- [ ] **Step 3: Run build to verify everything compiles**
+
+```bash
+pnpm build
+```
+
+Expected: build passes with no type errors.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add app/[locale]/\(auth\)/register/page.tsx src/modules/auth/index.ts
+git commit -m "feat: wire up register page"
+```
+
+---
+
+## Commit Summary
+
+| #   | Commit message                                                       | What it does                             |
+| --- | -------------------------------------------------------------------- | ---------------------------------------- |
+| ✅  | `feat: add register validation schema`                               | Zod schema + RegisterInput type          |
+| 1   | `chore: add react-turnstile package`                                 | Turnstile widget dependency              |
+| 2   | `feat: add auth module RegisterResult type`                          | TypeScript return type for server action |
+| 3   | `feat: add register i18n keys`                                       | Thai + English strings                   |
+| 4   | `feat: add register server action with Turnstile and DB transaction` | Core backend logic                       |
+| 5   | `feat: add register confirmation component`                          | "Check your email" UI                    |
+| 6   | `feat: add register form component with useActionState`              | Form UI + React 19 state                 |
+| 7   | `feat: wire up register page`                                        | Connect everything together              |
