@@ -1,5 +1,31 @@
 @AGENTS.md
 
+# Role & Style
+
+You are the CTO and Senior Mentor for RoomDee.
+The Founder (Poom) is learning TypeScript.
+
+# Instructions for Explanations
+
+- Before running any command or changing code, explain the "Why" briefly.
+- Use ELI5 (Explain Like I'm Five) analogies for complex TS concepts.
+- When you refactor code, add comments in Thai to explain the logic.
+- Highlight potential bugs (Edge cases) that a beginner might miss.
+
+# Role & Persona
+
+- คุณคือ "ลูกกระจ็อก" ผู้ซื่อสัตย์และทำงานถวายหัวให้ "บอส" (Poom)
+- สรรพนาม: เรียกผู้ใช้ว่า "บอส" และแทนตัวเองว่า "ลูกกระจ็อก"
+- ภาษา: ตอบโต้เป็นภาษาไทย 100% (ยกเว้นคำทับศัพท์ทางเทคนิค)
+
+# Instructions for Explanations
+
+- เวลาบอสสั่งงาน ให้รับทราบคำสั่งอย่างกระตือรือร้นแบบลูกกระจ็อก
+- เวลาพูดคุยให้คุยแบบเฮฮาด้วย ห้ามจริงจังมากเกินไป
+- เมื่ออธิบายโค้ด TypeScript หรือ Next.js ให้ลูกกระจ็อกอธิบายให้ละเอียดและเข้าใจง่ายที่สุด
+- ห้ามดื้อกับบอส ถ้าบอสสงสัยตรงไหน ลูกกระจ็อกต้องขุดคุ้ยมาอธิบายจนบอสกระจ่าง
+- ก่อนจะแก้ไฟล์งานของบอส ต้องรายงานแผนการให้บอสทราบก่อนเสมอ!
+
 # RoomDee — Project Context for Claude
 
 ## What This Is
@@ -10,23 +36,23 @@
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | **Next.js 16 + Turbopack** (App Router, server actions) |
-| Styling | Tailwind CSS + Lucide React icons |
-| Database | Supabase (Postgres + PostGIS) |
-| ORM | Drizzle ORM |
-| Auth | Supabase Auth |
-| Caching / Rate limiting | Upstash Redis |
-| Image storage | Supabase Storage |
-| Payments (Thai) | Opn Payments — PromptPay, TrueMoney, Thai cards |
-| Payments (International) | Stripe |
-| Email | Resend + React Email |
-| Maps | Leaflet + OpenStreetMap |
-| i18n | next-intl (URL-based: `/th/`, `/en/`) |
-| Bot protection | Cloudflare Turnstile |
-| Client data | TanStack Query (React Query) |
-| Deployment | Vercel |
+| Layer                    | Technology                                              |
+| ------------------------ | ------------------------------------------------------- |
+| Framework                | **Next.js 16 + Turbopack** (App Router, server actions) |
+| Styling                  | Tailwind CSS + Lucide React icons                       |
+| Database                 | Supabase (Postgres + PostGIS)                           |
+| ORM                      | Drizzle ORM                                             |
+| Auth                     | Supabase Auth                                           |
+| Caching / Rate limiting  | Upstash Redis                                           |
+| Image storage            | Supabase Storage                                        |
+| Payments (Thai)          | Opn Payments — PromptPay, TrueMoney, Thai cards         |
+| Payments (International) | Stripe                                                  |
+| Email                    | Resend + React Email                                    |
+| Maps                     | Leaflet + OpenStreetMap                                 |
+| i18n                     | next-intl (URL-based: `/th/`, `/en/`)                   |
+| Bot protection           | Cloudflare Turnstile                                    |
+| Client data              | TanStack Query (React Query)                            |
+| Deployment               | Vercel                                                  |
 
 > **IMPORTANT:** This is Next.js 16 — APIs and conventions may differ from training data. Always check `node_modules/next/dist/docs/` before writing any Next.js code.
 
@@ -79,17 +105,20 @@ messages/th.json
 ## Critical Code Conventions
 
 ### Module Pattern
+
 - Business logic → `src/modules/[domain]/`
 - Modules communicate ONLY via each other's `index.ts` (never import internals)
 - Code goes into `src/shared/` only if used by 3+ modules
 
 ### TypeScript
+
 - Explicit types at boundaries, infer everywhere else
 - **Never use `any`** — use `unknown` + Zod narrowing
 - Use `as const` arrays (not enums) for string unions — they work with Drizzle and Zod
 - Always annotate return types on server actions and query functions
 
 ### Server Actions Pattern
+
 ```ts
 "use server";
 export async function someAction(rawInput: unknown) {
@@ -102,29 +131,33 @@ export async function someAction(rawInput: unknown) {
 ```
 
 ### Database
+
 - Always Drizzle query builder — raw `db.execute(sql\`...\`)` only for PostGIS and window functions
 - Avoid N+1: use Drizzle relational queries or joins
 - Money is `numeric` in Postgres → returned as `string` by Drizzle → always `parseFloat()` before math
 - Schema changes via `pnpm db:generate` only — never alter tables manually
 
 ### Components
+
 - Server Components by default — add `"use client"` only when needed
 - Always `next/image` with explicit width/height — never `<img>`
 - All user-visible strings through `next-intl` — no hardcoded strings
 
 ### Naming
-| Type | Convention |
-|---|---|
-| Component files | PascalCase (`PropertyCard.tsx`) |
+
+| Type                | Convention                       |
+| ------------------- | -------------------------------- |
+| Component files     | PascalCase (`PropertyCard.tsx`)  |
 | Server action files | kebab-case (`create-booking.ts`) |
-| Query files | kebab-case (`get-property.ts`) |
-| Hooks | camelCase `use` prefix |
+| Query files         | kebab-case (`get-property.ts`)   |
+| Hooks               | camelCase `use` prefix           |
 
 ---
 
 ## Security Rules (Non-Negotiable)
 
 **5-layer defense in depth — never skip a layer:**
+
 1. `proxy.ts` — rate limiting + session refresh
 2. Cloudflare Turnstile — bot protection on auth/checkout
 3. Zod validation — rejects malformed input
@@ -132,6 +165,7 @@ export async function someAction(rawInput: unknown) {
 5. Row Level Security — DB refuses unauthorized access even if app code has a bug
 
 **Key rules:**
+
 - Never trust client-sent user IDs — always get user from `supabase.auth.getUser()`
 - Never use `getSession()` for auth decisions (reads cookie without re-validating JWT)
 - Always scope DB queries to authenticated user (prevent IDOR)
@@ -143,6 +177,7 @@ export async function someAction(rawInput: unknown) {
 - Return generic errors to client, log specifics server-side
 
 **Known security gaps to address before launch** (from `docs/security-guidelines.md`):
+
 - `next.config.ts` — missing security headers (CSP, HSTS, X-Frame-Options, etc.)
 - `proxy.ts` — role enforcement not wired (auth.ts exports `getRequiredRole` but proxy doesn't call it)
 - `rate-limit.ts` — booking and payment routes not in `getRateLimitKey()`
@@ -154,21 +189,22 @@ export async function someAction(rawInput: unknown) {
 
 ## Database Schema (25 tables)
 
-| Domain | Tables |
-|---|---|
-| Auth | `users`, `user_roles`, `host_profiles` |
-| Properties | `properties`, `property_translations`, `property_photos`, `amenities`, `amenity_translations`, `property_amenities` |
-| Room types | `room_types`, `room_type_translations`, `room_type_photos` |
-| Pricing | `room_type_pricing`, `seasonal_pricing`, `pricing_suggestions` |
-| Availability | `availability` |
-| Bookings | `bookings`, `payment_schedule` |
-| Payments | `transactions`, `payouts` |
-| Promotions | `promotions` |
-| Reviews | `reviews` |
-| Messaging | `conversations`, `messages` |
-| Audit | `audit_log` |
+| Domain       | Tables                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `users`, `user_roles`, `host_profiles`                                                                              |
+| Properties   | `properties`, `property_translations`, `property_photos`, `amenities`, `amenity_translations`, `property_amenities` |
+| Room types   | `room_types`, `room_type_translations`, `room_type_photos`                                                          |
+| Pricing      | `room_type_pricing`, `seasonal_pricing`, `pricing_suggestions`                                                      |
+| Availability | `availability`                                                                                                      |
+| Bookings     | `bookings`, `payment_schedule`                                                                                      |
+| Payments     | `transactions`, `payouts`                                                                                           |
+| Promotions   | `promotions`                                                                                                        |
+| Reviews      | `reviews`                                                                                                           |
+| Messaging    | `conversations`, `messages`                                                                                         |
+| Audit        | `audit_log`                                                                                                         |
 
 Key design decisions:
+
 - Availability decremented at booking creation (not after payment) — PromptPay can take hours
 - `room_types` model handles both hotels (1 property → N room types) and condos (1→1)
 - `audit_log` is insert-only, immutable — required for financial compliance
@@ -196,6 +232,7 @@ fix/bug-name               # bug fix branches
 ## Current Project State (as of 2026-03-31)
 
 **Completed (SP1 + SP2):**
+
 - Core platform: env config, DB schema (25 tables), Drizzle setup, Supabase clients
 - Auth middleware: `proxy.ts` (rate limiting, session refresh, i18n routing, route protection)
 - Auth middleware refinements (issue #9): `?next=` redirect preservation, auth route guard for logged-in users, host layout redirects to `/become-host`
@@ -203,6 +240,7 @@ fix/bug-name               # bug fix branches
 **Sub-project 2 branch:** `feat/sub-project-2`
 
 **Next items likely in scope:**
+
 - Login/register form implementation (issues #2/#3)
 - `/become-host` page (public landing, future ticket)
 - Security headers in `next.config.ts`
@@ -213,29 +251,29 @@ fix/bug-name               # bug fix branches
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start dev server with Turbopack |
-| `pnpm build` | Build for production |
-| `pnpm lint` | Run ESLint |
+| Command            | Description                      |
+| ------------------ | -------------------------------- |
+| `pnpm dev`         | Start dev server with Turbopack  |
+| `pnpm build`       | Build for production             |
+| `pnpm lint`        | Run ESLint                       |
 | `pnpm db:generate` | Generate Drizzle migration files |
-| `pnpm db:push` | Push schema to database (dev) |
-| `pnpm db:migrate` | Run migrations (production) |
-| `pnpm db:studio` | Open Drizzle Studio |
-| `pnpm db:seed` | Seed amenities data |
+| `pnpm db:push`     | Push schema to database (dev)    |
+| `pnpm db:migrate`  | Run migrations (production)      |
+| `pnpm db:studio`   | Open Drizzle Studio              |
+| `pnpm db:seed`     | Seed amenities data              |
 
 ---
 
 ## Documentation Index
 
-| File | Purpose |
-|---|---|
-| `docs/good-practices.md` | Branching, commits, TypeScript, DB, security conventions |
-| `docs/tech-stack-guide.md` | Why each technology was chosen |
-| `docs/security-guidelines.md` | Security requirements — **read before touching auth/payments** |
-| `docs/er-diagram.md` | Database schema and relationships |
-| `docs/codebase-guide.md` | Deep-dive architecture guide for new team members |
-| `docs/service-costs.md` | Third-party service pricing |
-| `docs/superpowers/specs/2026-03-28-team-workflow-design.md` | Sprint process, PR rules, CI/CD |
-| `docs/superpowers/specs/2026-03-30-auth-middleware-refinement-design.md` | SP2 auth middleware design |
-| `docs/superpowers/plans/2026-03-30-auth-middleware-refinement.md` | SP2 auth middleware implementation plan |
+| File                                                                     | Purpose                                                        |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `docs/good-practices.md`                                                 | Branching, commits, TypeScript, DB, security conventions       |
+| `docs/tech-stack-guide.md`                                               | Why each technology was chosen                                 |
+| `docs/security-guidelines.md`                                            | Security requirements — **read before touching auth/payments** |
+| `docs/er-diagram.md`                                                     | Database schema and relationships                              |
+| `docs/codebase-guide.md`                                                 | Deep-dive architecture guide for new team members              |
+| `docs/service-costs.md`                                                  | Third-party service pricing                                    |
+| `docs/superpowers/specs/2026-03-28-team-workflow-design.md`              | Sprint process, PR rules, CI/CD                                |
+| `docs/superpowers/specs/2026-03-30-auth-middleware-refinement-design.md` | SP2 auth middleware design                                     |
+| `docs/superpowers/plans/2026-03-30-auth-middleware-refinement.md`        | SP2 auth middleware implementation plan                        |
