@@ -384,6 +384,7 @@ Create `src/modules/auth/components/RegisterForm.tsx`:
 "use client";
 
 import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
@@ -391,12 +392,20 @@ import { registerUser } from "@/modules/auth/actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
 import type { RegisterResult } from "@/modules/auth/types";
 
+// Separate component so useFormStatus() can read the parent <form> state
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  const t = useTranslations("auth");
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? t("submitting") : t("createAccount")}
+    </button>
+  );
+}
+
 export default function RegisterForm() {
   const t = useTranslations("auth");
-  const [state, action, isPending] = useActionState<RegisterResult | null, FormData>(
-    registerUser,
-    null
-  );
+  const [state, action] = useActionState<RegisterResult | null, FormData>(registerUser, null);
 
   // Show confirmation screen after successful registration
   if (state?.success) {
@@ -429,9 +438,7 @@ export default function RegisterForm() {
       {/* Server-side error */}
       {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
 
-      <button type="submit" disabled={isPending}>
-        {isPending ? t("submitting") : t("submit")}
-      </button>
+      <SubmitButton />
     </form>
   );
 }
@@ -466,7 +473,12 @@ git commit -m "feat: add register form component with useActionState"
 Replace `app/[locale]/(auth)/register/page.tsx` entirely with:
 
 ```tsx
+import type { Metadata } from "next";
 import RegisterForm from "@/modules/auth/components/RegisterForm";
+
+export const metadata: Metadata = {
+  title: "Create Account — RoomDee",
+};
 
 export default function RegisterPage() {
   return <RegisterForm />;
