@@ -974,3 +974,5 @@ pnpm build 2>&1 | head -30
 git add src/modules/auth/actions/register-user.ts src/config/env.server.ts
 git commit -m "fix(security): validate Turnstile token hostname"
 ```
+
+> **Before production launch:** Move `EXPECTED_HOSTNAME` from optional to required in `env.server.ts` — remove `.optional()` and set `EXPECTED_HOSTNAME=roomdee.com` in Vercel environment variables. This prevents the validation from being silently skipped if the variable is accidentally missing in production.
