@@ -529,6 +529,8 @@ git commit -m "feat: wire up register page"
 | 11  | `fix(security): bind Turnstile token to client IP`                   | HIGH — add remoteip to siteverify        |
 | 12  | `fix(security): fix spoofable IP in rate limiter and proxy`          | CRITICAL — use x-vercel-forwarded-for    |
 | 13  | `fix(security): add password max length to prevent bcrypt DoS`       | MEDIUM — add .max(128) to registerSchema |
+| 14  | `fix(security): return validationError on Zod failure`               | MEDIUM — distinct error for bad input    |
+| 15  | `fix(security): validate Turnstile token hostname`                   | MEDIUM — bind token to expected hostname |
 
 ---
 
@@ -844,4 +846,131 @@ pnpm build 2>&1 | head -30
 ```bash
 git add src/modules/auth/validators/register.ts
 git commit -m "fix(security): add password max length to prevent bcrypt DoS"
+```
+
+---
+
+## Task 14: Return validationError on Zod failure [MEDIUM]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+- Modify: `src/modules/auth/types.ts`
+- Modify: `messages/en.json`
+- Modify: `messages/th.json`
+
+**Why:** Currently Zod validation failure returns `serverError`, which implies a server problem rather than a user input error. This is misleading in logs and for users who bypass client-side validation (curl, modified DOM). A distinct `validationError` code allows better error tracking and clearer user feedback.
+
+- [ ] **Step 1: Add `validationError` to RegisterResult type**
+
+In `src/modules/auth/types.ts`, change:
+
+```ts
+// Before
+| { success: false; error: "invalidTurnstile" | "serverError" }
+
+// After
+| { success: false; error: "invalidTurnstile" | "serverError" | "validationError" }
+```
+
+- [ ] **Step 2: Return `validationError` on Zod failure in the action**
+
+In `src/modules/auth/actions/register-user.ts`, change:
+
+```ts
+// Before
+if (!result.success) {
+  return { success: false, error: "serverError" };
+}
+
+// After
+if (!result.success) {
+  return { success: false, error: "validationError" };
+}
+```
+
+- [ ] **Step 3: Add i18n key for validationError**
+
+In `messages/en.json`, add to `auth.errors`:
+
+```json
+"validationError": "Please check your input and try again."
+```
+
+In `messages/th.json`, add to `auth.errors`:
+
+```json
+"validationError": "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง"
+```
+
+- [ ] **Step 4: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts src/modules/auth/types.ts messages/en.json messages/th.json
+git commit -m "fix(security): return validationError on Zod failure"
+```
+
+---
+
+## Task 15: Validate Turnstile token hostname [MEDIUM]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+- Modify: `src/config/env.server.ts`
+
+**Why:** Cloudflare's siteverify response includes a `hostname` field. Without checking it, a valid Turnstile token generated on a different domain could theoretically be replayed against this endpoint. Validating hostname ensures the token was issued for this specific site.
+
+- [ ] **Step 1: Add `EXPECTED_HOSTNAME` to env.server.ts**
+
+In `src/config/env.server.ts`, add to the schema:
+
+```ts
+EXPECTED_HOSTNAME: z.string().min(1).optional(), // e.g. "roomdee.com" in prod, "localhost" in dev
+```
+
+And expose it in the `serverEnv` export:
+
+```ts
+EXPECTED_HOSTNAME: parsed.EXPECTED_HOSTNAME,
+```
+
+- [ ] **Step 2: Add to .env.local**
+
+```
+EXPECTED_HOSTNAME=localhost
+```
+
+- [ ] **Step 3: Update `verifyTurnstile` to validate hostname**
+
+In `src/modules/auth/actions/register-user.ts`, change the response type and add hostname check:
+
+```ts
+const data = (await res.json()) as { success: boolean; hostname: string };
+
+// If EXPECTED_HOSTNAME is set, validate it matches
+if (serverEnv.EXPECTED_HOSTNAME && data.hostname !== serverEnv.EXPECTED_HOSTNAME) {
+  return false;
+}
+
+return data.success === true;
+```
+
+- [ ] **Step 4: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts src/config/env.server.ts
+git commit -m "fix(security): validate Turnstile token hostname"
 ```
