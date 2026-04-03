@@ -3,14 +3,14 @@
 import { createClient, createAdminClient } from "@/shared/lib/supabase/server";
 import { serverEnv } from "@/config/env.server";
 
-import { registerSchema } from "@/modules/auth/validators/register";
+import { registerSchema } from "../validators/register";
 
 import { db } from "@/shared/db";
 import { users, userRoles } from "@/shared/db/schema/user";
 
 import { logger } from "@/shared/lib/logger";
 
-import type { RegisterResult } from "@/modules/auth/types";
+import type { RegisterResult } from "../types";
 
 async function verifyTurnstile(token: string): Promise<boolean> {
   // 1. ถ้าไม่มี secret key (dev mode) → return ???

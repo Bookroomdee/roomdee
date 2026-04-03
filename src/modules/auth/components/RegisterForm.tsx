@@ -5,9 +5,9 @@ import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
-import { registerUser } from "@/modules/auth/actions/register-user";
+import { registerUser } from "../actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
-import type { RegisterResult } from "@/modules/auth/types";
+import type { RegisterResult } from "../types";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
