@@ -34,7 +34,12 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<boolea
     body: JSON.stringify(body),
   });
 
-  const data = (await res.json()) as { success: boolean };
+  const data = (await res.json()) as { success: boolean; hostname: string };
+
+  if (serverEnv.EXPECTED_HOSTNAME && data.hostname !== serverEnv.EXPECTED_HOSTNAME) {
+    return false;
+  }
+
   return data.success === true;
 }
 
