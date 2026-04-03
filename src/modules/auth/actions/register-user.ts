@@ -52,7 +52,7 @@ export async function registerUser(
   const result = registerSchema.safeParse(raw);
 
   if (!result.success) {
-    return { success: false, error: "serverError" };
+    return { success: false, error: "validationError" };
   }
 
   const input = result.data;

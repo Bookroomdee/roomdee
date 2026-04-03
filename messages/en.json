@@ -35,7 +35,8 @@
     },
     "errors": {
       "invalidTurnstile": "Security check failed. Please try again.",
-      "serverError": "Something went wrong. Please try again."
+      "serverError": "Something went wrong. Please try again.",
+      "validationError": "Please check your input and try again."
     },
     "confirmation": {
       "title": "Check your email",
