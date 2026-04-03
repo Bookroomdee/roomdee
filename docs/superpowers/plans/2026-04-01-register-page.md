@@ -516,10 +516,332 @@ git commit -m "feat: wire up register page"
 | #   | Commit message                                                       | What it does                             |
 | --- | -------------------------------------------------------------------- | ---------------------------------------- |
 | ✅  | `feat: add register validation schema`                               | Zod schema + RegisterInput type          |
-| 1   | `chore: add react-turnstile package`                                 | Turnstile widget dependency              |
-| 2   | `feat: add auth module RegisterResult type`                          | TypeScript return type for server action |
-| 3   | `feat: add register i18n keys`                                       | Thai + English strings                   |
-| 4   | `feat: add register server action with Turnstile and DB transaction` | Core backend logic                       |
-| 5   | `feat: add register confirmation component`                          | "Check your email" UI                    |
-| 6   | `feat: add register form component with useActionState`              | Form UI + React 19 state                 |
-| 7   | `feat: wire up register page`                                        | Connect everything together              |
+| ✅  | `chore: add react-turnstile package`                                 | Turnstile widget dependency              |
+| ✅  | `feat: add auth module RegisterResult type`                          | TypeScript return type for server action |
+| ✅  | `feat: add register i18n keys`                                       | Thai + English strings                   |
+| ✅  | `feat: add register server action with Turnstile and DB transaction` | Core backend logic                       |
+| ✅  | `feat: add register confirmation component`                          | "Check your email" UI                    |
+| ✅  | `feat: add register form component with useActionState`              | Form UI + React 19 state                 |
+| ✅  | `feat: wire up register page`                                        | Connect everything together              |
+| 8   | `fix(security): allow Turnstile bypass in dev, block in prod`        | CRITICAL — fix broken dev registration   |
+| 9   | `fix(security): prevent account enumeration on duplicate email`      | HIGH — silent success on duplicate       |
+| 10  | `fix(security): guard rollback against zombie auth users`            | HIGH — wrap deleteUser in try/catch      |
+| 11  | `fix(security): bind Turnstile token to client IP`                   | HIGH — add remoteip to siteverify        |
+| 12  | `fix(security): fix spoofable IP in rate limiter and proxy`          | CRITICAL — use x-vercel-forwarded-for    |
+| 13  | `fix(security): add password max length to prevent bcrypt DoS`       | MEDIUM — add .max(128) to registerSchema |
+
+---
+
+## Security Hardening Tasks
+
+> Security review date: 2026-04-03. All tasks below must be completed before production launch.
+
+---
+
+## Task 8: Fix Turnstile dev bypass [CRITICAL]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+
+**Why:** `verifyTurnstile` currently returns `false` when `TURNSTILE_SECRET_KEY` is absent, making registration completely unusable in dev environments. It should return `true` when the key is absent (dev bypass) and only block when the key is present but the token fails verification.
+
+- [ ] **Step 1: Fix `verifyTurnstile` function**
+
+In `src/modules/auth/actions/register-user.ts`, change:
+
+```ts
+// Before — wrong: blocks all requests when key is missing
+if (!serverEnv.TURNSTILE_SECRET_KEY || !token) {
+  return false;
+}
+```
+
+To:
+
+```ts
+// After — correct: bypass in dev, block in prod
+if (!serverEnv.TURNSTILE_SECRET_KEY) return true; // dev: no key = skip verification
+if (!token) return false; // key present but token missing = block
+```
+
+- [ ] **Step 2: Verify with pnpm build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts
+git commit -m "fix(security): allow Turnstile bypass in dev, block in prod"
+```
+
+---
+
+## Task 9: Fix account enumeration via duplicateEmail [HIGH]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+- Modify: `src/modules/auth/types.ts`
+- Modify: `messages/en.json`
+- Modify: `messages/th.json`
+
+**Why:** Returning `duplicateEmail` tells an attacker exactly which email addresses have accounts (OWASP A07 — account enumeration). The industry-standard fix is the "silent success" pattern: always return `success: true` and show the confirmation screen. Supabase will send a notification email to the existing account owner instead.
+
+- [ ] **Step 1: Update action — return success on duplicate**
+
+In `src/modules/auth/actions/register-user.ts`, change:
+
+```ts
+// Before — leaks account existence
+if (signUpError.code === "user_already_exists") {
+  return { success: false, error: "duplicateEmail" };
+}
+```
+
+To:
+
+```ts
+// After — silent success: client cannot distinguish duplicate from genuine signup
+if (signUpError.code === "user_already_exists") {
+  logger.info({ email: input.email }, "Register attempt on existing account");
+  return { success: true, email: input.email };
+}
+```
+
+- [ ] **Step 2: Remove `duplicateEmail` from RegisterResult type**
+
+In `src/modules/auth/types.ts`, change:
+
+```ts
+// Before
+| { success: false; error: "duplicateEmail" | "invalidTurnstile" | "serverError" }
+
+// After
+| { success: false; error: "invalidTurnstile" | "serverError" }
+```
+
+- [ ] **Step 3: Remove unused `duplicateEmail` i18n key**
+
+In `messages/en.json` and `messages/th.json`, remove the `"duplicateEmail": "..."` line from the `auth.errors` object.
+
+- [ ] **Step 4: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts src/modules/auth/types.ts messages/en.json messages/th.json
+git commit -m "fix(security): prevent account enumeration on duplicate email"
+```
+
+---
+
+## Task 10: Guard rollback against zombie auth users [HIGH]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+
+**Why:** The current `catch` block calls `createAdminClient()` and `deleteUser()` without error handling. If the rollback itself fails (network error, Supabase outage), the exception is silently swallowed and a zombie user is left in `supabase.auth.users` with no corresponding row in `public.users`. That user can authenticate but the application will error on every request that joins the `users` table.
+
+- [ ] **Step 1: Wrap the rollback in its own try/catch**
+
+In `src/modules/auth/actions/register-user.ts`, change the `catch` block:
+
+```ts
+// Before — rollback failure is swallowed silently
+} catch (error) {
+  logger.error({ error, userId }, "Database transaction failed, rolling back Supabase user");
+  const adminAuthClient = await createAdminClient();
+  await adminAuthClient.auth.admin.deleteUser(userId);
+  return { success: false, error: "serverError" };
+}
+```
+
+To:
+
+```ts
+// After — rollback has its own error handling
+} catch (txError) {
+  logger.error({ error: txError, userId }, "Database transaction failed — attempting rollback");
+  try {
+    const adminAuthClient = await createAdminClient();
+    await adminAuthClient.auth.admin.deleteUser(userId);
+    logger.info({ userId }, "Rollback successful — orphaned auth user deleted");
+  } catch (rollbackError) {
+    // ALERT: zombie user created — requires manual cleanup in Supabase dashboard
+    logger.error({ error: rollbackError, userId }, "CRITICAL: Rollback failed — zombie auth user exists, manual cleanup required");
+  }
+  return { success: false, error: "serverError" };
+}
+```
+
+- [ ] **Step 2: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts
+git commit -m "fix(security): guard rollback against zombie auth users"
+```
+
+---
+
+## Task 11: Bind Turnstile token to client IP [HIGH]
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/register-user.ts`
+
+**Why:** The Cloudflare siteverify API accepts an optional `remoteip` field. When provided, Cloudflare validates that the token was generated by a request from the same IP address, preventing token replay from a different machine. Without it, a valid token obtained from one machine can be submitted from any other machine.
+
+- [ ] **Step 1: Update `verifyTurnstile` to accept an IP parameter**
+
+In `src/modules/auth/actions/register-user.ts`:
+
+```ts
+import { headers } from "next/headers";
+
+async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
+  if (!serverEnv.TURNSTILE_SECRET_KEY) return true;
+  if (!token) return false;
+
+  const body: Record<string, string> = {
+    secret: serverEnv.TURNSTILE_SECRET_KEY,
+    response: token,
+  };
+  if (ip) body.remoteip = ip;
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = (await res.json()) as { success: boolean };
+  return data.success === true;
+}
+```
+
+- [ ] **Step 2: Extract IP and pass it into `verifyTurnstile` inside `registerUser`**
+
+```ts
+export async function registerUser(...) {
+  // ... after Zod validation ...
+  const headersList = await headers();
+  const ip =
+    headersList.get("x-vercel-forwarded-for") ??
+    headersList.get("x-forwarded-for")?.split(",")[0].trim() ??
+    null;
+
+  const isHuman = await verifyTurnstile(turnstileToken, ip);
+  // ...
+}
+```
+
+- [ ] **Step 3: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add src/modules/auth/actions/register-user.ts
+git commit -m "fix(security): bind Turnstile token to client IP"
+```
+
+---
+
+## Task 12: Fix spoofable IP in rate limiter and proxy [CRITICAL]
+
+**Files:**
+
+- Modify: `src/shared/middleware/rate-limit.ts`
+- Modify: `proxy.ts` (if IP is extracted directly here)
+
+**Why:** `x-forwarded-for` is a client-controlled header — an attacker can set it to any value, bypassing the 5 req/min rate limit entirely. On Vercel, `x-vercel-forwarded-for` is injected by the Vercel edge and cannot be spoofed by the client. This fix is already documented as a known gap in `security-guidelines.md`.
+
+- [ ] **Step 1: Update IP extraction in `rate-limit.ts`**
+
+Find the line that reads `x-forwarded-for` and replace it:
+
+```ts
+// Before — client can spoof this
+const ip = request.headers.get("x-forwarded-for") ?? "anonymous";
+
+// After — Vercel-injected, not spoofable
+const ip =
+  request.headers.get("x-vercel-forwarded-for") ??
+  request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+  "anonymous";
+```
+
+- [ ] **Step 2: Check `proxy.ts` for any direct IP reads — apply same fix if found**
+
+- [ ] **Step 3: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add src/shared/middleware/rate-limit.ts proxy.ts
+git commit -m "fix(security): fix spoofable IP in rate limiter and proxy"
+```
+
+---
+
+## Task 13: Add password max length to prevent bcrypt DoS [MEDIUM]
+
+**Files:**
+
+- Modify: `src/modules/auth/validators/register.ts`
+
+**Why:** bcrypt computation time scales with input length. Without a maximum, an attacker can submit a 1 MB password string causing a significant CPU spike. bcrypt commonly truncates at 72 bytes internally, but Zod should reject oversized inputs before reaching the auth layer. This cap is explicitly called for in the project's own security guidelines.
+
+- [ ] **Step 1: Add `.max(128)` to the password field**
+
+In `src/modules/auth/validators/register.ts`, change:
+
+```ts
+// Before
+password: z.string().min(8, { message: "Password must be at least 8 characters" });
+// ...regex rules...
+```
+
+To:
+
+```ts
+// After
+password: z.string()
+  .min(8, { message: "Password must be at least 8 characters" })
+  .max(128, { message: "Password must be less than 128 characters" });
+// ...regex rules...
+```
+
+- [ ] **Step 2: Verify build**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/auth/validators/register.ts
+git commit -m "fix(security): add password max length to prevent bcrypt DoS"
+```
