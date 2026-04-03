@@ -23,6 +23,9 @@
     "confirmPassword": "CONFIRM PASSWORD",
     "createAccount": "Create My Account",
     "submitting": "Creating account...",
+    "loginButton": "Log in",
+    "loggingIn": "Logging in...",
+    "orContinueWith": "Or continue with",
     "validation": {
       "fullNameMin": "Full name must be at least 2 characters",
       "fullNameMax": "Full name must be less than 100 characters",
@@ -36,7 +39,8 @@
     "errors": {
       "invalidTurnstile": "Security check failed. Please try again.",
       "serverError": "Something went wrong. Please try again.",
-      "validationError": "Please check your input and try again."
+      "validationError": "Please check your input and try again.",
+      "invalidCredentials": "Incorrect email or password"
     },
     "confirmation": {
       "title": "Check your email",
