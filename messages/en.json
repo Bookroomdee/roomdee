@@ -34,7 +34,6 @@
       "passwordMismatch": "Passwords do not match"
     },
     "errors": {
-      "duplicateEmail": "An account with this email already exists",
       "invalidTurnstile": "Security check failed. Please try again.",
       "serverError": "Something went wrong. Please try again."
     },

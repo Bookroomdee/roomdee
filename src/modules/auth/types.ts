@@ -1,3 +1,3 @@
 export type RegisterResult =
   | { success: true; email: string }
-  | { success: false; error: "duplicateEmail" | "invalidTurnstile" | "serverError" };
+  | { success: false; error: "invalidTurnstile" | "serverError" };

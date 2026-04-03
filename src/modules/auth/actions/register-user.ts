@@ -76,8 +76,8 @@ export async function registerUser(
 
   if (signUpError) {
     if (signUpError.code === "user_already_exists") {
-      return { success: false, error: "duplicateEmail" };
-      //สามารถใช้ logger info จดเมลซ้ำได้
+      logger.info({ email: input.email }, "Register attempt on existing account");
+      return { success: true, email: input.email };
     }
 
     logger.error({ error: signUpError }, "Supabase signUp failed");
