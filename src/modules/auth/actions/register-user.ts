@@ -12,26 +12,29 @@ import { logger } from "@/shared/lib/logger";
 
 import type { RegisterResult } from "../types";
 
-async function verifyTurnstile(token: string): Promise<boolean> {
-  // 1. ถ้าไม่มี secret key (dev mode) → return ???
+import { headers } from "next/headers";
+
+async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
   if (!serverEnv.TURNSTILE_SECRET_KEY || !token) {
     return false;
   }
 
-  // 2. fetch POST ไปที่ Cloudflare endpoint
+  const body: Record<string, string> = {
+    secret: serverEnv.TURNSTILE_SECRET_KEY,
+    response: token,
+  };
+
+  if (ip) {
+    body.remoteip = ip;
+  }
+
   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    // 3. body ต้องมี secret และ response (token)
-    body: JSON.stringify({
-      secret: serverEnv.TURNSTILE_SECRET_KEY,
-      response: token,
-    }),
+    body: JSON.stringify(body),
   });
 
-  // 3. body ต้องมี secret และ response (token)
   const data = (await res.json()) as { success: boolean };
-  // 4. return data.success === true
   return data.success === true;
 }
 
@@ -59,7 +62,14 @@ export async function registerUser(
     return { success: false, error: "invalidTurnstile" };
   }
 
-  const isHuman = await verifyTurnstile(turnstileToken);
+  const headersList = await headers();
+  const ip =
+    headersList.get("x-vercel-forwarded-for") ??
+    headersList.get("x-forwarded-for")?.split(",")[0].trim() ??
+    null;
+
+  const isHuman = await verifyTurnstile(turnstileToken, ip);
+
   if (!isHuman) {
     return { success: false, error: "invalidTurnstile" };
   }
