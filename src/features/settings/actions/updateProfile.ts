@@ -38,14 +38,18 @@ export async function updateProfile(
     };
   }
 
-  await db
-    .update(users)
-    .set({
-      fullName: parsed.data.fullName,
-      phone: parsed.data.phone || null,
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, user.id));
+  try {
+    await db
+      .update(users)
+      .set({
+        fullName: parsed.data.fullName,
+        phone: parsed.data.phone || null,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, user.id));
+  } catch {
+    return { success: false, error: "Failed to update profile" };
+  }
 
   return { success: true };
 }

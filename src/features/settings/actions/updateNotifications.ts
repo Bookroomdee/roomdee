@@ -25,29 +25,33 @@ export async function updateNotifications(
   }
 
   const parsed = notificationsSchema.safeParse({
-    bookingConfirmations: formData.get("bookingConfirmations") === "true",
-    messages: formData.get("messages") === "true",
-    promotions: formData.get("promotions") === "true",
+    bookingConfirmations: formData.getAll("bookingConfirmations").includes("true"),
+    messages: formData.getAll("messages").includes("true"),
+    promotions: formData.getAll("promotions").includes("true"),
   });
 
   if (!parsed.success) {
     return { success: false, error: "Invalid notification settings" };
   }
 
-  await db
-    .insert(notificationPreferences)
-    .values({
-      userId: user.id,
-      ...parsed.data,
-      updatedAt: new Date(),
-    })
-    .onConflictDoUpdate({
-      target: notificationPreferences.userId,
-      set: {
+  try {
+    await db
+      .insert(notificationPreferences)
+      .values({
+        userId: user.id,
         ...parsed.data,
         updatedAt: new Date(),
-      },
-    });
+      })
+      .onConflictDoUpdate({
+        target: notificationPreferences.userId,
+        set: {
+          ...parsed.data,
+          updatedAt: new Date(),
+        },
+      });
+  } catch {
+    return { success: false, error: "Failed to update notifications" };
+  }
 
   return { success: true };
 }

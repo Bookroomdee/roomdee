@@ -36,8 +36,11 @@ export const deleteAccountSchema = z.object({
 export const ALLOWED_AVATAR_TYPES = {
   "image/jpeg": [0xff, 0xd8, 0xff],
   "image/png": [0x89, 0x50, 0x4e, 0x47],
-  "image/webp": [0x52, 0x49, 0x46, 0x46], // RIFF header
 } as const;
+
+// WebP requires checking both RIFF header (bytes 0-3) and WEBP marker (bytes 8-11)
+export const WEBP_RIFF_HEADER = [0x52, 0x49, 0x46, 0x46] as const;
+export const WEBP_MARKER = [0x57, 0x45, 0x42, 0x50] as const;
 
 export const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5MB
 export const MAX_AVATAR_DIMENSION = 2048;
