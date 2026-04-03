@@ -107,13 +107,20 @@ export async function registerUser(
         role: "guest",
       });
     });
-  } catch (error) {
-    logger.error({ error, userId }, "Database transaction failed, rolling back Supabase user");
-
-    const adminAuthClient = await createAdminClient();
-    await adminAuthClient.auth.admin.deleteUser(userId);
-
-    return { success: false, error: "serverError" };
+  } catch (txError) {
+    logger.error({ error: txError, userId }, "Database transaction failed, attempting rollback");
+    try {
+      const adminAuthClient = await createAdminClient();
+      await adminAuthClient.auth.admin.deleteUser(userId);
+      logger.info({ userId }, "Rollback successful — orphaned auth user deleted");
+      return { success: false, error: "serverError" };
+    } catch (rollbackError) {
+      logger.error(
+        { error: rollbackError, userId },
+        "CRITICAL: Rollback failed — zombie auth user exists, manual cleanup required"
+      );
+      return { success: false, error: "serverError" };
+    }
   }
   return { success: true, email: input.email };
 }
