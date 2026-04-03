@@ -49,19 +49,19 @@ export async function registerUser(
   const result = registerSchema.safeParse(raw);
 
   if (!result.success) {
-    return { success: false, error: "server_error" };
+    return { success: false, error: "serverError" };
   }
 
   const input = result.data;
 
   const turnstileToken = formData.get("cf-turnstile-response");
   if (!turnstileToken || typeof turnstileToken !== "string") {
-    return { success: false, error: "invalid_turnstile" };
+    return { success: false, error: "invalidTurnstile" };
   }
 
   const isHuman = await verifyTurnstile(turnstileToken);
   if (!isHuman) {
-    return { success: false, error: "invalid_turnstile" };
+    return { success: false, error: "invalidTurnstile" };
   }
 
   const supabase = await createClient();
@@ -76,12 +76,12 @@ export async function registerUser(
 
   if (signUpError) {
     if (signUpError.code === "user_already_exists") {
-      return { success: false, error: "duplicate_email" };
+      return { success: false, error: "duplicateEmail" };
       //สามารถใช้ logger info จดเมลซ้ำได้
     }
 
     logger.error({ error: signUpError }, "Supabase signUp failed");
-    return { success: false, error: "server_error" };
+    return { success: false, error: "serverError" };
   }
 
   if (!authData.user) {
@@ -89,7 +89,7 @@ export async function registerUser(
       { response: authData },
       "Critical: Supabase signup succeeded but returned no user data"
     );
-    return { success: false, error: "server_error" };
+    return { success: false, error: "serverError" };
   }
 
   const userId = authData.user.id;
@@ -113,7 +113,7 @@ export async function registerUser(
     const adminAuthClient = await createAdminClient();
     await adminAuthClient.auth.admin.deleteUser(userId);
 
-    return { success: false, error: "server_error" };
+    return { success: false, error: "serverError" };
   }
   return { success: true, email: input.email };
 }
