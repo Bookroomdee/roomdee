@@ -196,8 +196,8 @@ import { db } from "@/shared/db";
 import { users, userRoles } from "@/shared/db/schema/user";
 import { serverEnv } from "@/config/env.server";
 import { logger } from "@/shared/lib/logger";
-import { registerSchema } from "@/modules/auth/validators/register";
-import type { RegisterResult } from "@/modules/auth/types";
+import { registerSchema } from "../validators/register";
+import type { RegisterResult } from "../types";
 
 async function verifyTurnstile(token: string): Promise<boolean> {
   // No secret key in dev environment — skip verification
@@ -388,9 +388,9 @@ import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
-import { registerUser } from "@/modules/auth/actions/register-user";
+import { registerUser } from "../actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
-import type { RegisterResult } from "@/modules/auth/types";
+import type { RegisterResult } from "../types";
 
 // Separate component so useFormStatus() can read the parent <form> state
 function SubmitButton() {
@@ -474,7 +474,7 @@ Replace `app/[locale]/(auth)/register/page.tsx` entirely with:
 
 ```tsx
 import type { Metadata } from "next";
-import RegisterForm from "@/modules/auth/components/RegisterForm";
+import { RegisterForm } from "@/modules/auth";
 
 export const metadata: Metadata = {
   title: "Create Account — RoomDee",
@@ -491,8 +491,7 @@ Open `src/modules/auth/index.ts` and write the public exports:
 
 ```ts
 // Public API for auth module — other modules import from here only
-export { registerUser } from "./actions/register-user";
-export type { RegisterResult } from "./types";
+export { default as RegisterForm } from "./components/RegisterForm";
 ```
 
 - [ ] **Step 3: Run build to verify everything compiles**
