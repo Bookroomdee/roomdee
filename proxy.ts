@@ -13,7 +13,10 @@ export async function proxy(request: NextRequest) {
   // 1. Rate limiting (skip for static assets)
   const rateLimitKey = getRateLimitKey(pathname);
   if (rateLimitKey) {
-    const ip = request.headers.get("x-forwarded-for") ?? "anonymous";
+    const ip =
+      request.headers.get("x-vercel-forwarded-for") ??
+      request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+      "anonymous";
     const result = await rateLimit(ip, rateLimitKey);
     if (!result.success) {
       return NextResponse.json(
