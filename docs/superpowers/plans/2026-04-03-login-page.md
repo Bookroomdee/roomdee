@@ -215,7 +215,7 @@ import type { LoginResult } from "../types";
 
 // Self-contained: accepts string | null so callers never need a separate null-guard
 async function verifyTurnstile(token: string | null, ip: string | null): Promise<boolean> {
-  if (!serverEnv.TURNSTILE_SECRET_KEY) return true; // dev: no key = skip verification
+  if (!serverEnv.TURNSTILE_SECRET_KEY) return false; // no key = always block (use Cloudflare dev test key for local dev)
   if (!token) return false; // key present but token missing/empty = block
 
   const body: Record<string, string> = {
