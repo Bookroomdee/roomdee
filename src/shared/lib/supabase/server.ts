@@ -1,6 +1,17 @@
+import "server-only";
+
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { clientEnv } from "@/config/env.client";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { serverEnv } from "@/config/env.server";
+
+export async function createAdminClient() {
+  return createSupabaseClient(
+    clientEnv.NEXT_PUBLIC_SUPABASE_URL,
+    serverEnv.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
 
 export async function createClient() {
   const cookieStore = await cookies();
