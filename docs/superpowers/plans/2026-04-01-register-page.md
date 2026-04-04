@@ -513,24 +513,25 @@ git commit -m "feat: wire up register page"
 
 ## Commit Summary
 
-| #   | Commit message                                                       | What it does                             |
-| --- | -------------------------------------------------------------------- | ---------------------------------------- |
-| ✅  | `feat: add register validation schema`                               | Zod schema + RegisterInput type          |
-| ✅  | `chore: add react-turnstile package`                                 | Turnstile widget dependency              |
-| ✅  | `feat: add auth module RegisterResult type`                          | TypeScript return type for server action |
-| ✅  | `feat: add register i18n keys`                                       | Thai + English strings                   |
-| ✅  | `feat: add register server action with Turnstile and DB transaction` | Core backend logic                       |
-| ✅  | `feat: add register confirmation component`                          | "Check your email" UI                    |
-| ✅  | `feat: add register form component with useActionState`              | Form UI + React 19 state                 |
-| ✅  | `feat: wire up register page`                                        | Connect everything together              |
-| 8   | `fix(security): allow Turnstile bypass in dev, block in prod`        | CRITICAL — fix broken dev registration   |
-| 9   | `fix(security): prevent account enumeration on duplicate email`      | HIGH — silent success on duplicate       |
-| 10  | `fix(security): guard rollback against zombie auth users`            | HIGH — wrap deleteUser in try/catch      |
-| 11  | `fix(security): bind Turnstile token to client IP`                   | HIGH — add remoteip to siteverify        |
-| 12  | `fix(security): fix spoofable IP in rate limiter and proxy`          | CRITICAL — use x-vercel-forwarded-for    |
-| 13  | `fix(security): add password max length to prevent bcrypt DoS`       | MEDIUM — add .max(128) to registerSchema |
-| 14  | `fix(security): return validationError on Zod failure`               | MEDIUM — distinct error for bad input    |
-| 15  | `fix(security): validate Turnstile token hostname`                   | MEDIUM — bind token to expected hostname |
+| #   | Commit message                                                       | What it does                                   |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| ✅  | `feat: add register validation schema`                               | Zod schema + RegisterInput type                |
+| ✅  | `chore: add react-turnstile package`                                 | Turnstile widget dependency                    |
+| ✅  | `feat: add auth module RegisterResult type`                          | TypeScript return type for server action       |
+| ✅  | `feat: add register i18n keys`                                       | Thai + English strings                         |
+| ✅  | `feat: add register server action with Turnstile and DB transaction` | Core backend logic                             |
+| ✅  | `feat: add register confirmation component`                          | "Check your email" UI                          |
+| ✅  | `feat: add register form component with useActionState`              | Form UI + React 19 state                       |
+| ✅  | `feat: wire up register page`                                        | Connect everything together                    |
+| 8   | `fix(security): allow Turnstile bypass in dev, block in prod`        | CRITICAL — fix broken dev registration         |
+| 9   | `fix(security): prevent account enumeration on duplicate email`      | HIGH — silent success on duplicate             |
+| 10  | `fix(security): guard rollback against zombie auth users`            | HIGH — wrap deleteUser in try/catch            |
+| 11  | `fix(security): bind Turnstile token to client IP`                   | HIGH — add remoteip to siteverify              |
+| 12  | `fix(security): fix spoofable IP in rate limiter and proxy`          | CRITICAL — use x-vercel-forwarded-for          |
+| 13  | `fix(security): add password max length to prevent bcrypt DoS`       | MEDIUM — add .max(128) to registerSchema       |
+| 14  | `fix(security): return validationError on Zod failure`               | MEDIUM — distinct error for bad input          |
+| 15  | `fix(security): validate Turnstile token hostname`                   | MEDIUM — bind token to expected hostname       |
+| 16  | `fix: reset Turnstile widget on token expiry`                        | LOW — prevent stale token causing error 300030 |
 
 ---
 
@@ -976,3 +977,85 @@ git commit -m "fix(security): validate Turnstile token hostname"
 ```
 
 > **Before production launch:** Move `EXPECTED_HOSTNAME` from optional to required in `env.server.ts` — remove `.optional()` and set `EXPECTED_HOSTNAME=roomdee.com` in Vercel environment variables. This prevents the validation from being silently skipped if the variable is accidentally missing in production.
+
+---
+
+## Task 16: Reset Turnstile widget on token expiry [LOW]
+
+**Files:**
+
+- Modify: `src/modules/auth/components/RegisterForm.tsx`
+
+**Why:** Cloudflare Turnstile tokens expire after ~2 minutes. Without an `onExpire` handler the widget shows error `300030` in the browser console and the stale token causes `invalidTurnstile` on the next submission. Adding a `ref` and calling `.reset()` on expiry ensures the widget always has a fresh token.
+
+**Root cause:** Confirmed via browser console error `300030` when register page was left open >2 minutes. Resolved by clearing cookies and restarting dev server — indicating stale widget state.
+
+- [ ] **Step 1: Add `useRef` import and Turnstile ref**
+
+In `src/modules/auth/components/RegisterForm.tsx`, update the imports and add a ref:
+
+```tsx
+"use client";
+
+import { useRef } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { useTranslations } from "next-intl";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { clientEnv } from "@/config/env.client";
+import { registerUser } from "../actions/register-user";
+import RegisterConfirmation from "./RegisterConfirmation";
+import type { RegisterResult } from "../types";
+```
+
+Inside `RegisterForm`, add the ref before the `useActionState` call:
+
+```tsx
+export default function RegisterForm() {
+  const t = useTranslations("auth");
+  const turnstileRef = useRef<TurnstileInstance>(null);
+  const [state, action] = useActionState<RegisterResult | null, FormData>(registerUser, null);
+  // ...
+}
+```
+
+- [ ] **Step 2: Add `ref` and `onExpire` to the Turnstile widget**
+
+Find the Turnstile widget in the JSX and update it:
+
+```tsx
+{
+  /* Before */
+}
+{
+  clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+    <Turnstile siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+  );
+}
+
+{
+  /* After */
+}
+{
+  clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+    <Turnstile
+      ref={turnstileRef}
+      siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+      onExpire={() => turnstileRef.current?.reset()}
+    />
+  );
+}
+```
+
+- [ ] **Step 3: Verify no TypeScript errors**
+
+```bash
+pnpm build 2>&1 | head -30
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add src/modules/auth/components/RegisterForm.tsx
+git commit -m "fix: reset Turnstile widget on token expiry"
+```
