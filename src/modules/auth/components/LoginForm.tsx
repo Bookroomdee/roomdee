@@ -25,8 +25,8 @@ function SubmitButton() {
 
 export default function LoginForm() {
   const t = useTranslations("auth");
-  const SearchParams = useSearchParams();
-  const next = SearchParams.get("next");
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
 
   const [state, action] = useActionState<LoginResult | null, FormData>(loginUser, null);
@@ -34,6 +34,8 @@ export default function LoginForm() {
   return (
     <form action={action}>
       {next && <input type="hidden" name="next" value={next} />}
+
+      <OAuthButtons next={next ?? undefined} />
 
       <label htmlFor="email">{t("email")}</label>
       <input id="email" name="email" type="email" required />
@@ -54,8 +56,6 @@ export default function LoginForm() {
       {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
 
       <SubmitButton />
-
-      <OAuthButtons next={next ?? undefined} />
 
       <p>
         {t("noAccount")} <Link href="/register">{t("registerTitle")}</Link>
