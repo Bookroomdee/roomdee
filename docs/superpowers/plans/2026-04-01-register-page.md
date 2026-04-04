@@ -46,7 +46,7 @@ grep "react-turnstile" package.json
 
 Expected output: `"@marsidev/react-turnstile": "^..."`
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add package.json pnpm-lock.yaml
@@ -82,7 +82,7 @@ pnpm build 2>&1 | head -30
 
 Expected: no errors related to `types.ts`
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/modules/auth/types.ts
@@ -164,7 +164,7 @@ In `messages/th.json`, inside the `"auth"` object, add:
 }
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add messages/en.json messages/th.json
@@ -316,7 +316,7 @@ export async function createAdminClient() {
 pnpm build 2>&1 | head -40
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts src/shared/lib/supabase/server.ts
@@ -452,7 +452,7 @@ export default function RegisterForm() {
 pnpm build 2>&1 | head -40
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/modules/auth/components/RegisterForm.tsx
@@ -502,7 +502,7 @@ pnpm build
 
 Expected: build passes with no type errors.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/[locale]/\(auth\)/register/page.tsx src/modules/auth/index.ts
@@ -549,7 +549,7 @@ git commit -m "feat: wire up register page"
 
 **Why:** `verifyTurnstile` currently returns `false` when `TURNSTILE_SECRET_KEY` is absent, making registration completely unusable in dev environments. It should return `true` when the key is absent (dev bypass) and only block when the key is present but the token fails verification.
 
-- [ ] **Step 1: Fix `verifyTurnstile` function**
+- [x] **Step 1: Fix `verifyTurnstile` function**
 
 In `src/modules/auth/actions/register-user.ts`, change:
 
@@ -568,13 +568,13 @@ if (!serverEnv.TURNSTILE_SECRET_KEY) return true; // dev: no key = skip verifica
 if (!token) return false; // key present but token missing = block
 ```
 
-- [ ] **Step 2: Verify with pnpm build**
+- [x] **Step 2: Verify with pnpm build**
 
 ```bash
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts
@@ -637,7 +637,7 @@ In `messages/en.json` and `messages/th.json`, remove the `"duplicateEmail": "...
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts src/modules/auth/types.ts messages/en.json messages/th.json
@@ -692,7 +692,7 @@ To:
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts
@@ -758,7 +758,7 @@ export async function registerUser(...) {
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts
@@ -799,7 +799,7 @@ const ip =
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/shared/middleware/rate-limit.ts proxy.ts
@@ -842,7 +842,7 @@ password: z.string()
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/modules/auth/validators/register.ts
@@ -910,7 +910,7 @@ In `messages/th.json`, add to `auth.errors`:
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts src/modules/auth/types.ts messages/en.json messages/th.json
@@ -969,7 +969,7 @@ return data.success === true;
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/modules/auth/actions/register-user.ts src/config/env.server.ts
@@ -990,7 +990,7 @@ git commit -m "fix(security): validate Turnstile token hostname"
 
 **Root cause:** Confirmed via browser console error `300030` when register page was left open >2 minutes. Resolved by clearing cookies and restarting dev server — indicating stale widget state.
 
-- [ ] **Step 1: Add `useRef` import and Turnstile ref**
+- [x] **Step 1: Add `useRef` import and Turnstile ref**
 
 In `src/modules/auth/components/RegisterForm.tsx`, update the imports and add a ref:
 
@@ -1019,7 +1019,7 @@ export default function RegisterForm() {
 }
 ```
 
-- [ ] **Step 2: Add `ref` and `onExpire` to the Turnstile widget**
+- [x] **Step 2: Add `ref` and `onExpire` to the Turnstile widget**
 
 Find the Turnstile widget in the JSX and update it:
 
@@ -1047,13 +1047,13 @@ Find the Turnstile widget in the JSX and update it:
 }
 ```
 
-- [ ] **Step 3: Verify no TypeScript errors**
+- [x] **Step 3: Verify no TypeScript errors**
 
 ```bash
 pnpm build 2>&1 | head -30
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/modules/auth/components/RegisterForm.tsx
