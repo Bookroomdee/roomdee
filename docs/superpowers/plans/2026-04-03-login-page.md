@@ -456,11 +456,12 @@ Create `src/modules/auth/components/LoginForm.tsx`:
 ```tsx
 "use client";
 
+import { useRef } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { Link } from "@/shared/lib/i18n/routing";
 import { clientEnv } from "@/config/env.client";
 import { loginUser } from "../actions/login-user";
@@ -482,6 +483,7 @@ export default function LoginForm() {
   const t = useTranslations("auth");
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
 
   const [state, action] = useActionState<LoginResult | null, FormData>(loginUser, null);
 
@@ -501,9 +503,13 @@ export default function LoginForm() {
       {/* Forgot password link */}
       <Link href="/forgot-password">{t("forgotPassword")}</Link>
 
-      {/* Turnstile widget — submits cf-turnstile-response automatically */}
+      {/* Turnstile widget — resets automatically on token expiry */}
       {clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        <Turnstile siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          onExpire={() => turnstileRef.current?.reset()}
+        />
       )}
 
       {/* Server-side error */}
