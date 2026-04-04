@@ -297,9 +297,13 @@ export async function loginUser(
   }
 
   // 4. Redirect — locale-aware, never returns to client
+  // x-next-intl-locale is injected by next-intl middleware and is always present
+  const locale = headersList.get("x-next-intl-locale") ?? "th";
   const next = formData.get("next");
   const nextPath = typeof next === "string" ? next : null;
-  redirect(isSafeNext(nextPath) ? nextPath : "/");
+  redirect({ href: isSafeNext(nextPath) ? nextPath : "/", locale });
+  // unreachable — redirect() always throws, but TypeScript needs an explicit return
+  return { success: false, error: "serverError" };
 }
 ```
 
