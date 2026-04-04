@@ -32,6 +32,7 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<boolea
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
   });
 
   const data = (await res.json()) as { success: boolean; hostname: string };

@@ -23,7 +23,7 @@ function SubmitButton() {
 
 export default function RegisterForm() {
   const t = useTranslations("auth");
-  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined); // ควรเป็น — ตรงกับ RefAttributes<TurnstileInstance | undefined>
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
   const [state, action] = useActionState<RegisterResult | null, FormData>(registerUser, null);
 
   if (state?.success) {
