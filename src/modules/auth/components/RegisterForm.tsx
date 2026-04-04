@@ -1,9 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
 import { registerUser } from "../actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
@@ -22,7 +23,7 @@ function SubmitButton() {
 
 export default function RegisterForm() {
   const t = useTranslations("auth");
-
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined); // ควรเป็น — ตรงกับ RefAttributes<TurnstileInstance | undefined>
   const [state, action] = useActionState<RegisterResult | null, FormData>(registerUser, null);
 
   if (state?.success) {
@@ -49,7 +50,11 @@ export default function RegisterForm() {
 
       {/* Turnstile widget — submits cf-turnstile-response automatically */}
       {clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        <Turnstile siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          onExpire={() => turnstileRef.current?.reset()}
+        />
       )}
 
       {/* Server-side error */}
