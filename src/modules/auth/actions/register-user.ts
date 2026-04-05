@@ -92,7 +92,6 @@ export async function registerUser(
 
   if (signUpError) {
     if (signUpError.code === "user_already_exists") {
-      logger.info({ email: input.email }, "Register attempt on existing account");
       return { success: true, email: input.email };
     }
 
