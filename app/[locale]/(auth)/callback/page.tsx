@@ -7,7 +7,13 @@ import { createClient } from "@/shared/lib/supabase/client";
 
 function isValidNext(path: string | null): path is string {
   if (!path) return false;
-  return path.startsWith("/") && !path.includes("//");
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return false; // malformed percent-encoding is always rejected
+  }
+  return /^\/[^/\\]/.test(decoded) || decoded === "/";
 }
 
 export default function AuthCallbackPage() {
