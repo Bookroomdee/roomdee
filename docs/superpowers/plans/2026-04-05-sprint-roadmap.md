@@ -795,3 +795,185 @@ Calendar UI for host to view and manage availability of a room type. Hosts can b
 - [ ] `pnpm build` passes
 
 ---
+
+## SP3 Review Findings (2026-04-05)
+
+> Cross-cutting review of SP3 from three angles: **Security**, **Architecture**, and **Team Workflow**. Findings below should be addressed before or during implementation.
+
+---
+
+### Revised Sprint Split
+
+RLS Policies (Task 7) already in Sprint 3 — pure SQL with zero TypeScript dependencies, runs in parallel from Day 1. Earlier RLS = stronger defense-in-depth.
+
+| Sprint 3 (7 tasks)  | Sprint 4 (5 tasks)         |
+| ------------------- | -------------------------- |
+| 1. Dashboard Shell  | 8. Edit Property           |
+| 2. Property List    | 9. Room Type Photos        |
+| 3. Create Property  | 10. Edit Room Type         |
+| 4. Room Type List   | 11. Seasonal Pricing       |
+| 5. Create Room Type | 12. Availability Calendar  |
+| 6. Base Pricing     |                            |
+| 7. RLS Policies     |                            |
+
+---
+
+### Pre-SP3 Blockers (fix before any SP3 work begins)
+
+#### B-01: proxy.ts does not verify user role
+
+`getRequiredRole(pathname)` returns `"host"` but the proxy only checks `if (!user)` — it never queries `user_roles` to confirm the user actually has the host role. Any logged-in guest can access all `(host)` routes. The host layout does a secondary check, but the primary middleware layer is broken.
+
+**Fix:** After confirming `user` exists, query `user_roles` or check JWT custom claims for the required role. Already flagged in `docs/security-guidelines.md`.
+
+#### B-02: CSP missing OpenStreetMap tile domains
+
+The Leaflet `LocationPicker` (Task 3) loads tiles from `https://{s}.tile.openstreetmap.org/`. The current CSP in `next.config.ts` does not include this domain in `img-src` or `connect-src`. Map tiles will be blocked.
+
+**Fix:** Add `https://*.tile.openstreetmap.org` to `img-src` and `connect-src` in `next.config.ts`.
+
+#### B-03: Upload rate limit key not wired
+
+`RATE_LIMITS` includes `upload: { requests: 20, window: "5 m" }` but `getRateLimitKey()` has no path matching for upload routes. The rate limit is configured but never triggered. Additionally, server actions go through `/_next/action`, not the proxy — so rate limiting must also be enforced inside the server action itself.
+
+**Fix:** Add upload path matching to `getRateLimitKey()` AND call `rateLimit(userId, "upload")` directly inside upload server actions.
+
+#### B-04: Missing HSTS header
+
+`next.config.ts` headers include CSP, nosniff, X-Frame-Options, and Referrer-Policy, but no `Strict-Transport-Security`.
+
+**Fix:** Add `{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }`.
+
+---
+
+### Security Vulnerabilities
+
+#### Critical
+
+| ID   | Tasks | Vulnerability                                                                                                                                                                             | Mitigation                                                                                                                                                                   |
+| ---- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V-02 | 3, 9  | **Storage path traversal via filename** — plan uses `{filename}` from client. Attacker could send `../../other-user/malicious.jpg` to overwrite another user's photos.                    | Never use client filename. Generate server-side: `${crypto.randomUUID()}.${ext}` where ext comes from detected MIME. Store original name in DB column if needed for display. |
+| V-03 | 6     | **Combined discounts exceed 100%** — `weekly_discount` and `monthly_discount` validated independently (max 1.0 each). A host could set both to 0.99, making the effective price negative. | Add Zod `.refine()`: `weekly_discount + monthly_discount <= 1.0`. Add DB CHECK constraint. Clarify business rule: apply only ONE discount (weekly OR monthly), not both.     |
+
+#### High
+
+| ID   | Tasks | Vulnerability                                                                                                                                                 | Mitigation                                                                                                                                                      |
+| ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V-04 | 3, 9  | **No maximum photo count** — rate limit exists but no cap on total photos per entity. Storage cost DoS over time.                                             | Enforce max count per entity (e.g., 20 per property, 10 per room type). Check `COUNT(*)` before allowing upload.                                                |
+| V-05 | 3, 9  | **Polyglot file attack** — valid magic bytes but embedded HTML/JS payload.                                                                                    | Re-encode all uploads with `sharp` (strips non-image payloads + EXIF data). Set `contentType` explicitly from detected MIME when uploading to Supabase Storage. |
+| V-06 | 3     | **Slug enumeration + race condition** — probing slugs reveals draft/pending properties. Two concurrent requests with same slug can race past app-level check. | Append random suffix: `my-hotel-abc123` via `nanoid(6)`. Catch DB unique constraint `23505` and retry with new suffix. Never reveal property status in error.   |
+| V-09 | 12    | **TOCTOU race in availability** — no row locking between read and modify. Guest booking + host blocking can race.                                             | Use `SELECT ... FOR UPDATE` within serializable transaction. Lock entire date range atomically for batch operations.                                            |
+| V-10 | 3     | **PostGIS lat/lng bounds not validated** — any numeric value accepted.                                                                                        | Zod: `latitude: z.number().min(-90).max(90)`, `longitude: z.number().min(-180).max(180)`. Consider tighter Thailand bounds: lat 5-21, lng 97-106.               |
+
+#### Medium
+
+| ID   | Tasks  | Vulnerability                                                                                                                                   | Mitigation                                                                                                                                                                          |
+| ---- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V-11 | 3, 9   | **File loaded into memory before size check** — 100MB+ file fully buffered before rejection.                                                    | Check `file.size` BEFORE `file.arrayBuffer()`. Configure `serverActions: { bodySizeLimit: '12mb' }` in `next.config.ts`.                                                            |
+| V-12 | 6, 11  | **Nightly rate minimum too low** — `min 1` allows 1 THB/night (money laundering, review gaming).                                                | Set business minimum: 100 THB or 3 USD depending on currency.                                                                                                                       |
+| V-14 | 7      | **Guest SELECT policies missing for dependent tables** — guest can SELECT active properties but cannot see their translations, photos, pricing. | Add `FOR SELECT USING (property_id IN (SELECT id FROM properties WHERE status = 'active'))` to every dependent table.                                                               |
+| V-15 | 7, 12  | **RLS does not enforce `source`/`status` on availability** — app-layer restriction only.                                                        | RLS UPDATE policy: `USING (source = 'platform' AND status != 'booked')` in addition to ownership check.                                                                             |
+| V-16 | All    | **No audit logging** for property/pricing CRUD.                                                                                                 | Insert audit records in: `create-property`, `update-property`, `delete-property`, `upsert-base-pricing`, `create/delete-seasonal-pricing`, `update-availability`.                   |
+| V-17 | 8      | **Delete property without checking active bookings** — FK `onDelete: 'restrict'` will throw 500.                                                | Query active bookings first. If any exist, block deletion with user-friendly message. Catch FK error `23503` as safety net.                                                         |
+| V-18 | 8      | **No state machine for property status** — host can skip `pending_review`, set `active` directly, or override admin `suspended`.                | Strict state machine: host may only `draft → pending_review` and `draft/active → archived`. Admin-only: `pending_review → active`, `active ↔ suspended`. Validate in server action. |
+
+#### Low
+
+| ID   | Tasks | Vulnerability                                                | Mitigation                                                                                  |
+| ---- | ----- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| V-22 | 3, 9  | EXIF data leakage (GPS, camera serial) in uploaded photos.   | Re-encode with `sharp` (also solves V-05). `sharp(buffer).rotate().toBuffer()` strips EXIF. |
+| V-23 | 3, 5  | No Turnstile on property/room-type creation — bot spam risk. | Add Turnstile verification or rate-limit to 10 creations/hour/user.                         |
+| V-24 | 7     | `audit_log` table not in Task 7 RLS scope.                  | Add INSERT-only policy for authenticated users, admin-only SELECT.                          |
+
+---
+
+### Architecture Improvements
+
+#### Must Fix
+
+| ID   | Tasks         | Issue                                                                                                                                     | Fix                                                                                                                                                                                                          |
+| ---- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A-01 | All mutations | **No `revalidatePath()` in any server action** — Server Components serve stale data after mutations until hard refresh.                   | Every mutation action must call `revalidatePath()` for affected routes. Add to acceptance criteria of every task.                                                                                            |
+| A-02 | All pages     | **No `loading.tsx` or `error.tsx`** in any host route segment.                                                                            | Add both to: `dashboard/`, `properties/`, `properties/[id]/room-types/`, `properties/[id]/room-types/[roomTypeId]/pricing/`, `properties/[id]/calendar/`.                                                    |
+| A-03 | 3             | **PostGIS write strategy undocumented** — Drizzle has `geometry()` but it does NOT support `GEOGRAPHY`. Developer will waste time trying. | Use raw `sql` helper within the same transaction: `sql\`UPDATE properties SET location = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography WHERE id = ${id}\``. Document this decision for the team. |
+
+#### Should Fix
+
+| ID   | Tasks       | Issue                                                                                                                                                                                                         | Fix                                                                                                                                                                                            |
+| ---- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-04 | 3, 9        | **Photo upload duplicated** — two identical components (`PropertyPhotoUpload`, `RoomTypePhotoUpload`) with same validation logic. Magic-byte validation code (~80 lines) already exists in `updateAvatar.ts`. | Extract shared `PhotoUploader` component in `src/modules/host/components/`. Extract `validateAndUploadImage()` utility from `updateAvatar.ts` into `src/shared/lib/storage/validate-image.ts`. |
+| A-05 | 3, 5, 8, 10 | **No `BilingualInput` component** — every form with `_translations` table will duplicate locale tab/side-by-side UI.                                                                                          | Create `BilingualInput` in `src/modules/host/components/` — accepts field name, renders TH/EN tab switcher. Promote to `src/shared/` if reused outside host module.                            |
+| A-06 | All actions | **Server action return types inconsistent** — `register-user.ts` returns no field errors, `updateProfile.ts` returns `fieldErrors`.                                                                           | Standardize on `updateProfile.ts` pattern: `.safeParse()` + `fieldErrors` via `parsed.error.flatten().fieldErrors`.                                                                            |
+| A-07 | 2, 4        | **N+1 risk in list pages** — naive implementation fetches properties then loops for translations and photos.                                                                                                  | Use single JOIN: `properties LEFT JOIN property_translations ON (id, locale) LEFT JOIN property_photos ON (id) WHERE sort_order = 0`. State explicitly in task descriptions.                   |
+| A-08 | 2, 4        | **No translation fallback** — if a locale row is missing (draft saved with one language only), property appears nameless.                                                                                     | Query: `WHERE locale = $locale OR locale = 'th'` with preference for requested locale. Or require both locales at creation time.                                                               |
+| A-09 | 3, 9        | **`thumbnailUrl` column exists** in schema but plan does not address thumbnail generation.                                                                                                                    | Use `next/image` optimization (simplest). Store same URL for both `url` and `thumbnailUrl`. `next/image` handles sizing at serve time.                                                         |
+
+---
+
+### Team Workflow: 3 Developers, Zero Blocking
+
+#### Task Assignment
+
+| Phase       | Dev A (strongest)                                       | Dev B                                          | Dev C                                      |
+| ----------- | ------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------ |
+| **Day 1**   | **Task 1** (scaffold) — MUST merge by EOD               | **Task 7** (RLS, pure SQL, no dependency)      | Prep: review schema, study settings module |
+| **Day 2-3** | **Task 3a** (PropertyForm + action, no photos/map)      | **Task 5** (Create Room Type)                  | **Task 2** (Property List)                 |
+| **Day 3-4** | **Task 3b** (LocationPicker) + **3c** (AmenitiesPicker) | **Task 6** (Base Pricing, after Task 5 merges) | **Task 4** (Room Type List)                |
+| **Day 5-6** | **Task 3d** (Photo Upload)                              | Task 7 finalize + PR reviews                   | PR reviews + integration testing           |
+| **Day 7**   | Buffer — bug fixes, final merges                        |                                                |                                            |
+
+#### Why This Assignment Works
+
+- **Dev A takes Task 1 + Task 3:** Task 1 is the foundation everyone depends on — the person who builds it understands the module structure best, so they naturally take the hardest task (Task 3). Task 3 is split into 4 sub-PRs so partial work can merge early.
+- **Dev B takes Task 5 + 6 + 7:** Room type form is a simpler version of property form (no map, no photos, no amenities). Task 6 naturally follows Task 5 (pricing needs a room type). Task 7 (RLS) is pure SQL — Dev B works on it during any downtime or review waiting.
+- **Dev C takes Task 2 + 4 (both Easy):** Finishes quickly and becomes the primary PR reviewer, unblocking the other two. Dev C is the "review bottleneck solver."
+
+#### Breaking Up Task 3 (Create Property)
+
+Task 3 is the single biggest risk. Split into 4 independent sub-PRs:
+
+| Sub-PR | Scope                                                                                                  | Est.     |
+| ------ | ------------------------------------------------------------------------------------------------------ | -------- |
+| 3a     | PropertyForm (basic fields + bilingual) + `create-property` action + Zod validator. No photos, no map. | 2 days   |
+| 3b     | `LocationPicker` (Leaflet) + integrate with PropertyForm                                               | 1 day    |
+| 3c     | `AmenitiesPicker` + `get-amenities` query                                                              | 0.5 day  |
+| 3d     | `PropertyPhotoUpload` + `upload-property-photo` action + Supabase Storage                              | 1.5 days |
+
+Benefits: partial merges unblock testing; smaller PRs = faster reviews; photo upload (riskiest part) isolated from core form.
+
+#### Merge Conflict Prevention
+
+| File                | Problem                                                     | Solution                                                                                                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host/index.ts`     | Every task adds exports                                     | Organize in alphabetical sections (actions, components, queries, validators) with blank lines. Conflicts are purely additive — keep both lines when rebasing.                                                                                                                      |
+| `host/types.ts`     | Multiple tasks add types                                    | Keep types in the action/query file where they are used. Only move to `types.ts` when shared across files.                                                                                                                                                                         |
+| `messages/*.json`   | Every task adds i18n keys; JSON merge conflicts are painful | **Namespace by task:** `host.sidebar.*` (Task 1), `host.dashboard.*` (Task 1), `host.propertyList.*` (Task 2), `host.createProperty.*` (Task 3), `host.roomTypeList.*` (Task 4), `host.createRoomType.*` (Task 5), `host.pricing.*` (Task 6). Each dev only edits their namespace. |
+| `(host)/layout.tsx` | Task 1 creates it; others might add sidebar links           | Only Task 1 touches layout in Sprint 3. Sidebar links are generic (`/properties`, `/calendar`, `/payouts`) — no changes needed as pages are added.                                                                                                                                 |
+
+#### PR Review Protocol
+
+| Author | Primary Reviewer | Backup |
+| ------ | ---------------- | ------ |
+| Dev A  | Dev C            | Dev B  |
+| Dev B  | Dev A            | Dev C  |
+| Dev C  | Dev B            | Dev A  |
+
+- Max review turnaround: **4 hours**
+- All PRs must pass `pnpm build` before review
+- Every dev rebases on `feat/sub-project-3` at least daily
+
+#### Branch Strategy
+
+```
+main
+ └── feat/sub-project-3              ← integration branch
+      ├── feat/host-dashboard         ← Task 1 (Dev A)
+      ├── feat/host-rls               ← Task 7 (Dev B)
+      ├── feat/property-list          ← Task 2 (Dev C)
+      ├── feat/create-property        ← Task 3 (Dev A, 4 sub-PRs)
+      ├── feat/create-room-type       ← Task 5 (Dev B)
+      ├── feat/room-type-list         ← Task 4 (Dev C)
+      └── feat/base-pricing           ← Task 6 (Dev B)
+```
+
+All feature branches branch from and PR into `feat/sub-project-3`. After all Sprint 3 tasks merge, one final PR merges `feat/sub-project-3` into `main`.
