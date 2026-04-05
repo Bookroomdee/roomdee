@@ -3,12 +3,8 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { notificationPreferences } from "@/shared/db/schema";
-import { notificationsSchema } from "@/features/settings/validators/settings";
-
-export type NotificationsState = {
-  success: boolean;
-  error?: string;
-};
+import { notificationsSchema } from "@/modules/settings/validators/settings";
+import type { NotificationsState } from "@/modules/settings/types";
 
 export async function updateNotifications(
   _prevState: NotificationsState,

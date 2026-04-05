@@ -3,14 +3,9 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { users } from "@/shared/db/schema";
-import { profileSchema } from "@/features/settings/validators/settings";
+import { profileSchema } from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
-
-export type ProfileState = {
-  success: boolean;
-  error?: string;
-  fieldErrors?: Record<string, string[]>;
-};
+import type { ProfileState } from "@/modules/settings/types";
 
 export async function updateProfile(
   _prevState: ProfileState,

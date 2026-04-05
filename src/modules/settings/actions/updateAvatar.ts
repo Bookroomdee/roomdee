@@ -9,14 +9,9 @@ import {
   WEBP_MARKER,
   MAX_AVATAR_SIZE,
   MAX_AVATAR_DIMENSION,
-} from "@/features/settings/validators/settings";
+} from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
-
-export type AvatarState = {
-  success: boolean;
-  avatarUrl?: string;
-  error?: string;
-};
+import type { AvatarState } from "@/modules/settings/types";
 
 function validateMagicBytes(buffer: ArrayBuffer): string | null {
   const bytes = new Uint8Array(buffer);
@@ -157,6 +152,10 @@ export async function updateAvatar(
   const avatarUrl = urlData.publicUrl;
 
   try {
+    // Remove avatar before updating
+    for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+      await supabase.storage.from("avatars").remove([`${user.id}.${ext}`]);
+    }
     await db.update(users).set({ avatarUrl, updatedAt: new Date() }).where(eq(users.id, user.id));
   } catch {
     return { success: false, error: "Failed to save avatar" };

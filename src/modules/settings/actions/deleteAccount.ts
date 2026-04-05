@@ -2,15 +2,12 @@
 
 import { createClient } from "@/shared/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { deleteAccountSchema } from "@/features/settings/validators/settings";
+import { deleteAccountSchema } from "@/modules/settings/validators/settings";
 import { clientEnv } from "@/config/env.client";
 import { serverEnv } from "@/config/env.server";
 import { cookies } from "next/headers";
-
-export type DeleteAccountState = {
-  success: boolean;
-  error?: string;
-};
+import { logger } from "@/shared/lib/logger";
+import type { DeleteAccountState } from "@/modules/settings/types";
 
 export async function deleteAccount(
   _prevState: DeleteAccountState,
@@ -44,6 +41,7 @@ export async function deleteAccount(
     serverEnv.SUPABASE_SERVICE_ROLE_KEY
   );
 
+  await supabase.auth.signOut(); // invalidate session on Supabase side
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
 
   if (deleteError) {
@@ -57,6 +55,7 @@ export async function deleteAccount(
       cookieStore.delete(cookie.name);
     }
   });
+  logger.info({ userId: user.id, email: user.email }, "User account deleted");
 
   return { success: true };
 }

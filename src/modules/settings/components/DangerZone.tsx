@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/shared/lib/i18n/routing";
-import { deleteAccount, type DeleteAccountState } from "@/features/settings/actions/deleteAccount";
+import { deleteAccount } from "@/modules/settings/actions/deleteAccount";
+import type { DeleteAccountState } from "@/modules/settings/types";
 
 type Props = {
   email: string;

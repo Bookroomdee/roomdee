@@ -3,14 +3,9 @@
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { users } from "@/shared/db/schema";
-import { preferencesSchema } from "@/features/settings/validators/settings";
+import { preferencesSchema } from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
-
-export type PreferencesState = {
-  success: boolean;
-  redirectTo?: string;
-  error?: string;
-};
+import type { PreferencesState } from "@/modules/settings/types";
 
 export async function updatePreferences(
   _prevState: PreferencesState,

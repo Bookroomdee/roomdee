@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { updateProfile, type ProfileState } from "@/features/settings/actions/updateProfile";
-import { updateAvatar, type AvatarState } from "@/features/settings/actions/updateAvatar";
+import { updateProfile } from "@/modules/settings/actions/updateProfile";
+import { updateAvatar } from "@/modules/settings/actions/updateAvatar";
+import type { ProfileState, AvatarState } from "@/modules/settings/types";
 
 type Props = {
   fullName: string;
@@ -59,7 +61,7 @@ export function ProfileForm({ fullName, phone, avatarUrl }: Props) {
           disabled={avatarPending}
         >
           {preview ? (
-            <img src={preview} alt={t("avatar")} className="h-full w-full object-cover" />
+            <Image src={preview} alt={t("avatar")} className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-2xl text-gray-400">
               👤

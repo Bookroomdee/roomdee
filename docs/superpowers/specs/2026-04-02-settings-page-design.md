@@ -73,7 +73,7 @@ app/[locale]/settings/
   page.tsx              — Server component: auth guard, fetch user data, render sections
   layout.tsx            — Metadata, authenticated layout wrapper
 
-src/features/settings/
+src/modules/settings/
   components/
     ProfileForm.tsx     — Client: avatar upload, name, phone
     PreferencesForm.tsx — Client: language/currency dropdowns

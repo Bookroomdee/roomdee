@@ -2,16 +2,8 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  updateNotifications,
-  type NotificationsState,
-} from "@/features/settings/actions/updateNotifications";
-
-type NotificationPrefs = {
-  bookingConfirmations: boolean;
-  messages: boolean;
-  promotions: boolean;
-};
+import { updateNotifications } from "@/modules/settings/actions/updateNotifications";
+import type { NotificationsState, NotificationPrefs } from "@/modules/settings/types";
 
 type Props = {
   preferences: NotificationPrefs;

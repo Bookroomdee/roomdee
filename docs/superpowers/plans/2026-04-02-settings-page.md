@@ -14,29 +14,29 @@
 
 ## File Map
 
-| File                                                     | Action    | Responsibility                                       |
-| -------------------------------------------------------- | --------- | ---------------------------------------------------- |
-| `src/shared/db/schema/user.ts`                           | Modify    | Add `notificationPreferences` table                  |
-| `src/shared/db/schema/index.ts`                          | No change | Already re-exports `./user`                          |
-| `src/shared/middleware/auth.ts`                          | Modify    | Update `isAccountRoute()` to match `/settings`       |
-| `proxy.ts`                                               | Modify    | Add auth check for account routes                    |
-| `src/shared/middleware/rate-limit.ts`                    | Modify    | Add `passwordReset` rate limit key                   |
-| `src/features/settings/validators/settings.ts`           | Create    | Zod schemas for all settings forms                   |
-| `src/features/settings/actions/updateProfile.ts`         | Create    | Server Action: update fullName, phone                |
-| `src/features/settings/actions/updateAvatar.ts`          | Create    | Server Action: upload avatar to Supabase Storage     |
-| `src/features/settings/actions/updatePreferences.ts`     | Create    | Server Action: update locale, currency               |
-| `src/features/settings/actions/sendPasswordReset.ts`     | Create    | Server Action: trigger Supabase password reset email |
-| `src/features/settings/actions/updateNotifications.ts`   | Create    | Server Action: upsert notification preferences       |
-| `src/features/settings/actions/deleteAccount.ts`         | Create    | Server Action: hard-delete user account              |
-| `src/features/settings/components/ProfileForm.tsx`       | Create    | Client: avatar, name, phone form                     |
-| `src/features/settings/components/PreferencesForm.tsx`   | Create    | Client: language/currency dropdowns                  |
-| `src/features/settings/components/AccountSection.tsx`    | Create    | Client: email display, password reset button         |
-| `src/features/settings/components/NotificationsForm.tsx` | Create    | Client: notification toggle switches                 |
-| `src/features/settings/components/DangerZone.tsx`        | Create    | Client: delete account with confirmation modal       |
-| `app/[locale]/settings/page.tsx`                         | Create    | Server component: fetch data, compose sections       |
-| `app/[locale]/settings/layout.tsx`                       | Create    | Metadata + authenticated layout wrapper              |
-| `messages/en.json`                                       | Modify    | Add `settings` namespace                             |
-| `messages/th.json`                                       | Modify    | Add `settings` namespace                             |
+| File                                                    | Action    | Responsibility                                       |
+| ------------------------------------------------------- | --------- | ---------------------------------------------------- |
+| `src/shared/db/schema/user.ts`                          | Modify    | Add `notificationPreferences` table                  |
+| `src/shared/db/schema/index.ts`                         | No change | Already re-exports `./user`                          |
+| `src/shared/middleware/auth.ts`                         | Modify    | Update `isAccountRoute()` to match `/settings`       |
+| `proxy.ts`                                              | Modify    | Add auth check for account routes                    |
+| `src/shared/middleware/rate-limit.ts`                   | Modify    | Add `passwordReset` rate limit key                   |
+| `src/modules/settings/validators/settings.ts`           | Create    | Zod schemas for all settings forms                   |
+| `src/modules/settings/actions/updateProfile.ts`         | Create    | Server Action: update fullName, phone                |
+| `src/modules/settings/actions/updateAvatar.ts`          | Create    | Server Action: upload avatar to Supabase Storage     |
+| `src/modules/settings/actions/updatePreferences.ts`     | Create    | Server Action: update locale, currency               |
+| `src/modules/settings/actions/sendPasswordReset.ts`     | Create    | Server Action: trigger Supabase password reset email |
+| `src/modules/settings/actions/updateNotifications.ts`   | Create    | Server Action: upsert notification preferences       |
+| `src/modules/settings/actions/deleteAccount.ts`         | Create    | Server Action: hard-delete user account              |
+| `src/modules/settings/components/ProfileForm.tsx`       | Create    | Client: avatar, name, phone form                     |
+| `src/modules/settings/components/PreferencesForm.tsx`   | Create    | Client: language/currency dropdowns                  |
+| `src/modules/settings/components/AccountSection.tsx`    | Create    | Client: email display, password reset button         |
+| `src/modules/settings/components/NotificationsForm.tsx` | Create    | Client: notification toggle switches                 |
+| `src/modules/settings/components/DangerZone.tsx`        | Create    | Client: delete account with confirmation modal       |
+| `app/[locale]/settings/page.tsx`                        | Create    | Server component: fetch data, compose sections       |
+| `app/[locale]/settings/layout.tsx`                      | Create    | Metadata + authenticated layout wrapper              |
+| `messages/en.json`                                      | Modify    | Add `settings` namespace                             |
+| `messages/th.json`                                      | Modify    | Add `settings` namespace                             |
 
 ---
 
@@ -149,7 +149,7 @@ git commit -m "feat(settings): protect settings route and add password reset rat
 
 **Files:**
 
-- Create: `src/features/settings/validators/settings.ts`
+- Create: `src/modules/settings/validators/settings.ts`
 
 - [ ] **Step 1: Create the validators file**
 
@@ -202,7 +202,7 @@ export const MAX_AVATAR_DIMENSION = 2048;
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/validators/settings.ts
+git add src/modules/settings/validators/settings.ts
 git commit -m "feat(settings): add Zod validation schemas for settings forms"
 ```
 
@@ -212,8 +212,8 @@ git commit -m "feat(settings): add Zod validation schemas for settings forms"
 
 **Files:**
 
-- Create: `src/features/settings/actions/updateProfile.ts`
-- Create: `src/features/settings/actions/updateAvatar.ts`
+- Create: `src/modules/settings/actions/updateProfile.ts`
+- Create: `src/modules/settings/actions/updateAvatar.ts`
 
 - [ ] **Step 1: Create `updateProfile` Server Action**
 
@@ -223,7 +223,7 @@ git commit -m "feat(settings): add Zod validation schemas for settings forms"
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { users } from "@/shared/db/schema";
-import { profileSchema } from "@/features/settings/validators/settings";
+import { profileSchema } from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
 
 export type ProfileState = {
@@ -283,7 +283,7 @@ import {
   ALLOWED_AVATAR_TYPES,
   MAX_AVATAR_SIZE,
   MAX_AVATAR_DIMENSION,
-} from "@/features/settings/validators/settings";
+} from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
 
 export type AvatarState = {
@@ -361,7 +361,7 @@ export async function updateAvatar(
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/features/settings/actions/updateProfile.ts src/features/settings/actions/updateAvatar.ts
+git add src/modules/settings/actions/updateProfile.ts src/modules/settings/actions/updateAvatar.ts
 git commit -m "feat(settings): add updateProfile and updateAvatar server actions"
 ```
 
@@ -371,8 +371,8 @@ git commit -m "feat(settings): add updateProfile and updateAvatar server actions
 
 **Files:**
 
-- Create: `src/features/settings/actions/updatePreferences.ts`
-- Create: `src/features/settings/actions/sendPasswordReset.ts`
+- Create: `src/modules/settings/actions/updatePreferences.ts`
+- Create: `src/modules/settings/actions/sendPasswordReset.ts`
 
 - [ ] **Step 1: Create `updatePreferences` Server Action**
 
@@ -382,7 +382,7 @@ git commit -m "feat(settings): add updateProfile and updateAvatar server actions
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { users } from "@/shared/db/schema";
-import { preferencesSchema } from "@/features/settings/validators/settings";
+import { preferencesSchema } from "@/modules/settings/validators/settings";
 import { eq } from "drizzle-orm";
 
 export type PreferencesState = {
@@ -484,7 +484,7 @@ export async function sendPasswordReset(
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/features/settings/actions/updatePreferences.ts src/features/settings/actions/sendPasswordReset.ts
+git add src/modules/settings/actions/updatePreferences.ts src/modules/settings/actions/sendPasswordReset.ts
 git commit -m "feat(settings): add updatePreferences and sendPasswordReset server actions"
 ```
 
@@ -494,8 +494,8 @@ git commit -m "feat(settings): add updatePreferences and sendPasswordReset serve
 
 **Files:**
 
-- Create: `src/features/settings/actions/updateNotifications.ts`
-- Create: `src/features/settings/actions/deleteAccount.ts`
+- Create: `src/modules/settings/actions/updateNotifications.ts`
+- Create: `src/modules/settings/actions/deleteAccount.ts`
 
 - [ ] **Step 1: Create `updateNotifications` Server Action**
 
@@ -505,7 +505,7 @@ git commit -m "feat(settings): add updatePreferences and sendPasswordReset serve
 import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { notificationPreferences } from "@/shared/db/schema";
-import { notificationsSchema } from "@/features/settings/validators/settings";
+import { notificationsSchema } from "@/modules/settings/validators/settings";
 
 export type NotificationsState = {
   success: boolean;
@@ -562,7 +562,7 @@ export async function updateNotifications(
 
 import { createClient } from "@/shared/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { deleteAccountSchema } from "@/features/settings/validators/settings";
+import { deleteAccountSchema } from "@/modules/settings/validators/settings";
 import { clientEnv } from "@/config/env.client";
 import { serverEnv } from "@/config/env.server";
 import { cookies } from "next/headers";
@@ -625,7 +625,7 @@ export async function deleteAccount(
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/features/settings/actions/updateNotifications.ts src/features/settings/actions/deleteAccount.ts
+git add src/modules/settings/actions/updateNotifications.ts src/modules/settings/actions/deleteAccount.ts
 git commit -m "feat(settings): add updateNotifications and deleteAccount server actions"
 ```
 
@@ -791,7 +791,7 @@ git commit -m "feat(settings): add i18n translation keys for settings page"
 
 **Files:**
 
-- Create: `src/features/settings/components/ProfileForm.tsx`
+- Create: `src/modules/settings/components/ProfileForm.tsx`
 
 - [ ] **Step 1: Create the ProfileForm client component**
 
@@ -800,8 +800,8 @@ git commit -m "feat(settings): add i18n translation keys for settings page"
 
 import { useActionState, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { updateProfile, type ProfileState } from "@/features/settings/actions/updateProfile";
-import { updateAvatar, type AvatarState } from "@/features/settings/actions/updateAvatar";
+import { updateProfile, type ProfileState } from "@/modules/settings/actions/updateProfile";
+import { updateAvatar, type AvatarState } from "@/modules/settings/actions/updateAvatar";
 
 type Props = {
   fullName: string;
@@ -947,7 +947,7 @@ export function ProfileForm({ fullName, phone, avatarUrl }: Props) {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/components/ProfileForm.tsx
+git add src/modules/settings/components/ProfileForm.tsx
 git commit -m "feat(settings): add ProfileForm component with avatar upload"
 ```
 
@@ -957,7 +957,7 @@ git commit -m "feat(settings): add ProfileForm component with avatar upload"
 
 **Files:**
 
-- Create: `src/features/settings/components/PreferencesForm.tsx`
+- Create: `src/modules/settings/components/PreferencesForm.tsx`
 
 - [ ] **Step 1: Create the PreferencesForm client component**
 
@@ -970,7 +970,7 @@ import { useRouter } from "@/shared/lib/i18n/routing";
 import {
   updatePreferences,
   type PreferencesState,
-} from "@/features/settings/actions/updatePreferences";
+} from "@/modules/settings/actions/updatePreferences";
 import type { Locale, Currency } from "@/shared/types";
 
 type Props = {
@@ -1052,7 +1052,7 @@ export function PreferencesForm({ preferredLocale, preferredCurrency }: Props) {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/components/PreferencesForm.tsx
+git add src/modules/settings/components/PreferencesForm.tsx
 git commit -m "feat(settings): add PreferencesForm component"
 ```
 
@@ -1062,7 +1062,7 @@ git commit -m "feat(settings): add PreferencesForm component"
 
 **Files:**
 
-- Create: `src/features/settings/components/AccountSection.tsx`
+- Create: `src/modules/settings/components/AccountSection.tsx`
 
 - [ ] **Step 1: Create the AccountSection client component**
 
@@ -1074,7 +1074,7 @@ import { useTranslations } from "next-intl";
 import {
   sendPasswordReset,
   type PasswordResetState,
-} from "@/features/settings/actions/sendPasswordReset";
+} from "@/modules/settings/actions/sendPasswordReset";
 
 type Props = {
   email: string;
@@ -1131,7 +1131,7 @@ export function AccountSection({ email }: Props) {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/components/AccountSection.tsx
+git add src/modules/settings/components/AccountSection.tsx
 git commit -m "feat(settings): add AccountSection component"
 ```
 
@@ -1141,7 +1141,7 @@ git commit -m "feat(settings): add AccountSection component"
 
 **Files:**
 
-- Create: `src/features/settings/components/NotificationsForm.tsx`
+- Create: `src/modules/settings/components/NotificationsForm.tsx`
 
 - [ ] **Step 1: Create the NotificationsForm client component**
 
@@ -1153,7 +1153,7 @@ import { useTranslations } from "next-intl";
 import {
   updateNotifications,
   type NotificationsState,
-} from "@/features/settings/actions/updateNotifications";
+} from "@/modules/settings/actions/updateNotifications";
 
 type NotificationPrefs = {
   bookingConfirmations: boolean;
@@ -1250,7 +1250,7 @@ export function NotificationsForm({ preferences }: Props) {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/components/NotificationsForm.tsx
+git add src/modules/settings/components/NotificationsForm.tsx
 git commit -m "feat(settings): add NotificationsForm component with toggles"
 ```
 
@@ -1260,7 +1260,7 @@ git commit -m "feat(settings): add NotificationsForm component with toggles"
 
 **Files:**
 
-- Create: `src/features/settings/components/DangerZone.tsx`
+- Create: `src/modules/settings/components/DangerZone.tsx`
 
 - [ ] **Step 1: Create the DangerZone client component**
 
@@ -1270,7 +1270,7 @@ git commit -m "feat(settings): add NotificationsForm component with toggles"
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/shared/lib/i18n/routing";
-import { deleteAccount, type DeleteAccountState } from "@/features/settings/actions/deleteAccount";
+import { deleteAccount, type DeleteAccountState } from "@/modules/settings/actions/deleteAccount";
 
 type Props = {
   email: string;
@@ -1362,7 +1362,7 @@ export function DangerZone({ email }: Props) {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add src/features/settings/components/DangerZone.tsx
+git add src/modules/settings/components/DangerZone.tsx
 git commit -m "feat(settings): add DangerZone component with confirmation modal"
 ```
 
@@ -1404,11 +1404,11 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { db } from "@/shared/db";
 import { users, userRoles, notificationPreferences } from "@/shared/db/schema";
 import { eq } from "drizzle-orm";
-import { ProfileForm } from "@/features/settings/components/ProfileForm";
-import { PreferencesForm } from "@/features/settings/components/PreferencesForm";
-import { AccountSection } from "@/features/settings/components/AccountSection";
-import { NotificationsForm } from "@/features/settings/components/NotificationsForm";
-import { DangerZone } from "@/features/settings/components/DangerZone";
+import { ProfileForm } from "@/modules/settings/components/ProfileForm";
+import { PreferencesForm } from "@/modules/settings/components/PreferencesForm";
+import { AccountSection } from "@/modules/settings/components/AccountSection";
+import { NotificationsForm } from "@/modules/settings/components/NotificationsForm";
+import { DangerZone } from "@/modules/settings/components/DangerZone";
 
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

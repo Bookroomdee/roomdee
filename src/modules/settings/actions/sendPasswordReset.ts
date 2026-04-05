@@ -2,11 +2,7 @@
 
 import { createClient } from "@/shared/lib/supabase/server";
 import { rateLimit } from "@/shared/middleware/rate-limit";
-
-export type PasswordResetState = {
-  success: boolean;
-  error?: string;
-};
+import type { PasswordResetState } from "@/modules/settings/types";
 
 export async function sendPasswordReset(
   _prevState: PasswordResetState

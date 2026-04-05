@@ -3,10 +3,8 @@
 import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/shared/lib/i18n/routing";
-import {
-  updatePreferences,
-  type PreferencesState,
-} from "@/features/settings/actions/updatePreferences";
+import { updatePreferences } from "@/modules/settings/actions/updatePreferences";
+import type { PreferencesState } from "@/modules/settings/types";
 import type { Locale, Currency } from "@/shared/types";
 
 type Props = {
