@@ -25,6 +25,7 @@ async function verifyTurnstile(token: string | null, ip: string | null): Promise
     method: "POST",
     headers: { "Content-type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
   });
 
   const data = (await res.json()) as { success: boolean; hostname: string };
@@ -68,7 +69,10 @@ export async function loginUser(
   const rawToken = formData.get("cf-turnstile-response");
 
   const headersList = await headers();
-  const ip = headersList.get("x-vercel-forwarded-for") ?? null;
+  const ip =
+    headersList.get("x-vercel-forwarded-for") ??
+    headersList.get("x-forwarded-for")?.split(",")[0].trim() ??
+    null;
 
   const isHuman = await verifyTurnstile(typeof rawToken === "string" ? rawToken : null, ip);
 
