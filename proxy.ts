@@ -3,6 +3,7 @@ import { routing } from "@/shared/lib/i18n/routing";
 import { updateSession } from "@/shared/lib/supabase/proxy";
 import { rateLimit, getRateLimitKey } from "@/shared/middleware/rate-limit";
 import { getRequiredRole, isAuthRoute, isAccountRoute } from "@/shared/middleware/auth";
+import type { Role } from "@/shared/types";
 import { type NextRequest, NextResponse } from "next/server";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -35,18 +36,31 @@ export async function proxy(request: NextRequest) {
   // 2. Supabase session refresh — also returns the current user
   const { response: supabaseResponse, user } = await updateSession(request);
 
-  // 3. Auth enforcement — redirect unauthenticated users away from protected routes
+  const locale = pathname.split("/")[1] ?? routing.defaultLocale;
+
+  // 3. Auth and authorization enforcement
   const requiredRole = getRequiredRole(pathname);
-  if (requiredRole && !user) {
-    const locale = pathname.split("/")[1] ?? routing.defaultLocale;
-    const loginUrl = new URL(`/${locale}/login`, request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+
+  if (requiredRole) {
+    // Route requires a specific role
+    if (!user) {
+      // Not logged in — redirect to login with ?next= for post-login redirect
+      const loginUrl = new URL(`/${locale}/login`, request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // User is logged in — check if they have the required role
+    const userRole = user.user_metadata?.role as Role | undefined;
+    if (userRole !== requiredRole) {
+      // Wrong role — redirect to home page
+      // (Don't return 403 — that reveals the route exists to unauthorized users)
+      return NextResponse.redirect(new URL(`/${locale}`, request.url));
+    }
   }
 
-  // 3b. Auth enforcement — redirect unauthenticated users from account routes
+  // 3b. Account routes require authentication but not a specific role
   if (isAccountRoute(pathname) && !user) {
-    const locale = pathname.split("/")[1] ?? routing.defaultLocale;
     const loginUrl = new URL(`/${locale}/login`, request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
@@ -54,7 +68,6 @@ export async function proxy(request: NextRequest) {
 
   // 4. Redirect authenticated users away from auth routes (login, register, etc.)
   if (isAuthRoute(pathname) && user) {
-    const locale = pathname.split("/")[1] ?? routing.defaultLocale;
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
   }
 
