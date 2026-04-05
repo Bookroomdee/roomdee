@@ -139,6 +139,10 @@ export async function updateAvatar(
   const ext = detectedMime.split("/")[1];
   const filePath = `${user.id}.${ext}`;
 
+  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+    await supabase.storage.from("avatars").remove([`${user.id}.${ext}`]);
+  }
+
   const { error: uploadError } = await supabase.storage.from("avatars").upload(filePath, buffer, {
     contentType: detectedMime,
     upsert: true,
@@ -153,9 +157,6 @@ export async function updateAvatar(
 
   try {
     // Remove avatar before updating
-    for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-      await supabase.storage.from("avatars").remove([`${user.id}.${ext}`]);
-    }
     await db.update(users).set({ avatarUrl, updatedAt: new Date() }).where(eq(users.id, user.id));
   } catch {
     return { success: false, error: "Failed to save avatar" };
