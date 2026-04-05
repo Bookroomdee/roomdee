@@ -56,5 +56,68 @@
     "properties": "ที่พัก",
     "bookings": "การจองทั้งหมด",
     "finance": "การเงิน"
+  },
+  "settings": {
+    "title": "ตั้งค่า",
+    "subtitle": "จัดการบัญชีและการตั้งค่าของคุณ",
+    "profile": {
+      "title": "โปรไฟล์",
+      "subtitle": "ข้อมูลส่วนตัวของคุณ",
+      "avatar": "รูปโปรไฟล์",
+      "uploadPhoto": "อัปโหลดรูปใหม่",
+      "fullName": "ชื่อ-นามสกุล",
+      "phone": "เบอร์โทรศัพท์",
+      "phonePlaceholder": "+66 812 345 678",
+      "save": "บันทึก",
+      "saved": "อัปเดตโปรไฟล์แล้ว",
+      "error": "ไม่สามารถอัปเดตโปรไฟล์ได้"
+    },
+    "preferences": {
+      "title": "การตั้งค่า",
+      "subtitle": "ภาษาและสกุลเงิน",
+      "language": "ภาษา",
+      "currency": "สกุลเงิน",
+      "save": "บันทึก",
+      "saved": "อัปเดตการตั้งค่าแล้ว",
+      "error": "ไม่สามารถอัปเดตการตั้งค่าได้"
+    },
+    "account": {
+      "title": "บัญชี",
+      "subtitle": "อีเมลและความปลอดภัย",
+      "email": "อีเมล",
+      "emailManaged": "จัดการโดยผู้ให้บริการเข้าสู่ระบบ",
+      "password": "รหัสผ่าน",
+      "passwordDescription": "รีเซ็ตผ่านอีเมล",
+      "sendResetEmail": "ส่งอีเมลรีเซ็ต",
+      "resetSent": "ส่งอีเมลรีเซ็ตแล้ว! ตรวจสอบกล่องจดหมายของคุณ",
+      "resetError": "ไม่สามารถส่งอีเมลรีเซ็ตได้",
+      "resetCooldown": "กรุณารอสักครู่ก่อนขอรีเซ็ตอีกครั้ง"
+    },
+    "notifications": {
+      "title": "การแจ้งเตือน",
+      "subtitle": "การตั้งค่าการแจ้งเตือนทางอีเมล",
+      "bookingConfirmations": "ยืนยันการจอง",
+      "bookingConfirmationsDescription": "รับอีเมลเมื่อการจองได้รับการยืนยัน",
+      "messages": "ข้อความ",
+      "messagesDescription": "รับอีเมลสำหรับข้อความใหม่",
+      "promotions": "โปรโมชัน",
+      "promotionsDescription": "ดีลและข้อเสนอพิเศษ",
+      "save": "บันทึก",
+      "saved": "อัปเดตการแจ้งเตือนแล้ว",
+      "error": "ไม่สามารถอัปเดตการแจ้งเตือนได้"
+    },
+    "dangerZone": {
+      "title": "โซนอันตราย",
+      "subtitle": "การกระทำที่ไม่สามารถย้อนกลับได้",
+      "deleteAccount": "ลบบัญชี",
+      "deleteDescription": "ลบบัญชีและข้อมูลทั้งหมดของคุณอย่างถาวร",
+      "deleteButton": "ลบบัญชี",
+      "deleteModalTitle": "คุณแน่ใจหรือไม่?",
+      "deleteModalDescription": "การกระทำนี้ไม่สามารถย้อนกลับได้ พิมพ์อีเมลของคุณเพื่อยืนยัน",
+      "confirmEmail": "อีเมลของคุณ",
+      "cancel": "ยกเลิก",
+      "confirmDelete": "ลบบัญชีของฉัน",
+      "deleteError": "ไม่สามารถลบบัญชีได้"
+    }
   }
 }

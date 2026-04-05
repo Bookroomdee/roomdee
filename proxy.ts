@@ -2,7 +2,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/shared/lib/i18n/routing";
 import { updateSession } from "@/shared/lib/supabase/proxy";
 import { rateLimit, getRateLimitKey } from "@/shared/middleware/rate-limit";
-import { getRequiredRole, isAuthRoute } from "@/shared/middleware/auth";
+import { getRequiredRole, isAuthRoute, isAccountRoute } from "@/shared/middleware/auth";
 import { type NextRequest, NextResponse } from "next/server";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -38,6 +38,14 @@ export async function proxy(request: NextRequest) {
   // 3. Auth enforcement — redirect unauthenticated users away from protected routes
   const requiredRole = getRequiredRole(pathname);
   if (requiredRole && !user) {
+    const locale = pathname.split("/")[1] ?? routing.defaultLocale;
+    const loginUrl = new URL(`/${locale}/login`, request.url);
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // 3b. Auth enforcement — redirect unauthenticated users from account routes
+  if (isAccountRoute(pathname) && !user) {
     const locale = pathname.split("/")[1] ?? routing.defaultLocale;
     const loginUrl = new URL(`/${locale}/login`, request.url);
     loginUrl.searchParams.set("next", pathname);

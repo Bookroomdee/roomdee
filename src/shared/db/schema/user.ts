@@ -39,3 +39,13 @@ export const hostProfiles = pgTable("host_profiles", {
   verified: boolean("verified").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const notificationPreferences = pgTable("notification_preferences", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  bookingConfirmations: boolean("booking_confirmations").notNull().default(true),
+  messages: boolean("messages").notNull().default(true),
+  promotions: boolean("promotions").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

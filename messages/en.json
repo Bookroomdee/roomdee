@@ -56,5 +56,68 @@
     "properties": "Properties",
     "bookings": "All Bookings",
     "finance": "Finance"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and preferences",
+    "profile": {
+      "title": "Profile",
+      "subtitle": "Your personal information",
+      "avatar": "Avatar",
+      "uploadPhoto": "Upload new photo",
+      "fullName": "Full Name",
+      "phone": "Phone",
+      "phonePlaceholder": "+66 812 345 678",
+      "save": "Save",
+      "saved": "Profile updated",
+      "error": "Failed to update profile"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "subtitle": "Language and currency settings",
+      "language": "Language",
+      "currency": "Currency",
+      "save": "Save",
+      "saved": "Preferences updated",
+      "error": "Failed to update preferences"
+    },
+    "account": {
+      "title": "Account",
+      "subtitle": "Email and security",
+      "email": "Email",
+      "emailManaged": "Managed by your login provider",
+      "password": "Password",
+      "passwordDescription": "Reset via email",
+      "sendResetEmail": "Send reset email",
+      "resetSent": "Reset email sent! Check your inbox.",
+      "resetError": "Failed to send reset email",
+      "resetCooldown": "Please wait before requesting another reset email"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Email notification preferences",
+      "bookingConfirmations": "Booking confirmations",
+      "bookingConfirmationsDescription": "Receive email when a booking is confirmed",
+      "messages": "Messages",
+      "messagesDescription": "Receive email for new messages",
+      "promotions": "Promotions",
+      "promotionsDescription": "Deals and special offers",
+      "save": "Save",
+      "saved": "Notification preferences updated",
+      "error": "Failed to update notifications"
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "subtitle": "Irreversible actions",
+      "deleteAccount": "Delete account",
+      "deleteDescription": "Permanently delete your account and all data",
+      "deleteButton": "Delete account",
+      "deleteModalTitle": "Are you sure?",
+      "deleteModalDescription": "This action cannot be undone. Type your email to confirm.",
+      "confirmEmail": "Your email address",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete my account",
+      "deleteError": "Failed to delete account"
+    }
   }
 }

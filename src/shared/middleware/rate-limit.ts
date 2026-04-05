@@ -13,6 +13,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   booking: { requests: 10, window: "1 m" },
   payment: { requests: 5, window: "1 m" },
   upload: { requests: 20, window: "5 m" },
+  passwordReset: { requests: 1, window: "1 m" },
   webhook: { requests: 100, window: "1 m" },
 };
 
@@ -27,7 +28,7 @@ function getRateLimiter(key: string): Ratelimit {
         redis,
         limiter: Ratelimit.slidingWindow(config.requests, config.window),
         prefix: `ratelimit:${key}`,
-      }),
+      })
     );
   }
   return rateLimiters.get(key)!;
