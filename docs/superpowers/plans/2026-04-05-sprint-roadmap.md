@@ -268,6 +268,8 @@ src/modules/host/
 
 ### Sprint 3 — Planned 📋
 
+**Parallel Work Note:** Nonnnchun will design Figma wireframes/designs during Sprint 3 (target completion: end of Week 2). Code tasks use rough Tailwind UI initially; styling refinement happens after Figma is ready (Week 3-4). This parallel approach keeps the team moving while waiting for design assets.
+
 ---
 
 #### Task 1: Host Dashboard Shell + Layout + Overview Stats
@@ -358,9 +360,15 @@ Full property creation form — the most complex form in SP3. Covers basic info,
 - Bilingual: `name`, `description`, `address`, `city`, `province` in both `th` and `en` (inserts 2 rows in `property_translations`)
 - Location: Leaflet map picker → stores as PostGIS `GEOGRAPHY(POINT, 4326)` via `ST_MakePoint`
 - Amenities: fetch all from `amenities` + `amenity_translations`, checkbox/toggle UI → insert into `property_amenities`
-- Photos: client-side preview via `URL.createObjectURL`, upload to Supabase Storage bucket `property-photos` as `{userId}/{propertyId}/{filename}`, store public URL in `property_photos.url`, store storage path in `property_photos.cloudinary_id` (treated as `storage_path` until migration)
+- Photos: client-side preview via `URL.createObjectURL`. Upload flow:
+  1. Client requests signed upload URL from `getPropertyPhotoSignedUrl()` server action
+  2. Server returns Supabase signed URL (valid 1 hour)
+  3. Client uploads directly to Supabase Storage bucket `property-photos/{userId}/{propertyId}/{filename}` (bypass server, no size limit on server side)
+  4. Client receives public URL after successful upload
+  5. Client submits form with `storage_path` array (relative paths within bucket)
+  6. Server action validates paths, stores metadata in `property_photos` table with public URLs
 - Multi-step or single scrollable form (team's UI choice)
-- Server action: auth check → Zod validate → DB transaction (insert property + 2 translations + amenities) → return propertyId for photo upload
+- Server action: auth check → Zod validate → DB transaction (insert property + 2 translations + amenities) → return propertyId + signed URL endpoint for client photo upload
 
 **Files:**
 
@@ -530,207 +538,7 @@ Form to set base pricing for a room type. Uses upsert (INSERT ... ON CONFLICT DO
 
 ---
 
-### Sprint 4 — Planned 📋
-
----
-
-#### Task 7: Edit Property + Status Management + Delete
-
-**Difficulty:** 🟡 Medium
-**GitHub Label:** sp3
-
-**Description:**
-Edit existing property details, change status, and delete with confirmation.
-
-**Scope:**
-
-- Edit form: same fields as create form, prefilled with existing data (reuse `PropertyForm` component)
-- Status change: dropdown or button group for draft → pending_review → active transitions
-- Delete: confirm modal — user must type the property name to confirm, then cascade delete
-
-**Files:**
-
-- Create: `src/modules/host/actions/update-property.ts`
-- Create: `src/modules/host/actions/delete-property.ts`
-- Create: `src/modules/host/queries/get-property-detail.ts`
-- Modify: `src/modules/host/components/PropertyForm.tsx` — accept `initialData` prop for prefill mode
-- Create: `app/[locale]/(host)/properties/[id]/edit/page.tsx`
-
-**Security:**
-
-- Both `update-property` and `delete-property` verify `property.host_id` matches authenticated user's `host_profiles.id` before any mutation
-- Delete: validate typed name matches `property_translations.name` (either locale) before proceeding
-
-**Acceptance Criteria:**
-
-- [ ] Edit form prefills all fields including both locale translations
-- [ ] Status can be changed and persists correctly
-- [ ] Delete requires typing property name to confirm
-- [ ] Cannot edit or delete another host's property (IDOR safe)
-- [ ] `pnpm build` passes
-
----
-
-#### Task 8: Room Type Photo Upload
-
-**Difficulty:** 🟡 Medium
-**GitHub Label:** sp3
-
-**Description:**
-Upload photos for a room type to Supabase Storage bucket `room-type-photos`.
-
-**Scope:**
-
-- Client-side preview via `URL.createObjectURL` before upload
-- Upload to `room-type-photos/{userId}/{roomTypeId}/{filename}`
-- Store public URL in `room_type_photos.url`, store storage path in `room_type_photos.cloudinary_id`
-- Support multiple photos, reorder via `sort_order`
-- Delete individual photo (removes from Storage + DB row)
-
-**Files:**
-
-- Create: `src/modules/host/actions/upload-room-type-photo.ts`
-- Create: `src/modules/host/actions/delete-room-type-photo.ts`
-- Create: `src/modules/host/components/RoomTypePhotoUpload.tsx`
-- Create: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/photos/page.tsx`
-- Modify: `src/modules/host/index.ts`
-
-**Security:**
-
-- Same file validation as Task 3: magic bytes + MIME type + 10MB max
-- Verify room type belongs to authenticated host before upload/delete
-- Rate limit: 20 uploads per 5 minutes (already in `getRateLimitKey` — verify `/upload` path is included)
-
-**Acceptance Criteria:**
-
-- [ ] Client-side preview shown before upload
-- [ ] Photos uploaded to correct Storage bucket and path
-- [ ] Public URL stored in DB
-- [ ] File upload rejects non-images (magic bytes check server-side)
-- [ ] Files over 10MB rejected server-side
-- [ ] Photos can be deleted (Storage + DB row)
-- [ ] `pnpm build` passes
-
----
-
-#### Task 9: Edit + Delete Room Type
-
-**Difficulty:** 🟢 Easy
-**GitHub Label:** sp3
-
-**Description:**
-Edit room type details and delete with confirmation.
-
-**Scope:**
-
-- Edit form: same fields as create form, prefilled (reuse `RoomTypeForm` component)
-- Delete: confirm modal, cascade deletes translations + photos + pricing
-
-**Files:**
-
-- Create: `src/modules/host/actions/update-room-type.ts`
-- Create: `src/modules/host/actions/delete-room-type.ts`
-- Modify: `src/modules/host/components/RoomTypeForm.tsx` — accept `initialData` prop
-- Create: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/edit/page.tsx`
-
-**Security:**
-
-- Verify room type belongs to authenticated host before any mutation
-
-**Acceptance Criteria:**
-
-- [ ] Edit form prefills both locale translations and all spec fields
-- [ ] Delete removes room type and cascades (translations, photos, pricing)
-- [ ] Cannot edit or delete another host's room type (IDOR safe)
-- [ ] `pnpm build` passes
-
----
-
-#### Task 10: Seasonal Pricing + No-Overlap Validation
-
-**Difficulty:** 🟡 Medium
-**GitHub Label:** sp3
-
-**Description:**
-Create and manage seasonal pricing overrides for a room type. The DB has an `EXCLUDE USING gist` constraint that prevents overlapping date ranges per `room_type_id`.
-
-**Scope:**
-
-- Form: `name`, `start_date`, `end_date`, `nightly_rate`
-- List existing seasonal pricing rules for the room type
-- Delete a seasonal pricing rule
-- The DB EXCLUDE constraint handles overlap prevention at the DB level — but show a friendly error when it fires (catch Postgres error code `23P01`)
-
-**Files:**
-
-- Create: `src/modules/host/actions/create-seasonal-pricing.ts`
-- Create: `src/modules/host/actions/delete-seasonal-pricing.ts`
-- Create: `src/modules/host/queries/get-seasonal-pricing.ts`
-- Create: `src/modules/host/components/SeasonalPricingForm.tsx`
-- Create: `src/modules/host/components/SeasonalPricingList.tsx`
-- Modify: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/pricing/page.tsx`
-
-**Zod validation rules:**
-
-- `start_date`, `end_date`: valid date strings
-- `end_date` must be after `start_date`
-- `nightly_rate`: number, min 1
-
-**Error handling:**
-
-- Catch Postgres error code `23P01` (exclusion constraint violation) → return user-friendly "Date range overlaps with an existing rule"
-
-**Acceptance Criteria:**
-
-- [ ] Seasonal pricing rules listed below base pricing form
-- [ ] New rule created and shown in list
-- [ ] Overlapping date ranges rejected with friendly error message (not a 500)
-- [ ] Rules can be deleted
-- [ ] `end_date` must be after `start_date` (Zod validation)
-- [ ] `pnpm build` passes
-
----
-
-#### Task 11: Availability Calendar + Block Dates
-
-**Difficulty:** 🟡 Medium
-**GitHub Label:** sp3
-
-**Description:**
-Calendar UI for host to view and manage availability of a room type. Hosts can block/unblock specific dates to prevent guest bookings.
-
-**Scope:**
-
-- Calendar view showing each date's status: available / blocked / booked (read-only for booked)
-- Click a date to toggle blocked/available (for dates not already booked)
-- Batch: select date range → block/unblock all
-- Reads from `availability` table (`source = 'platform'`)
-- Server action updates `availability.status` for the given dates
-
-**Files:**
-
-- Create: `src/modules/host/queries/get-availability.ts`
-- Create: `src/modules/host/actions/update-availability.ts`
-- Create: `src/modules/host/components/AvailabilityCalendar.tsx`
-- Create: `app/[locale]/(host)/properties/[id]/calendar/page.tsx`
-- Modify: `src/modules/host/index.ts`
-
-**Security:**
-
-- Verify room type belongs to authenticated host before read/write
-- Only allow status changes on `source = 'platform'` rows — never modify `source = 'channex'` rows
-
-**Acceptance Criteria:**
-
-- [ ] Calendar renders current month with correct status per date
-- [ ] Host can block/unblock available dates
-- [ ] Booked dates are displayed read-only (cannot be unblocked by host)
-- [ ] Only `source = 'platform'` rows are modified
-- [ ] `pnpm build` passes
-
----
-
-#### Task 12: RLS Policies for Host Tables
+#### Task 7: RLS Policies for Host Tables
 
 **Difficulty:** 🟡 Medium
 **GitHub Label:** sp3, backend
@@ -779,3 +587,211 @@ CREATE POLICY "public_read_active_properties" ON properties
 - [ ] A host cannot read or modify another host's data (verified manually)
 - [ ] Policies applied and enabled on all 10 tables listed above
 - [ ] Migration file committed to `src/shared/db/migrations/`
+
+---
+
+### Sprint 4 — Planned 📋
+
+---
+
+#### Task 8: Edit Property + Status Management + Delete
+
+**Difficulty:** 🟡 Medium
+**GitHub Label:** sp3
+
+**Description:**
+Edit existing property details, change status, and delete with confirmation.
+
+**Scope:**
+
+- Edit form: same fields as create form, prefilled with existing data (reuse `PropertyForm` component)
+- Status change: dropdown or button group for draft → pending_review → active transitions
+- Delete: confirm modal — user must type the property name to confirm, then cascade delete
+
+**Files:**
+
+- Create: `src/modules/host/actions/update-property.ts`
+- Create: `src/modules/host/actions/delete-property.ts`
+- Create: `src/modules/host/queries/get-property-detail.ts`
+- Modify: `src/modules/host/components/PropertyForm.tsx` — accept `initialData` prop for prefill mode
+- Create: `app/[locale]/(host)/properties/[id]/edit/page.tsx`
+
+**Security:**
+
+- Both `update-property` and `delete-property` verify `property.host_id` matches authenticated user's `host_profiles.id` before any mutation
+- Delete: validate typed name matches `property_translations.name` (either locale) before proceeding
+
+**Acceptance Criteria:**
+
+- [ ] Edit form prefills all fields including both locale translations
+- [ ] Status can be changed and persists correctly
+- [ ] Delete requires typing property name to confirm
+- [ ] Cannot edit or delete another host's property (IDOR safe)
+- [ ] `pnpm build` passes
+
+---
+
+#### Task 9: Room Type Photo Upload
+
+**Difficulty:** 🟡 Medium
+**GitHub Label:** sp3
+
+**Description:**
+Upload photos for a room type to Supabase Storage bucket `room-type-photos`.
+
+**Scope:**
+
+- Client-side preview via `URL.createObjectURL` before upload
+- Upload flow (same as Task 3):
+  1. Client requests signed upload URL from `getRoomTypePhotoSignedUrl()` server action
+  2. Server returns Supabase signed URL (valid 1 hour)
+  3. Client uploads directly to Supabase Storage bucket `room-type-photos/{userId}/{roomTypeId}/{filename}` (bypass server)
+  4. Client receives public URL after successful upload
+  5. Client submits form with `storage_path` array
+  6. Server validates paths, stores metadata in `room_type_photos` table with public URLs
+- Support multiple photos, reorder via `sort_order`
+- Delete individual photo (removes from Storage + DB row)
+
+**Files:**
+
+- Create: `src/modules/host/actions/get-room-type-photo-signed-url.ts`
+- Create: `src/modules/host/actions/delete-room-type-photo.ts`
+- Create: `src/modules/host/components/RoomTypePhotoUpload.tsx`
+- Create: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/photos/page.tsx`
+- Modify: `src/modules/host/index.ts`
+
+**Security:**
+
+- Verify room type belongs to authenticated host before issuing signed URL or deleting photo
+- Rate limit: 20 signed URL requests per 5 minutes per user (already in `getRateLimitKey` — verify `/signed-url` path is included)
+- Signed URLs valid for 1 hour only — client must re-request if expired
+
+**Acceptance Criteria:**
+
+- [ ] Client requests signed URL from server
+- [ ] Server returns valid Supabase signed upload URL
+- [ ] Client-side preview shown before upload
+- [ ] Photos uploaded directly to Storage (server not involved in file transfer)
+- [ ] Public URL stored in DB after successful client upload
+- [ ] Photos can be deleted (Storage + DB row)
+- [ ] Rate limit enforced on signed URL requests
+- [ ] `pnpm build` passes
+
+---
+
+#### Task 10: Edit + Delete Room Type
+
+**Difficulty:** 🟢 Easy
+**GitHub Label:** sp3
+
+**Description:**
+Edit room type details and delete with confirmation.
+
+**Scope:**
+
+- Edit form: same fields as create form, prefilled (reuse `RoomTypeForm` component)
+- Delete: confirm modal, cascade deletes translations + photos + pricing
+
+**Files:**
+
+- Create: `src/modules/host/actions/update-room-type.ts`
+- Create: `src/modules/host/actions/delete-room-type.ts`
+- Modify: `src/modules/host/components/RoomTypeForm.tsx` — accept `initialData` prop
+- Create: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/edit/page.tsx`
+
+**Security:**
+
+- Verify room type belongs to authenticated host before any mutation
+
+**Acceptance Criteria:**
+
+- [ ] Edit form prefills both locale translations and all spec fields
+- [ ] Delete removes room type and cascades (translations, photos, pricing)
+- [ ] Cannot edit or delete another host's room type (IDOR safe)
+- [ ] `pnpm build` passes
+
+---
+
+#### Task 11: Seasonal Pricing + No-Overlap Validation
+
+**Difficulty:** 🟡 Medium
+**GitHub Label:** sp3
+
+**Description:**
+Create and manage seasonal pricing overrides for a room type. The DB has an `EXCLUDE USING gist` constraint that prevents overlapping date ranges per `room_type_id`.
+
+**Scope:**
+
+- Form: `name`, `start_date`, `end_date`, `nightly_rate`
+- List existing seasonal pricing rules for the room type
+- Delete a seasonal pricing rule
+- The DB EXCLUDE constraint handles overlap prevention at the DB level — but show a friendly error when it fires (catch Postgres error code `23P01`)
+
+**Files:**
+
+- Create: `src/modules/host/actions/create-seasonal-pricing.ts`
+- Create: `src/modules/host/actions/delete-seasonal-pricing.ts`
+- Create: `src/modules/host/queries/get-seasonal-pricing.ts`
+- Create: `src/modules/host/components/SeasonalPricingForm.tsx`
+- Create: `src/modules/host/components/SeasonalPricingList.tsx`
+- Modify: `app/[locale]/(host)/properties/[id]/room-types/[roomTypeId]/pricing/page.tsx`
+
+**Zod validation rules:**
+
+- `start_date`, `end_date`: valid date strings
+- `end_date` must be after `start_date`
+- `nightly_rate`: number, min 1
+
+**Error handling:**
+
+- Catch Postgres error code `23P01` (exclusion constraint violation) → return user-friendly "Date range overlaps with an existing rule"
+
+**Acceptance Criteria:**
+
+- [ ] Seasonal pricing rules listed below base pricing form
+- [ ] New rule created and shown in list
+- [ ] Overlapping date ranges rejected with friendly error message (not a 500)
+- [ ] Rules can be deleted
+- [ ] `end_date` must be after `start_date` (Zod validation)
+- [ ] `pnpm build` passes
+
+---
+
+#### Task 12: Availability Calendar + Block Dates
+
+**Difficulty:** 🟡 Medium
+**GitHub Label:** sp3
+
+**Description:**
+Calendar UI for host to view and manage availability of a room type. Hosts can block/unblock specific dates to prevent guest bookings.
+
+**Scope:**
+
+- Calendar view showing each date's status: available / blocked / booked (read-only for booked)
+- Click a date to toggle blocked/available (for dates not already booked)
+- Batch: select date range → block/unblock all
+- Reads from `availability` table (`source = 'platform'`)
+- Server action updates `availability.status` for the given dates
+
+**Files:**
+
+- Create: `src/modules/host/queries/get-availability.ts`
+- Create: `src/modules/host/actions/update-availability.ts`
+- Create: `src/modules/host/components/AvailabilityCalendar.tsx`
+- Create: `app/[locale]/(host)/properties/[id]/calendar/page.tsx`
+- Modify: `src/modules/host/index.ts`
+
+**Security:**
+
+- Verify room type belongs to authenticated host before read/write
+- Only allow status changes on `source = 'platform'` rows — never modify `source = 'channex'` rows
+
+**Acceptance Criteria:**
+
+- [ ] Calendar renders current month with correct status per date
+- [ ] Host can block/unblock available dates
+- [ ] Booked dates are displayed read-only (cannot be unblocked by host)
+- [ ] Only `source = 'platform'` rows are modified
+- [ ] `pnpm build` passes
+
+---
