@@ -67,6 +67,8 @@
     "success": "You are now registered as a host. Your account is pending verification.",
     "alreadyHost": "You are already a host.",
     "errors": {
+      "ALREADY_HOST": "You already have a host account. Visit your dashboard.",
+      "ENCRYPTION_FAILED": "Something went wrong. Please try again.",
       "alreadyHost": "You already have a host account.",
       "generic": "Something went wrong. Please try again."
     }

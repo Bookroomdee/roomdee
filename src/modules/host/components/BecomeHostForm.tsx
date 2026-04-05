@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { becomeHost } from "@/modules/host/actions/become-host";
 import { StepBusinessInfo } from "./StepBusinessInfo";
 import { StepPayoutProvider } from "./StepPayoutProvider";
@@ -42,7 +43,10 @@ export function BecomeHostForm({ locale }: { locale: string }) {
       return;
     }
 
-    router.push(`/${locale}/dashboard`);
+    toast.success(t("success"));
+    setTimeout(() => {
+      router.push(`/${locale}/dashboard`);
+    }, 1200);
   }
 
   const steps = [
@@ -90,15 +94,22 @@ export function BecomeHostForm({ locale }: { locale: string }) {
           onBack={() => setStep(1)}
         />
       )}
-      {step === 3 && (
-        <StepReview
-          formData={formData as BecomeHostInput}
-          serverError={serverError}
-          submitting={submitting}
-          onBack={() => setStep(2)}
-          onSubmit={handleSubmit}
-        />
-      )}
+      {step === 3 &&
+        (!formData.businessName || !formData.taxId || !formData.payoutProvider ? (
+          <p className="text-red-500 text-sm">{t("errors.generic")}</p>
+        ) : (
+          <StepReview
+            formData={{
+              businessName: formData.businessName,
+              taxId: formData.taxId,
+              payoutProvider: formData.payoutProvider,
+            }}
+            serverError={serverError}
+            submitting={submitting}
+            onBack={() => setStep(2)}
+            onSubmit={handleSubmit}
+          />
+        ))}
     </div>
   );
 }
