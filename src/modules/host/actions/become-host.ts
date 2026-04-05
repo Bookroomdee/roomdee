@@ -30,19 +30,15 @@ export async function becomeHost(raw: unknown): Promise<{ error?: string }> {
   }
   const input: BecomeHostInput = result.data;
 
-  // 3. Check user doesn't already have host role
-  const existingRole = await db
-    .select()
-    .from(userRoles)
-    .where(and(eq(userRoles.userId, user.id), eq(userRoles.role, "host")));
-
-  if (existingRole.length > 0) {
-    return { error: "alreadyHost" };
-  }
-
   // 4. Transaction: encrypt Tax ID, insert hostProfile + userRole + audit log
   try {
     await db.transaction(async (tx) => {
+      const existingRole = await tx
+        .select()
+        .from(userRoles)
+        .where(and(eq(userRoles.userId, user.id), eq(userRoles.role, "host")));
+
+      if (existingRole.length > 0) throw new Error("ALREADY_HOST");
       // Encrypt Tax ID with pgcrypto
       const encryptedTaxId = await tx.execute(
         sql`SELECT pgp_sym_encrypt(${input.taxId}, ${serverEnv.ENCRYPTION_KEY}) AS encrypted`
