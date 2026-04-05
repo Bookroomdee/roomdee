@@ -14,8 +14,8 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
   CRON_SECRET: z.string().min(1),
 
-  // --- Optional in development: only needed when using the feature ---
-  EXPECTED_HOSTNAME: z.string().min(1).optional(),
+  // --- Required for Turnstile hostname validation (FIND-005: prevent hostname bypass) ---
+  EXPECTED_HOSTNAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   OPN_SECRET_KEY: z.string().min(1).optional(),

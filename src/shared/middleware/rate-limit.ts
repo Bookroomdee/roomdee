@@ -48,6 +48,8 @@ export function getRateLimitKey(pathname: string): string | null {
   if (pathname.includes("/login") || pathname.includes("/register")) return "auth";
   if (pathname.includes("/forgot-password")) return "forgotPassword";
   if (pathname.includes("/search")) return "search";
+  if (pathname.includes("/checkout") || pathname.includes("/booking")) return "booking";
+  if (pathname.includes("/api/payment")) return "payment";
   if (pathname.includes("/api/webhooks")) return "webhook";
   return null; // no rate limit
 }
