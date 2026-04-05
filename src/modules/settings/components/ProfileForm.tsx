@@ -61,7 +61,7 @@ export function ProfileForm({ fullName, phone, avatarUrl }: Props) {
           disabled={avatarPending}
         >
           {preview ? (
-            <Image src={preview} alt={t("avatar")} className="h-full w-full object-cover" />
+            <Image src={preview} alt={t("avatar")} fill className="object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-2xl text-gray-400">
               👤
