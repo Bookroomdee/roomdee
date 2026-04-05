@@ -86,7 +86,7 @@ export async function registerUser(
     email: input.email,
     password: input.password,
     options: {
-      data: { full_name: input.fullName },
+      data: { full_name: input.fullName, role: "guest" },
     },
   });
 
