@@ -40,13 +40,29 @@
       "invalidTurnstile": "Security check failed. Please try again.",
       "serverError": "Something went wrong. Please try again.",
       "validationError": "Please check your input and try again.",
-      "invalidCredentials": "Incorrect email or password"
+      "invalidCredentials": "Incorrect email or password",
+      "resetLinkExpired": "This reset link has expired or is invalid.",
+      "resetPasswordFailed": "Failed to update password. Please try again."
     },
     "confirmation": {
       "title": "Check your email",
       "message": "We sent a verification link to {email}. Click the link to activate your account.",
       "spam": "Can't find it? Check your spam folder."
-    }
+    },
+    "forgotPasswordTitle": "Forgot Password",
+    "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+    "sendResetLink": "Send Reset Link",
+    "sendingResetLink": "Sending...",
+    "checkYourEmailTitle": "Check your inbox",
+    "checkYourEmailMessage": "If an account exists for that email, we've sent a password reset link. Check your spam folder too.",
+    "resetPasswordTitle": "Set New Password",
+    "newPassword": "NEW PASSWORD",
+    "confirmNewPassword": "CONFIRM NEW PASSWORD",
+    "savePassword": "Save New Password",
+    "savingPassword": "Saving...",
+    "verifyingLink": "Verifying reset link...",
+    "requestNewLink": "Request a new link",
+    "backToLogin": "Back to login"
   },
   "host": {
     "dashboard": "Dashboard",
