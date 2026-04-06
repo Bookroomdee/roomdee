@@ -69,6 +69,7 @@
     "errors": {
       "ALREADY_HOST": "You already have a host account. Visit your dashboard.",
       "ENCRYPTION_FAILED": "Something went wrong. Please try again.",
+      "PROFILE_INSERT_FAILED": "Something went wrong. Please try again.",
       "alreadyHost": "You already have a host account.",
       "generic": "Something went wrong. Please try again."
     }
