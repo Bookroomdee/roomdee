@@ -86,7 +86,7 @@ export async function registerUser(
     email: input.email,
     password: input.password,
     options: {
-      data: { full_name: input.fullName, role: "guest" },
+      data: { full_name: input.fullName },
     },
   });
 
@@ -137,5 +137,19 @@ export async function registerUser(
       return { success: false, error: "serverError" };
     }
   }
+
+  // Set role in app_metadata — server-only field, cannot be modified by client
+  // Must be done after DB transaction succeeds; outside signUp() because app_metadata requires service role key
+  const adminClient = await createAdminClient();
+  const { error: metadataError } = await adminClient.auth.admin.updateUserById(userId, {
+    app_metadata: { role: "guest" },
+  });
+  if (metadataError) {
+    logger.error(
+      { userId, error: metadataError },
+      "CRITICAL: user created but app_metadata.role not set — user JWT will have no role until fixed"
+    );
+  }
+
   return { success: true, email: input.email };
 }
