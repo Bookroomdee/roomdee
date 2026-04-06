@@ -51,7 +51,8 @@ export async function proxy(request: NextRequest) {
     }
 
     // User is logged in — check if they have the required role
-    const userRole = user.user_metadata?.role as Role | undefined;
+    // app_metadata is server-only (service role key required) — cannot be forged by the client
+    const userRole = user.app_metadata?.role as Role | undefined;
     if (userRole !== requiredRole) {
       // Wrong role — redirect to home page
       // (Don't return 403 — that reveals the route exists to unauthorized users)
