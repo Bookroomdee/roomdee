@@ -54,6 +54,54 @@
     "bookings": "Bookings",
     "payouts": "Payouts"
   },
+  "becomeHost": {
+    "pageTitle": "Become a Host",
+    "step1Title": "Business Information",
+    "step1Description": "Tell us about your business",
+    "step2Title": "Payout Preference",
+    "step2Description": "Choose how you want to receive payments",
+    "step3Title": "Review & Confirm",
+    "step3Description": "Review your information before submitting",
+    "fields": {
+      "businessName": "Business Name",
+      "businessNamePlaceholder": "e.g. Sunshine Resort Co., Ltd.",
+      "taxId": "Tax ID",
+      "taxIdPlaceholder": "e.g. 0105562123456",
+      "payoutProvider": "Payout Provider"
+    },
+    "payout": {
+      "opn": "Opn Connect",
+      "opnDescription": "Receive payouts via Thai bank account (PromptPay, local transfer)",
+      "stripe": "Stripe Connect",
+      "stripeDescription": "Receive payouts via international bank account"
+    },
+    "review": {
+      "businessName": "Business Name",
+      "taxId": "Tax ID",
+      "taxIdHidden": "••••••••••••• (encrypted)",
+      "payoutProvider": "Payout Provider"
+    },
+    "buttons": {
+      "next": "Next",
+      "back": "Back",
+      "submit": "Confirm & Become a Host"
+    },
+    "validation": {
+      "businessNameRequired": "Business name is required",
+      "taxIdRequired": "Tax ID is required",
+      "taxIdFormat": "Tax ID must be 13 digits",
+      "payoutRequired": "Please select a payout provider"
+    },
+    "success": "You are now registered as a host. Your account is pending verification.",
+    "alreadyHost": "You are already a host.",
+    "errors": {
+      "ALREADY_HOST": "You already have a host account. Visit your dashboard.",
+      "ENCRYPTION_FAILED": "Something went wrong. Please try again.",
+      "PROFILE_INSERT_FAILED": "Something went wrong. Please try again.",
+      "alreadyHost": "You already have a host account.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
   "admin": {
     "dashboard": "Admin Dashboard",
     "users": "Users",

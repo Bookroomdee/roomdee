@@ -806,15 +806,15 @@ Calendar UI for host to view and manage availability of a room type. Hosts can b
 
 RLS Policies (Task 7) already in Sprint 3 — pure SQL with zero TypeScript dependencies, runs in parallel from Day 1. Earlier RLS = stronger defense-in-depth.
 
-| Sprint 3 (7 tasks)  | Sprint 4 (5 tasks)         |
-| ------------------- | -------------------------- |
-| 1. Dashboard Shell  | 8. Edit Property           |
-| 2. Property List    | 9. Room Type Photos        |
-| 3. Create Property  | 10. Edit Room Type         |
-| 4. Room Type List   | 11. Seasonal Pricing       |
-| 5. Create Room Type | 12. Availability Calendar  |
-| 6. Base Pricing     |                            |
-| 7. RLS Policies     |                            |
+| Sprint 3 (7 tasks)  | Sprint 4 (5 tasks)        |
+| ------------------- | ------------------------- |
+| 1. Dashboard Shell  | 8. Edit Property          |
+| 2. Property List    | 9. Room Type Photos       |
+| 3. Create Property  | 10. Edit Room Type        |
+| 4. Room Type List   | 11. Seasonal Pricing      |
+| 5. Create Room Type | 12. Availability Calendar |
+| 6. Base Pricing     |                           |
+| 7. RLS Policies     |                           |
 
 ---
 
@@ -867,15 +867,15 @@ The Leaflet `LocationPicker` (Task 3) loads tiles from `https://{s}.tile.openstr
 
 #### Medium
 
-| ID   | Tasks  | Vulnerability                                                                                                                                   | Mitigation                                                                                                                                                                          |
-| ---- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| V-11 | 3, 9   | **File loaded into memory before size check** — 100MB+ file fully buffered before rejection.                                                    | Check `file.size` BEFORE `file.arrayBuffer()`. Configure `serverActions: { bodySizeLimit: '12mb' }` in `next.config.ts`.                                                            |
-| V-12 | 6, 11  | **Nightly rate minimum too low** — `min 1` allows 1 THB/night (money laundering, review gaming).                                                | Set business minimum: 100 THB or 3 USD depending on currency.                                                                                                                       |
-| V-14 | 7      | **Guest SELECT policies missing for dependent tables** — guest can SELECT active properties but cannot see their translations, photos, pricing. | Add `FOR SELECT USING (property_id IN (SELECT id FROM properties WHERE status = 'active'))` to every dependent table.                                                               |
-| V-15 | 7, 12  | **RLS does not enforce `source`/`status` on availability** — app-layer restriction only.                                                        | RLS UPDATE policy: `USING (source = 'platform' AND status != 'booked')` in addition to ownership check.                                                                             |
-| V-16 | All    | **No audit logging** for property/pricing CRUD.                                                                                                 | Insert audit records in: `create-property`, `update-property`, `delete-property`, `upsert-base-pricing`, `create/delete-seasonal-pricing`, `update-availability`.                   |
-| V-17 | 8      | **Delete property without checking active bookings** — FK `onDelete: 'restrict'` will throw 500.                                                | Query active bookings first. If any exist, block deletion with user-friendly message. Catch FK error `23503` as safety net.                                                         |
-| V-18 | 8      | **No state machine for property status** — host can skip `pending_review`, set `active` directly, or override admin `suspended`.                | Strict state machine: host may only `draft → pending_review` and `draft/active → archived`. Admin-only: `pending_review → active`, `active ↔ suspended`. Validate in server action. |
+| ID   | Tasks | Vulnerability                                                                                                                                   | Mitigation                                                                                                                                                                          |
+| ---- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V-11 | 3, 9  | **File loaded into memory before size check** — 100MB+ file fully buffered before rejection.                                                    | Check `file.size` BEFORE `file.arrayBuffer()`. Configure `serverActions: { bodySizeLimit: '12mb' }` in `next.config.ts`.                                                            |
+| V-12 | 6, 11 | **Nightly rate minimum too low** — `min 1` allows 1 THB/night (money laundering, review gaming).                                                | Set business minimum: 100 THB or 3 USD depending on currency.                                                                                                                       |
+| V-14 | 7     | **Guest SELECT policies missing for dependent tables** — guest can SELECT active properties but cannot see their translations, photos, pricing. | Add `FOR SELECT USING (property_id IN (SELECT id FROM properties WHERE status = 'active'))` to every dependent table.                                                               |
+| V-15 | 7, 12 | **RLS does not enforce `source`/`status` on availability** — app-layer restriction only.                                                        | RLS UPDATE policy: `USING (source = 'platform' AND status != 'booked')` in addition to ownership check.                                                                             |
+| V-16 | All   | **No audit logging** for property/pricing CRUD.                                                                                                 | Insert audit records in: `create-property`, `update-property`, `delete-property`, `upsert-base-pricing`, `create/delete-seasonal-pricing`, `update-availability`.                   |
+| V-17 | 8     | **Delete property without checking active bookings** — FK `onDelete: 'restrict'` will throw 500.                                                | Query active bookings first. If any exist, block deletion with user-friendly message. Catch FK error `23503` as safety net.                                                         |
+| V-18 | 8     | **No state machine for property status** — host can skip `pending_review`, set `active` directly, or override admin `suspended`.                | Strict state machine: host may only `draft → pending_review` and `draft/active → archived`. Admin-only: `pending_review → active`, `active ↔ suspended`. Validate in server action. |
 
 #### Low
 
@@ -883,7 +883,7 @@ The Leaflet `LocationPicker` (Task 3) loads tiles from `https://{s}.tile.openstr
 | ---- | ----- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | V-22 | 3, 9  | EXIF data leakage (GPS, camera serial) in uploaded photos.   | Re-encode with `sharp` (also solves V-05). `sharp(buffer).rotate().toBuffer()` strips EXIF. |
 | V-23 | 3, 5  | No Turnstile on property/room-type creation — bot spam risk. | Add Turnstile verification or rate-limit to 10 creations/hour/user.                         |
-| V-24 | 7     | `audit_log` table not in Task 7 RLS scope.                  | Add INSERT-only policy for authenticated users, admin-only SELECT.                          |
+| V-24 | 7     | `audit_log` table not in Task 7 RLS scope.                   | Add INSERT-only policy for authenticated users, admin-only SELECT.                          |
 
 ---
 

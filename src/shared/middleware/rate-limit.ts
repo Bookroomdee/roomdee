@@ -15,6 +15,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   upload: { requests: 20, window: "5 m" },
   passwordReset: { requests: 1, window: "1 m" },
   webhook: { requests: 100, window: "1 m" },
+  becomeHost: { requests: 5, window: "1 m" },
 };
 
 const rateLimiters = new Map<string, Ratelimit>();
@@ -51,5 +52,6 @@ export function getRateLimitKey(pathname: string): string | null {
   if (pathname.includes("/checkout") || pathname.includes("/booking")) return "booking";
   if (pathname.includes("/api/payment")) return "payment";
   if (pathname.includes("/api/webhooks")) return "webhook";
+  if (pathname.includes("/account/become-host")) return "becomeHost";
   return null; // no rate limit
 }

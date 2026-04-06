@@ -13,6 +13,7 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: z.string().url(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
   CRON_SECRET: z.string().min(1),
+  ENCRYPTION_KEY: z.string().min(32),
 
   // --- Required for Turnstile hostname validation (FIND-005: prevent hostname bypass) ---
   EXPECTED_HOSTNAME: z.string().min(1),
