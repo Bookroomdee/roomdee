@@ -95,7 +95,7 @@ export async function becomeHost(raw: unknown): Promise<{ error?: string }> {
     // Sync role to Supabase Auth metadata — outside transaction (separate system)
     const adminClient = createAdminClient();
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, {
-      user_metadata: { role: "host" },
+      app_metadata: { role: "host" },
     });
 
     if (metadataError) {
