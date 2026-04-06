@@ -1,3 +1,5 @@
+import "server-only";
+
 import { z } from "zod";
 
 const serverEnvSchema = z.object({
@@ -13,7 +15,8 @@ const serverEnvSchema = z.object({
   CRON_SECRET: z.string().min(1),
   ENCRYPTION_KEY: z.string().min(32),
 
-  // --- Optional in development: only needed when using the feature ---
+  // --- Required for Turnstile hostname validation (FIND-005: prevent hostname bypass) ---
+  EXPECTED_HOSTNAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   OPN_SECRET_KEY: z.string().min(1).optional(),
@@ -29,5 +32,6 @@ const parsed = serverEnvSchema.parse(process.env);
 
 export const serverEnv = {
   ...parsed,
+  EXPECTED_HOSTNAME: parsed.EXPECTED_HOSTNAME,
   DATABASE_URL: `postgresql://${parsed.DB_USER}:${encodeURIComponent(parsed.DB_PASSWORD)}@${parsed.DB_HOST}:${parsed.DB_PORT}/${parsed.DB_NAME}`,
 };

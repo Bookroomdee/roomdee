@@ -29,5 +29,5 @@ export function isAuthRoute(pathname: string): boolean {
 }
 
 export function isAccountRoute(pathname: string): boolean {
-  return new RegExp(`/(${lp})/account`).test(pathname);
+  return new RegExp(`/(${lp})/(account|settings)`).test(pathname);
 }

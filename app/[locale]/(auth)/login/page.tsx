@@ -1,6 +1,10 @@
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { LoginForm } from "@/modules/auth";
+
+export const metadata: Metadata = {
+  title: "Log In — RoomDee",
+};
 
 export default function LoginPage() {
-  const t = useTranslations("auth");
-  return <h1 className="text-2xl font-bold">{t("loginTitle")}</h1>;
+  return <LoginForm />;
 }

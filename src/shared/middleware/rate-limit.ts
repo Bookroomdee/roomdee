@@ -13,6 +13,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   booking: { requests: 10, window: "1 m" },
   payment: { requests: 5, window: "1 m" },
   upload: { requests: 20, window: "5 m" },
+  passwordReset: { requests: 1, window: "1 m" },
   webhook: { requests: 100, window: "1 m" },
   becomeHost: { requests: 5, window: "1 m" },
 };
@@ -48,6 +49,8 @@ export function getRateLimitKey(pathname: string): string | null {
   if (pathname.includes("/login") || pathname.includes("/register")) return "auth";
   if (pathname.includes("/forgot-password")) return "forgotPassword";
   if (pathname.includes("/search")) return "search";
+  if (pathname.includes("/checkout") || pathname.includes("/booking")) return "booking";
+  if (pathname.includes("/api/payment")) return "payment";
   if (pathname.includes("/api/webhooks")) return "webhook";
   if (pathname.includes("/account/become-host")) return "becomeHost";
   return null; // no rate limit
