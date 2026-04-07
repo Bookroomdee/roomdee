@@ -51,7 +51,7 @@ export default function ForgotPasswordForm() {
           onExpire={() => turnstileRef.current?.reset()}
         />
       )}
-      state?.success === false && <p role="alert">{t(`errors.$(state.error)`)}</p>
+      {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
       <SubmitButton />
       <Link href="/login">{t("backToLogin")}</Link>
     </form>
