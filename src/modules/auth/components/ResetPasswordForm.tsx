@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useRouter, Link } from "@/shared/lib/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
+import { resetPassword } from "../actions/reset-password";
+import type { ResetPasswordResult } from "../types";
 
 type PageState = "loading" | "form" | "expired";
 
@@ -35,13 +37,15 @@ export default function ResetPasswordForm() {
   // useSearchParams() returns null on the server, so reading it at component level would
   // produce "loading" on server but "form" on client → React hydration error.
   const [pageState, setPageState] = useState<PageState>("loading");
-  const [error, setError] = useState<string | null>(null);
+  const [actionState, setActionState] = useState<ResetPasswordResult | null>(null);
 
   useEffect(() => {
     // Read ?type=recovery on the client only — avoids server/client mismatch.
     // Set by the /auth/callback route after a successful PKCE code exchange.
+    // Guard: only promote from "loading" → "form", never demote from "expired" → "form".
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (searchParams.get("type") === "recovery") setPageState("form");
+    if (searchParams.get("type") === "recovery")
+      setPageState((prev) => (prev === "loading" ? "form" : prev));
 
     // Fallback for legacy hash-token flow — PASSWORD_RECOVERY fires if Supabase sends
     // a hash-based link instead of a PKCE ?code= link.
@@ -49,7 +53,7 @@ export default function ResetPasswordForm() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
-        setPageState("form");
+        setPageState((prev) => (prev === "loading" ? "form" : prev));
       }
     });
 
@@ -66,54 +70,49 @@ export default function ResetPasswordForm() {
   }, [supabase, searchParams]);
 
   async function handleSubmit(formData: FormData) {
-    setError(null);
+    setActionState(null);
 
+    // Client-side validation — immediate UX feedback before hitting the server.
+    // Server action (reset-password.ts) re-validates with the same Zod schema.
     const password = (formData.get("password") as string | null) ?? "";
     const confirmPassword = (formData.get("confirmPassword") as string | null) ?? "";
 
-    // Client-side validation — maps to existing auth.validation.* i18n keys
     if (password.length < 8) {
-      setError(t("validation.passwordMin"));
+      setActionState({ success: false, error: "validationError" });
       return;
     }
     if (!/[A-Z]/.test(password)) {
-      setError(t("validation.passwordUppercase"));
+      setActionState({ success: false, error: "validationError" });
       return;
     }
     if (!/[0-9]/.test(password)) {
-      setError(t("validation.passwordNumber"));
+      setActionState({ success: false, error: "validationError" });
       return;
     }
     if (!/[!@#$%^&*]/.test(password)) {
-      setError(t("validation.passwordSpecial"));
+      setActionState({ success: false, error: "validationError" });
       return;
     }
     if (password !== confirmPassword) {
-      setError(t("validation.passwordMismatch"));
+      setActionState({ success: false, error: "validationError" });
       return;
     }
 
-    // Guard: verify a real recovery session exists before calling updateUser.
-    // Without this, anyone can craft /reset-password?type=recovery and reach the form
-    // without a valid session — updateUser would fail, but the form acts as a phishing surface.
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      setPageState("expired");
+    // Server action: validates with Zod, checks session via getUser(), calls updateUser().
+    const result = await resetPassword(null, formData);
+    if (!result.success) {
+      if (result.error === "resetLinkExpired") {
+        setPageState("expired");
+      } else {
+        setActionState(result);
+      }
       return;
     }
 
-    // updateUser uses the shared browser client — recovery session is browser-only at this point
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-
-    if (updateError) {
-      setError(t("errors.resetPasswordFailed"));
-      return;
-    }
-
-    // Supabase keeps the session active after updateUser — redirect to home directly
-    router.push("/");
+    // Sign out all sessions globally — prevents attacker's existing session
+    // from remaining valid after the victim resets their password.
+    await supabase.auth.signOut({ scope: "global" });
+    router.push("/login");
   }
 
   if (pageState === "loading") {
@@ -153,7 +152,7 @@ export default function ResetPasswordForm() {
         required
       />
 
-      {error && <p role="alert">{error}</p>}
+      {actionState?.success === false && <p role="alert">{t(`errors.${actionState.error}`)}</p>}
 
       <SubmitButton />
     </form>

@@ -10,3 +10,7 @@ export type LoginResult = {
 export type ForgotPasswordResult =
   | { success: true }
   | { success: false; error: "invalidTurnstile" };
+
+export type ResetPasswordResult =
+  | { success: true }
+  | { success: false; error: "resetLinkExpired" | "validationError" | "resetPasswordFailed" };

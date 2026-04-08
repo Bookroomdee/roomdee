@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -27,6 +27,14 @@ export default function ForgotPasswordForm() {
     sendForgotPasswordEmail,
     null
   );
+
+  // Reset Turnstile widget after a failed submission — the token is consumed on each
+  // server-side verification attempt, so a stale token would cause every retry to fail.
+  useEffect(() => {
+    if (state?.success === false) {
+      turnstileRef.current?.reset();
+    }
+  }, [state]);
 
   if (state?.success === true) {
     return (
