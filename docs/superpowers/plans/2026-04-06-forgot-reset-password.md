@@ -6,30 +6,40 @@
 
 **Architecture:** `ForgotPasswordForm` uses `useActionState` with a server action (`sendForgotPasswordEmail`) that verifies Turnstile, validates the email with Zod, calls `supabase.auth.resetPasswordForEmail`, and always returns `{ success: true }` to prevent email enumeration — the only surfaced error is `invalidTurnstile`. `ResetPasswordForm` is a pure client component that listens for Supabase's `PASSWORD_RECOVERY` event via `onAuthStateChange`, validates passwords inline, then calls `supabase.auth.updateUser({ password })` directly on the browser client (no server action — the recovery session lives only in the browser). On success, redirects to `/` via `useRouter` from next-intl. Both pages live in `app/[locale]/(auth)/` and inherit the existing centered card layout.
 
+**PKCE Callback:** `@supabase/ssr` uses PKCE by default — reset email links contain `?code=xxx` (not a hash token). The code must be explicitly exchanged for a session via a server-side Route Handler (`/auth/callback`) before the browser has a valid recovery session. Without this route, `ResetPasswordForm` waits 5 seconds then shows "expired". The `redirectTo` in server actions must point to `/auth/callback`, not directly to `/reset-password`.
+
+**⚠️ PASSWORD_RECOVERY event does NOT fire after server-side code exchange.** `exchangeCodeForSession` runs on the server Supabase client — the `PASSWORD_RECOVERY` event fires there, but no subscriber exists on the server. The browser then receives only `SIGNED_IN`/`INITIAL_SESSION` events, never `PASSWORD_RECOVERY`. `ResetPasswordForm` must NOT rely on `onAuthStateChange` to enter the form state. Instead, the callback route appends `?type=recovery` to the redirect URL, and `ResetPasswordForm` reads `useSearchParams()` to initialise `pageState` as `"form"` immediately. `onAuthStateChange` is kept as a fallback only for legacy hash-token links (no code param).
+
 **Tech Stack:** Next.js 16 App Router, React 19 `useActionState` / `useFormStatus`, Supabase Auth (browser client for `updateUser`, server client for `resetPasswordForEmail`), Zod, Cloudflare Turnstile (`@marsidev/react-turnstile`), next-intl
 
 ---
 
 ## File Map
 
-| File                                                     | Action | Responsibility                                                                               |
-| -------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------- |
-| `messages/en.json`                                       | Modify | Add i18n keys for both pages                                                                 |
-| `messages/th.json`                                       | Modify | Add i18n keys for both pages                                                                 |
-| `src/modules/auth/types.ts`                              | Modify | Add `ForgotPasswordResult` type                                                              |
-| `src/modules/auth/validators/password-reset.ts`          | Create | Zod schema: email validation for forgot-password                                             |
-| `src/config/env.server.ts`                               | Modify | Add required `APP_URL` env var (fixes FIND-001: open redirect via spoofable `origin` header) |
-| `src/modules/auth/actions/send-forgot-password-email.ts` | Create | Server action: Turnstile → `resetPasswordForEmail`, always returns success                   |
-| `src/modules/auth/components/ForgotPasswordForm.tsx`     | Create | Email form + Turnstile + success confirmation state                                          |
-| `src/modules/auth/components/ResetPasswordForm.tsx`      | Create | Listens for `PASSWORD_RECOVERY` event → password form → `updateUser`                         |
-| `src/modules/auth/index.ts`                              | Modify | Export both new form components                                                              |
-| `app/[locale]/(auth)/forgot-password/page.tsx`           | Create | Route page — imports `ForgotPasswordForm`                                                    |
-| `app/[locale]/(auth)/reset-password/page.tsx`            | Create | Route page — imports `ResetPasswordForm`                                                     |
+| File                                                     | Action    | Responsibility                                                                                                                   |
+| -------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `messages/en.json`                                       | Modify ×2 | Task 1 adds i18n keys for both pages; Task 8 adds `"rateLimitExceeded"` key                                                      |
+| `messages/th.json`                                       | Modify ×2 | Task 1 adds i18n keys for both pages; Task 8 adds `"rateLimitExceeded"` key                                                      |
+| `src/modules/auth/types.ts`                              | Modify    | Add `ForgotPasswordResult` type                                                                                                  |
+| `src/modules/auth/validators/password-reset.ts`          | Create    | Zod schema: email validation for forgot-password                                                                                 |
+| `src/config/env.server.ts`                               | Modify    | Add required `APP_URL` env var (fixes FIND-001: open redirect via spoofable `origin` header)                                     |
+| `src/modules/auth/actions/send-forgot-password-email.ts` | Create    | Server action with `redirectTo → /auth/callback` (correct from the start)                                                        |
+| `src/modules/auth/components/ForgotPasswordForm.tsx`     | Create    | Email form + Turnstile + success confirmation state                                                                              |
+| `src/modules/auth/components/ResetPasswordForm.tsx`      | Create    | Reads `?type=recovery` via `useSearchParams`; `useMemo` client; session guard in `handleSubmit`                                  |
+| `src/modules/auth/index.ts`                              | Modify    | Export both new form components                                                                                                  |
+| `app/[locale]/(auth)/forgot-password/page.tsx`           | Create    | Route page — imports `ForgotPasswordForm`                                                                                        |
+| `app/[locale]/(auth)/reset-password/page.tsx`            | Create    | Route page — wraps `ResetPasswordForm` in `<Suspense>` (required by `useSearchParams`)                                           |
+| `app/[locale]/(auth)/auth/callback/route.ts`             | Create    | PKCE code exchange — exchanges `?code=` for session, whitelists locale, appends `?type=recovery`, redirects to `/reset-password` |
+| `src/modules/auth/actions/send-forgot-password-email.ts` | Modify    | Update `redirectTo` to point to `/auth/callback` instead of `/reset-password` directly                                           |
+| `src/modules/settings/actions/sendPasswordReset.ts`      | Modify    | Update `redirectTo` to `/auth/callback`; fix hardcoded English rate-limit error string → i18n key                                |
+| `src/modules/settings/types.ts`                          | Modify    | Narrow `PasswordResetState.error` from `string` to typed union `"rateLimitExceeded"`                                             |
+| `src/shared/middleware/rate-limit.ts`                    | Modify    | Add `/auth/callback` to rate limiter with dedicated `"passwordResetCallback"` bucket                                             |
+| `messages/en.json`                                       | Modify    | Add i18n keys for both pages + `"rateLimitExceeded"` under `auth.errors`                                                         |
+| `messages/th.json`                                       | Modify    | Add i18n keys for both pages + `"rateLimitExceeded"` under `auth.errors`                                                         |
 
 **No changes needed to:**
 
-- `src/shared/middleware/auth.ts` — `forgot-password` already in `isAuthRoute()`; `reset-password` intentionally NOT added (users must be able to follow email links even when currently logged in)
-- `src/shared/middleware/rate-limit.ts` — `forgotPassword` rate limit (3 req/5 min) already wired in `getRateLimitKey()`
+- `src/shared/middleware/auth.ts` — `forgot-password` already in `isAuthRoute()`; `reset-password` intentionally NOT added (users must be able to follow email links even when currently logged in); `/auth/callback` also NOT added — its URL is `/[locale]/auth/callback` which the existing regex (`/(locale)/(login|register|...)`) does not match, so authenticated users are not redirected away and can complete the PKCE exchange correctly
 - `proxy.ts` — no changes needed
 
 ---
@@ -40,10 +50,10 @@ Before the reset link works end-to-end, add the redirect URL to Supabase:
 
 1. **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**
 2. Add:
-   - `http://localhost:3000/*/reset-password` (development)
-   - `https://yourdomain.com/*/reset-password` (production)
+   - `http://localhost:3000/*/auth/callback` (development)
+   - `https://yourdomain.com/*/auth/callback` (production)
 
-Without this, Supabase will reject the `redirectTo` URL and the reset email link will not work.
+Without this, Supabase will reject the `redirectTo` URL and the reset email link will not work. Do NOT add `/*/reset-password` — the callback route is the correct target, not the page directly.
 
 ---
 
@@ -211,8 +221,6 @@ import { z } from "zod";
 export const forgotPasswordSchema = z.object({
   email: z.string().email(),
 });
-
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 ```
 
 - [ ] **Step 2: Verify no TypeScript errors**
@@ -359,7 +367,7 @@ export async function sendForgotPasswordEmail(
   // Locale is validated against known values to prevent path injection (FIND-002 fix).
   const rawLocale = headersList.get("x-next-intl-locale");
   const locale = rawLocale === "en" ? "en" : "th";
-  const redirectTo = `${serverEnv.APP_URL}/${locale}/reset-password`;
+  const redirectTo = `${serverEnv.APP_URL}/${locale}/auth/callback`;
 
   // 4. Send reset email — always return success to prevent email enumeration
   const supabase = await createClient();
@@ -496,7 +504,14 @@ git commit -m "feat: add ForgotPasswordForm component"
 
 - Create: `src/modules/auth/components/ResetPasswordForm.tsx`
 
-**Why:** `updateUser` MUST be called on the browser Supabase client — the `PASSWORD_RECOVERY` session is established in the browser after Supabase auto-exchanges the PKCE code from the URL query param (`?code=xxx`). A server action cannot access this session because it hasn't been written to a cookie yet at the time the page loads. `onAuthStateChange` fires `PASSWORD_RECOVERY` after the code exchange completes; a 5-second timeout guards against expired or invalid links. Password validation is done inline before calling `updateUser`, mapping to the existing `auth.validation.*` i18n keys to give specific per-field feedback. `createClient()` is called once at component level to avoid creating a second instance in `handleSubmit` (CR-002 fix). `SubmitButton` is a separate child component so `useFormStatus()` can read the parent `<form>` transition state — React 19 explicitly supports `useFormStatus` with async client functions passed to `form action`, not just server actions.
+**Why:** `updateUser` MUST be called on the browser Supabase client — the `PASSWORD_RECOVERY` session is established in the browser after the `/auth/callback` route exchanges the PKCE code server-side and sets the session cookie. A server action cannot access this session because it lives only in the browser. Password validation is done inline before calling `updateUser`, mapping to the existing `auth.validation.*` i18n keys to give specific per-field feedback. `SubmitButton` is a separate child component so `useFormStatus()` can read the parent `<form>` transition state — React 19 explicitly supports `useFormStatus` with async client functions passed to `form action`, not just server actions.
+
+**Key design decisions:**
+
+- `pageState` is always initialised as `"loading"` (safe server-side default). `useSearchParams()` is read **inside `useEffect`** on the client only — if `?type=recovery` is present, `pageState` is immediately set to `"form"`. Reading `useSearchParams()` at component level would cause a server/client hydration mismatch because the server has no query params at render time.
+- `createClient()` is wrapped in `useMemo` — `createBrowserClient` must not be called on every render, as React StrictMode double-invokes components and would create two client instances with two separate `onAuthStateChange` subscriptions.
+- The 15-second timeout is a last-resort guard for expired/invalid links. When arriving via the callback route (`?type=recovery`), `setPageState("form")` fires inside `useEffect` before the timeout — the timeout never triggers for the happy path.
+- `handleSubmit` calls `supabase.auth.getUser()` before `updateUser` — guards against a forged `?type=recovery` URL rendering the form without a real recovery session.
 
 - [ ] **Step 1: Create the file**
 
@@ -505,10 +520,11 @@ Create `src/modules/auth/components/ResetPasswordForm.tsx`:
 ```tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useRouter, Link } from "@/shared/lib/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
 
 type PageState = "loading" | "form" | "expired";
@@ -528,14 +544,28 @@ function SubmitButton() {
 export default function ResetPasswordForm() {
   const t = useTranslations("auth");
   const router = useRouter();
-  // Single instance — used in both useEffect (onAuthStateChange) and handleSubmit (updateUser)
-  const supabase = createClient();
+  const searchParams = useSearchParams();
+
+  // useMemo prevents createBrowserClient from being called on every render.
+  // React StrictMode double-invokes components — without memoisation, two client
+  // instances would each register an onAuthStateChange subscription (memory leak).
+  const supabase = useMemo(() => createClient(), []);
+
+  // Always initialise as "loading" — safe server-side default prevents hydration mismatch.
+  // useSearchParams() returns null on the server, so reading it at component level would
+  // produce "loading" on server but "form" on client → React hydration error.
   const [pageState, setPageState] = useState<PageState>("loading");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Supabase auto-exchanges the PKCE code in the URL on init, then fires PASSWORD_RECOVERY.
-    // onAuthStateChange emits current state to new subscribers — no race condition risk.
+    // Read ?type=recovery on the client only — avoids server/client mismatch.
+    // Set by the /auth/callback route after a successful PKCE code exchange.
+    if (searchParams.get("type") === "recovery") {
+      setPageState("form");
+    }
+
+    // Fallback for legacy hash-token flow — PASSWORD_RECOVERY fires if Supabase sends
+    // a hash-based link instead of a PKCE ?code= link.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
@@ -544,16 +574,17 @@ export default function ResetPasswordForm() {
       }
     });
 
-    // If no PASSWORD_RECOVERY within 5 seconds, the link is expired or was never valid
+    // Last-resort guard: if still loading after 15 seconds, the link is expired or invalid.
+    // When arriving via callback (?type=recovery), setPageState("form") runs above first — timeout never triggers.
     const timeout = setTimeout(() => {
       setPageState((prev) => (prev === "loading" ? "expired" : prev));
-    }, 5000);
+    }, 15000);
 
     return () => {
       subscription.unsubscribe();
       clearTimeout(timeout);
     };
-  }, [supabase]);
+  }, [supabase, searchParams]);
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -580,6 +611,17 @@ export default function ResetPasswordForm() {
     }
     if (password !== confirmPassword) {
       setError(t("validation.passwordMismatch"));
+      return;
+    }
+
+    // Guard: verify a real recovery session exists before calling updateUser.
+    // Without this, anyone can craft /reset-password?type=recovery and reach the form
+    // without a valid session — updateUser would fail, but the form acts as a phishing surface.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setPageState("expired");
       return;
     }
 
@@ -689,6 +731,7 @@ export default function ForgotPasswordPage() {
 Create `app/[locale]/(auth)/reset-password/page.tsx`:
 
 ```tsx
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ResetPasswordForm } from "@/modules/auth";
 
@@ -697,7 +740,14 @@ export const metadata: Metadata = {
 };
 
 export default function ResetPasswordPage() {
-  return <ResetPasswordForm />;
+  // <Suspense> is required because ResetPasswordForm calls useSearchParams().
+  // Without it, Next.js throws at build time and the route opts out of static rendering.
+  // fallback={null} is safe — ResetPasswordForm renders its own "Verifying link…" loading state.
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
 }
 ```
 
@@ -730,17 +780,181 @@ git commit -m "feat: add forgot-password and reset-password route pages"
 
 ---
 
+---
+
+## Task 8: Create Auth Callback Route (PKCE code exchange)
+
+**Files:**
+
+- Create: `app/[locale]/(auth)/auth/callback/route.ts`
+- Modify: `src/modules/auth/actions/send-forgot-password-email.ts`
+- Modify: `src/modules/settings/actions/sendPasswordReset.ts`
+
+**Why:** `@supabase/ssr` uses PKCE by default. When Supabase sends a reset email, the link contains `?code=xxx` in the query params — not a hash token. The browser Supabase client does NOT automatically exchange this code. A server-side Route Handler must call `supabase.auth.exchangeCodeForSession(code)` to trade the code for a real session. Only after that exchange does the `PASSWORD_RECOVERY` event fire in `ResetPasswordForm`. Without this route, the form stays in `loading` for 5 seconds, then shows "expired". The `redirectTo` in both server actions also needs to change from pointing directly at `/reset-password` to pointing at `/auth/callback` so Supabase sends the code there first.
+
+- [ ] **Step 1: Create `app/[locale]/(auth)/auth/callback/route.ts`**
+
+```ts
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+
+// Route Handler — Supabase redirects here after user clicks the reset email link.
+// ?code= is the PKCE authorization code that must be exchanged for a session server-side.
+// NOTE: PASSWORD_RECOVERY event fires on the server client (no subscriber) — it does NOT
+// propagate to the browser. Instead, we append ?type=recovery so ResetPasswordForm
+// can initialise in "form" state immediately via useSearchParams().
+export async function GET(request: NextRequest) {
+  const { searchParams, origin, pathname } = new URL(request.url);
+  const code = searchParams.get("code");
+
+  // Whitelist locale — same guard as send-forgot-password-email.ts (FIND-002 fix).
+  // Prevents a crafted URL like /malicious/auth/callback from injecting arbitrary path segments.
+  const rawLocale = pathname.split("/")[1];
+  const locale = rawLocale === "en" ? "en" : "th";
+
+  let exchangeSucceeded = false;
+
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      // Log internally — redirect without ?type=recovery so form starts in "expired" state
+      // rather than flashing the password form before the session guard triggers.
+      logger.warn({ action: "pkce.exchange", msg: error.message });
+    } else {
+      exchangeSucceeded = true;
+    }
+  }
+
+  // Only append ?type=recovery when exchange actually succeeded — prevents a brief
+  // "form" flash for users with expired or already-used codes.
+  const resetUrl = new URL(`/${locale}/reset-password`, origin);
+  if (exchangeSucceeded) {
+    resetUrl.searchParams.set("type", "recovery");
+  }
+  return NextResponse.redirect(resetUrl);
+}
+```
+
+- [ ] **Step 2: Update `redirectTo` in `sendPasswordReset.ts`**
+
+Open `src/modules/settings/actions/sendPasswordReset.ts`. Same change:
+
+```ts
+// Before
+const redirectTo = `${serverEnv.APP_URL}/${locale}/reset-password`;
+
+// After
+const redirectTo = `${serverEnv.APP_URL}/${locale}/auth/callback`;
+```
+
+- [ ] **Step 3: Add rate limit for `/auth/callback`**
+
+Open `src/shared/middleware/rate-limit.ts`. Add a dedicated bucket for the callback endpoint — do NOT reuse the `"auth"` bucket (login/register), as sharing it would allow callback spam to lock out legitimate login attempts.
+
+Add to the `RATE_LIMITS` object:
+
+```ts
+passwordResetCallback: { requests: 3, window: "5 m" },
+```
+
+Then in `getRateLimitKey()`, add:
+
+```ts
+if (pathname.includes("/auth/callback")) return "passwordResetCallback";
+```
+
+This matches the `"forgotPassword"` limit (3 req / 5 min) — appropriate since one valid PKCE code exchange per reset attempt is all that should ever be needed.
+
+- [ ] **Step 4: Fix hardcoded error string in `sendPasswordReset.ts`**
+
+Open `src/modules/settings/actions/sendPasswordReset.ts`. The rate-limit exceeded path currently returns a hardcoded English string:
+
+```ts
+// Before — hardcoded string, not localizable, violates project convention
+return { success: false, error: "Please wait before requesting another reset email" };
+```
+
+Change to an i18n key (consistent with all other auth actions):
+
+```ts
+// After
+return { success: false, error: "rateLimitExceeded" };
+```
+
+Then open `src/modules/settings/types.ts`. The current `PasswordResetState` uses an untyped `error?: string` — narrow it to a typed union so TypeScript catches any typo in the returned key:
+
+```ts
+// Before
+export type PasswordResetState = {
+  success: boolean;
+  error?: string;
+};
+
+// After
+export type PasswordResetState = {
+  success: boolean;
+  error?: "rateLimitExceeded";
+};
+```
+
+- [ ] **Step 5: Add `rateLimitExceeded` i18n keys**
+
+In `messages/en.json`, inside `auth.errors`:
+
+```json
+"rateLimitExceeded": "Please wait before requesting another reset email."
+```
+
+In `messages/th.json`, inside `auth.errors`:
+
+```json
+"rateLimitExceeded": "กรุณารอสักครู่ก่อนขอลิงก์รีเซ็ตอีกครั้ง"
+```
+
+- [ ] **Step 6: Update Supabase Dashboard Redirect URLs**
+
+Go to **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**.
+
+Remove the old `/reset-password` entries and add:
+
+- `http://localhost:3000/*/auth/callback` (development)
+- `https://yourdomain.com/*/auth/callback` (production)
+
+- [ ] **Step 7: Verify end-to-end**
+
+1. Go to `/forgot-password`, submit email
+2. Click the link in the email
+3. Should land on `/reset-password` with the password form visible immediately (not "expired")
+4. Set a new password → should redirect to `/`
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add "app/[locale]/(auth)/auth/callback/route.ts" \
+  src/modules/settings/actions/sendPasswordReset.ts \
+  src/modules/settings/types.ts \
+  src/shared/middleware/rate-limit.ts \
+  messages/en.json \
+  messages/th.json
+git commit -m "fix: add auth callback route for PKCE code exchange"
+```
+
+---
+
 ## Commit Summary
 
-| #   | Commit message                                                                | What it does                                           |
-| --- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| 1   | `feat: add forgot-password and reset-password i18n keys`                      | Thai + English strings for both pages                  |
-| 2   | `feat: add ForgotPasswordResult type to auth module`                          | TypeScript return type for server action               |
-| 3   | `feat: add forgot-password Zod validator`                                     | Email validation schema                                |
-| 4   | `feat: add sendForgotPasswordEmail server action with APP_URL-based redirect` | Env var + server action (fixes FIND-001 open redirect) |
-| 5   | `feat: add ForgotPasswordForm component`                                      | Forgot-password form UI + success state                |
-| 6   | `feat: add ResetPasswordForm component with PASSWORD_RECOVERY listener`       | Reset-password form UI + loading/expired states        |
-| 7   | `feat: add forgot-password and reset-password route pages`                    | Wire everything together                               |
+| #   | Commit message                                                                | What it does                                                                                       |
+| --- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | `feat: add forgot-password and reset-password i18n keys`                      | Thai + English strings for both pages                                                              |
+| 2   | `feat: add ForgotPasswordResult type to auth module`                          | TypeScript return type for server action                                                           |
+| 3   | `feat: add forgot-password Zod validator`                                     | Email validation schema                                                                            |
+| 4   | `feat: add sendForgotPasswordEmail server action with APP_URL-based redirect` | Env var + server action (fixes FIND-001 open redirect)                                             |
+| 5   | `feat: add ForgotPasswordForm component`                                      | Forgot-password form UI + success state                                                            |
+| 6   | `feat: add ResetPasswordForm component with PASSWORD_RECOVERY listener`       | Reset-password form — reads `?type=recovery` from URL, `useMemo` client, 15s timeout               |
+| 7   | `feat: add forgot-password and reset-password route pages`                    | Wire everything together                                                                           |
+| 8   | `fix: add auth callback route for PKCE code exchange`                         | Callback route (locale whitelist, `?type=recovery`, dedicated rate limit, session guard, i18n fix) |
 
 ---
 
