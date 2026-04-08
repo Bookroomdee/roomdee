@@ -28,7 +28,7 @@ export type DeleteAccountState = {
 
 export type PasswordResetState = {
   success: boolean;
-  error?: string;
+  error?: "rateLimitExceeded";
 };
 
 export type NotificationPrefs = {

@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useRouter, Link } from "@/shared/lib/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/shared/lib/supabase/client";
 
 type PageState = "loading" | "form" | "expired";
 
+// Separate component so useFormStatus() reads the parent <form> transition state.
+// React 19 supports useFormStatus with async client functions (not just server actions).
 function SubmitButton() {
   const { pending } = useFormStatus();
   const t = useTranslations("auth");
@@ -21,12 +24,27 @@ function SubmitButton() {
 export default function ResetPasswordForm() {
   const t = useTranslations("auth");
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const supabase = createClient();
+  // useMemo prevents createBrowserClient from being called on every render.
+  // React StrictMode double-invokes components — without memoisation, two client
+  // instances would each register an onAuthStateChange subscription (memory leak).
+  const supabase = useMemo(() => createClient(), []);
+
+  // Always initialise as "loading" — safe server-side default prevents hydration mismatch.
+  // useSearchParams() returns null on the server, so reading it at component level would
+  // produce "loading" on server but "form" on client → React hydration error.
   const [pageState, setPageState] = useState<PageState>("loading");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Read ?type=recovery on the client only — avoids server/client mismatch.
+    // Set by the /auth/callback route after a successful PKCE code exchange.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (searchParams.get("type") === "recovery") setPageState("form");
+
+    // Fallback for legacy hash-token flow — PASSWORD_RECOVERY fires if Supabase sends
+    // a hash-based link instead of a PKCE ?code= link.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
@@ -35,15 +53,17 @@ export default function ResetPasswordForm() {
       }
     });
 
+    // Last-resort guard: if still loading after 15 seconds, the link is expired or invalid.
+    // When arriving via callback (?type=recovery), setPageState("form") runs above first — timeout never triggers.
     const timeout = setTimeout(() => {
       setPageState((prev) => (prev === "loading" ? "expired" : prev));
-    }, 5000);
+    }, 15000);
 
     return () => {
       subscription.unsubscribe();
       clearTimeout(timeout);
     };
-  }, [supabase]);
+  }, [supabase, searchParams]);
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -51,6 +71,7 @@ export default function ResetPasswordForm() {
     const password = (formData.get("password") as string | null) ?? "";
     const confirmPassword = (formData.get("confirmPassword") as string | null) ?? "";
 
+    // Client-side validation — maps to existing auth.validation.* i18n keys
     if (password.length < 8) {
       setError(t("validation.passwordMin"));
       return;
@@ -72,6 +93,18 @@ export default function ResetPasswordForm() {
       return;
     }
 
+    // Guard: verify a real recovery session exists before calling updateUser.
+    // Without this, anyone can craft /reset-password?type=recovery and reach the form
+    // without a valid session — updateUser would fail, but the form acts as a phishing surface.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setPageState("expired");
+      return;
+    }
+
+    // updateUser uses the shared browser client — recovery session is browser-only at this point
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
@@ -79,6 +112,7 @@ export default function ResetPasswordForm() {
       return;
     }
 
+    // Supabase keeps the session active after updateUser — redirect to home directly
     router.push("/");
   }
 

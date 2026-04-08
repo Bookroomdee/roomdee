@@ -42,7 +42,8 @@
       "validationError": "Please check your input and try again.",
       "invalidCredentials": "Incorrect email or password",
       "resetLinkExpired": "This reset link has expired or is invalid.",
-      "resetPasswordFailed": "Failed to update password. Please try again."
+      "resetPasswordFailed": "Failed to update password. Please try again.",
+      "rateLimitExceeded": "Please wait before requesting another reset email."
     },
     "confirmation": {
       "title": "Check your email",
