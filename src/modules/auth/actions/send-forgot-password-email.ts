@@ -53,7 +53,7 @@ export async function sendForgotPasswordEmail(
   const rawLocale = headersList.get("x-next-intl-locale");
   const locale = rawLocale === "en" ? "en" : "th";
 
-  const redirectTo = `${serverEnv.APP_URL}/${locale}/reset-password`;
+  const redirectTo = `${serverEnv.APP_URL}/${locale}/auth/callback`;
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(result.data.email, { redirectTo });
