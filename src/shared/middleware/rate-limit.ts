@@ -14,6 +14,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   payment: { requests: 5, window: "1 m" },
   upload: { requests: 20, window: "5 m" },
   passwordReset: { requests: 1, window: "1 m" },
+  passwordResetCallback: { requests: 3, window: "5 m" },
   webhook: { requests: 100, window: "1 m" },
   becomeHost: { requests: 5, window: "1 m" },
 };
@@ -48,6 +49,7 @@ export async function rateLimit(identifier: string, limitKey: string) {
 export function getRateLimitKey(pathname: string): string | null {
   if (pathname.includes("/login") || pathname.includes("/register")) return "auth";
   if (pathname.includes("/forgot-password")) return "forgotPassword";
+  if (pathname.includes("/auth/callback")) return "passwordResetCallback";
   if (pathname.includes("/search")) return "search";
   if (pathname.includes("/checkout") || pathname.includes("/booking")) return "booking";
   if (pathname.includes("/api/payment")) return "payment";

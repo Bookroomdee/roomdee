@@ -40,13 +40,30 @@
       "invalidTurnstile": "การตรวจสอบความปลอดภัยล้มเหลว กรุณาลองใหม่",
       "serverError": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
       "validationError": "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง",
-      "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+      "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+      "resetLinkExpired": "ลิงก์รีเซ็ตหมดอายุหรือไม่ถูกต้อง",
+      "resetPasswordFailed": "ไม่สามารถอัปเดตรหัสผ่านได้ กรุณาลองใหม่",
+      "rateLimitExceeded": "กรุณารอสักครู่ก่อนขอลิงก์รีเซ็ตอีกครั้ง"
     },
     "confirmation": {
       "title": "ตรวจสอบอีเมลของคุณ",
       "message": "เราส่งลิงก์ยืนยันไปที่ {email} แล้ว กรุณาคลิกลิงก์เพื่อเปิดใช้งานบัญชี",
       "spam": "ไม่เจอ? ลองตรวจสอบโฟลเดอร์สแปมของคุณ"
-    }
+    },
+    "forgotPasswordTitle": "ลืมรหัสผ่าน",
+    "forgotPasswordSubtitle": "กรอกอีเมลของคุณ แล้วเราจะส่งลิงก์รีเซ็ตไปให้",
+    "sendResetLink": "ส่งลิงก์รีเซ็ต",
+    "sendingResetLink": "กำลังส่ง...",
+    "checkYourEmailTitle": "ตรวจสอบกล่องจดหมาย",
+    "checkYourEmailMessage": "หากมีบัญชีที่ตรงกับอีเมลนั้น เราได้ส่งลิงก์รีเซ็ตรหัสผ่านไปแล้ว ลองตรวจดูโฟลเดอร์สแปมด้วยนะครับ",
+    "resetPasswordTitle": "ตั้งรหัสผ่านใหม่",
+    "newPassword": "รหัสผ่านใหม่",
+    "confirmNewPassword": "ยืนยันรหัสผ่านใหม่",
+    "savePassword": "บันทึกรหัสผ่านใหม่",
+    "savingPassword": "กำลังบันทึก...",
+    "verifyingLink": "กำลังตรวจสอบลิงก์...",
+    "requestNewLink": "ขอลิงก์ใหม่",
+    "backToLogin": "กลับไปเข้าสู่ระบบ"
   },
   "host": {
     "dashboard": "แดชบอร์ด",

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { sendPasswordReset } from "@/modules/settings/actions/sendPasswordReset";
+import { sendPasswordReset } from "@/modules/settings/actions/send-password-reset";
 import type { PasswordResetState } from "@/modules/settings/types";
 
 type Props = {
