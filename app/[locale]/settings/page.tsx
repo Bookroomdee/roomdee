@@ -21,7 +21,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   } = await supabase.auth.getUser();
 
   if (!user || !user.email) {
-    redirect(`/${locale}/login?next=/${locale}/settings`);
+    redirect(`/${locale}/login?next=/settings`);
   }
 
   const settingsData = await getSettingsData(user.id);
