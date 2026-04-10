@@ -951,19 +951,29 @@
 
   import { createClient } from "@/shared/lib/supabase/server";
   import { redirect } from "next/navigation";
+  import { routing } from "@/shared/lib/i18n/routing";
 
-  export async function logout(): Promise<void> {
+  export async function logout(formData: FormData): Promise<void> {
     const supabase = await createClient();
     // scope: "local" — clears current session only.
     // Use scope: "global" only after security events (e.g. password reset).
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/login");
+
+    // Read locale from form — LogoutButton passes it as a hidden input.
+    // Whitelist against routing.locales to prevent open redirect.
+    const rawLocale = formData.get("locale");
+    const locale =
+      typeof rawLocale === "string" && (routing.locales as readonly string[]).includes(rawLocale)
+        ? rawLocale
+        : routing.defaultLocale;
+
+    redirect(`/${locale}/login`);
   }
   ```
 
-  > `logout` redirects on success and never returns a value.
-  > Supabase `signOut` resolves (never throws) even on error — the session cookie is
-  > cleared client-side regardless, so redirecting to `/login` is always safe.
+  > `logout` accepts `FormData` so `LogoutButton` can pass the current locale via a hidden input.
+  > The locale is whitelisted against `routing.locales` before being used in the redirect URL — prevents open redirect.
+  > `redirect("/login")` (no locale) caused proxy.ts to parse `locale = "login"` instead of `"en"/"th"`, producing unexpected redirects after multiple login/logout rounds.
 
 - [ ] **Step 2: Create `LogoutButton.tsx`**
 
@@ -972,13 +982,16 @@
   ```tsx
   "use client";
 
-  import { useTranslations } from "next-intl";
+  import { useLocale, useTranslations } from "next-intl";
   import { logout } from "../actions/logout";
 
   export default function LogoutButton() {
     const t = useTranslations("common");
+    const locale = useLocale();
     return (
       <form action={logout}>
+        {/* Pass locale so the server action can redirect to /{locale}/login */}
+        <input type="hidden" name="locale" value={locale} />
         <button
           type="submit"
           className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -990,7 +1003,7 @@
   }
   ```
 
-  > `"use client"` is required — `useTranslations` is for Client Components in this codebase
+  > `"use client"` is required — `useTranslations` and `useLocale` are for Client Components in this codebase
   > (Server Components use `getTranslations` from `next-intl/server` instead).
   > Uses `common.logout` key which already exists (`"Log out"` / `"ออกจากระบบ"`).
   > `<form action={serverAction}>` works in both Server and Client Components.
