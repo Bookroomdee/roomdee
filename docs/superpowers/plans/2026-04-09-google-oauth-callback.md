@@ -28,7 +28,8 @@
 | Modify    | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
 | No change | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
 | Create    | `src/modules/auth/actions/logout.ts`                      | Sign out current session + redirect to `/login`                                                      |
-| Modify    | `app/[locale]/settings/page.tsx`                          | Add logout form before `DangerZone`                                                                  |
+| Create    | `src/modules/auth/components/LogoutButton.tsx`            | Reusable Client Component wrapping `<form action={logout}>` — uses `common.logout` key               |
+| Modify    | `app/[locale]/settings/page.tsx`                          | Add `<LogoutButton>` section before `DangerZone`                                                     |
 | Modify    | `messages/en.json`                                        | Add `settings.signOut.*` keys                                                                        |
 | Modify    | `messages/th.json`                                        | Add `settings.signOut.*` keys (Thai)                                                                 |
 
@@ -922,18 +923,24 @@
 
 ---
 
-## Task 8: Create `logout` server action + wire into settings page
+## Task 8: Create `logout` action + `LogoutButton` component + wire into settings page
 
 **Files:**
 
 - Create: `src/modules/auth/actions/logout.ts`
+- Create: `src/modules/auth/components/LogoutButton.tsx`
 - Modify: `src/modules/auth/index.ts`
 - Modify: `app/[locale]/settings/page.tsx`
+- Modify: `messages/en.json`
+- Modify: `messages/th.json`
 
+> **Why a component instead of inlining in settings page?**
+> `<LogoutButton>` can be reused in navbar, sidebar, mobile menu, etc. without duplicating the form.
+> The auth module owns logout logic — settings page just places the component.
+>
 > **Scope: `local` (current session only)**
 > `signOut({ scope: "local" })` clears only the current browser/device session.
 > `scope: "global"` is reserved for security events like password reset — it kicks every device out.
-> Regular logout must not force other devices to log out.
 
 - [ ] **Step 1: Create `logout.ts`**
 
@@ -958,26 +965,57 @@
   > Supabase `signOut` resolves (never throws) even on error — the session cookie is
   > cleared client-side regardless, so redirecting to `/login` is always safe.
 
-- [ ] **Step 2: Export from `index.ts`**
+- [ ] **Step 2: Create `LogoutButton.tsx`**
 
-  Open `src/modules/auth/index.ts` and add:
+  Create `src/modules/auth/components/LogoutButton.tsx`:
+
+  ```tsx
+  "use client";
+
+  import { useTranslations } from "next-intl";
+  import { logout } from "../actions/logout";
+
+  export default function LogoutButton() {
+    const t = useTranslations("common");
+    return (
+      <form action={logout}>
+        <button
+          type="submit"
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          {t("logout")}
+        </button>
+      </form>
+    );
+  }
+  ```
+
+  > `"use client"` is required — `useTranslations` is for Client Components in this codebase
+  > (Server Components use `getTranslations` from `next-intl/server` instead).
+  > Uses `common.logout` key which already exists (`"Log out"` / `"ออกจากระบบ"`).
+  > `<form action={serverAction}>` works in both Server and Client Components.
+  > Styling matches the secondary button pattern used elsewhere in settings.
+
+- [ ] **Step 3: Export from `index.ts`**
+
+  Open `src/modules/auth/index.ts` and add both exports:
 
   ```ts
   export { logout } from "./actions/logout";
+  export { default as LogoutButton } from "./components/LogoutButton";
   ```
 
-- [ ] **Step 3: Add i18n keys**
+- [ ] **Step 4: Add i18n keys to settings**
 
   All settings sections use a nested `{ title, subtitle }` pattern — e.g. `settings.profile.title`.
-  Add a `signOut` object to match that pattern. Use one namespace only (`settings`) — no need for `nav`.
+  Add a `signOut` object to match that pattern.
 
   In `messages/en.json`, inside the `"settings"` object (before `"dangerZone"`):
 
   ```json
   "signOut": {
     "title": "Sign out",
-    "description": "Sign out of your account on this device.",
-    "button": "Sign out"
+    "description": "Sign out of your account on this device."
   }
   ```
 
@@ -986,43 +1024,34 @@
   ```json
   "signOut": {
     "title": "ออกจากระบบ",
-    "description": "ออกจากระบบบนอุปกรณ์นี้",
-    "button": "ออกจากระบบ"
+    "description": "ออกจากระบบบนอุปกรณ์นี้"
   }
   ```
 
-- [ ] **Step 4: Wire into settings page**
+- [ ] **Step 5: Wire `LogoutButton` into settings page**
 
   Open `app/[locale]/settings/page.tsx`.
 
-  Add the import at the top:
+  Add the import:
 
   ```ts
-  import { logout } from "@/modules/auth";
+  import { LogoutButton } from "@/modules/auth";
   ```
 
-  Then add a logout section directly before `<DangerZone>` inside the `<div className="space-y-8">`:
+  Add a logout section directly before `<DangerZone>` inside the `<div className="space-y-8">`:
 
   ```tsx
   <div className="rounded-xl border border-gray-200 bg-white p-6">
     <h2 className="text-lg font-semibold text-gray-900">{t("signOut.title")}</h2>
     <p className="mt-1 text-sm text-gray-500">{t("signOut.description")}</p>
-    <form action={logout} className="mt-5">
-      <button
-        type="submit"
-        className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-      >
-        {t("signOut.button")}
-      </button>
-    </form>
+    <div className="mt-5">
+      <LogoutButton />
+    </div>
   </div>
   <DangerZone email={user.email} />
   ```
 
-  > `settings/page.tsx` is a Server Component — `<form action={logout}>` works without `"use client"`.
-  > Uses only the `settings` namespace (`t`) — no second namespace needed.
-
-- [ ] **Step 5: Run production build**
+- [ ] **Step 6: Run production build**
 
   ```bash
   pnpm build
@@ -1030,12 +1059,13 @@
 
   Expected: build succeeds with no errors.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
   ```bash
-  git add src/modules/auth/actions/logout.ts src/modules/auth/index.ts \
-    "app/[locale]/settings/page.tsx" messages/en.json messages/th.json
-  git commit -m "feat(auth): add logout server action and sign-out button on settings page"
+  git add src/modules/auth/actions/logout.ts src/modules/auth/components/LogoutButton.tsx \
+    src/modules/auth/index.ts "app/[locale]/settings/page.tsx" \
+    messages/en.json messages/th.json
+  git commit -m "feat(auth): add logout action, LogoutButton component, and sign-out on settings page"
   ```
 
 ---
