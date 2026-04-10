@@ -918,6 +918,66 @@
 
 ---
 
+## Task 8: Create `logout` server action
+
+**Files:**
+
+- Create: `src/modules/auth/actions/logout.ts`
+- Modify: `src/modules/auth/index.ts`
+
+> **Scope: `local` (current session only)**
+> `signOut({ scope: "local" })` clears only the current browser/device session.
+> `scope: "global"` is reserved for security events like password reset — it kicks every device out.
+> Regular logout must not force other devices to log out.
+
+- [ ] **Step 1: Create `logout.ts`**
+
+  Create `src/modules/auth/actions/logout.ts`:
+
+  ```ts
+  "use server";
+
+  import { createClient } from "@/shared/lib/supabase/server";
+  import { redirect } from "next/navigation";
+
+  export async function logout(): Promise<void> {
+    const supabase = await createClient();
+    // scope: "local" — clears current session only.
+    // Use scope: "global" only after security events (e.g. password reset).
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/login");
+  }
+  ```
+
+  > `logout` redirects on success and never returns a value.
+  > Supabase `signOut` resolves (never throws) even on error — the session cookie is
+  > cleared client-side regardless, so redirecting to `/login` is always safe.
+
+- [ ] **Step 2: Export from `index.ts`**
+
+  Open `src/modules/auth/index.ts` and add:
+
+  ```ts
+  export { logout } from "./actions/logout";
+  ```
+
+- [ ] **Step 3: Run production build**
+
+  ```bash
+  pnpm build
+  ```
+
+  Expected: build succeeds with no errors.
+
+- [ ] **Step 4: Commit**
+
+  ```bash
+  git add src/modules/auth/actions/logout.ts src/modules/auth/index.ts
+  git commit -m "feat(auth): add logout server action"
+  ```
+
+---
+
 ## Acceptance Criteria Verification
 
 | Criterion                                                        | Covered by                                                                                               |
