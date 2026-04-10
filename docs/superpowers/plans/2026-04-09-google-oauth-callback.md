@@ -27,6 +27,10 @@
 | Modify    | `src/modules/auth/components/RegisterForm.tsx`            | Add `OAuthButtons` — register page was missing OAuth entry point                                     |
 | Modify    | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
 | No change | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
+| Create    | `src/modules/auth/actions/logout.ts`                      | Sign out current session + redirect to `/login`                                                      |
+| Modify    | `app/[locale]/settings/page.tsx`                          | Add logout form before `DangerZone`                                                                  |
+| Modify    | `messages/en.json`                                        | Add `settings.signOut.*` keys                                                                        |
+| Modify    | `messages/th.json`                                        | Add `settings.signOut.*` keys (Thai)                                                                 |
 
 ---
 
@@ -918,12 +922,13 @@
 
 ---
 
-## Task 8: Create `logout` server action
+## Task 8: Create `logout` server action + wire into settings page
 
 **Files:**
 
 - Create: `src/modules/auth/actions/logout.ts`
 - Modify: `src/modules/auth/index.ts`
+- Modify: `app/[locale]/settings/page.tsx`
 
 > **Scope: `local` (current session only)**
 > `signOut({ scope: "local" })` clears only the current browser/device session.
@@ -961,7 +966,63 @@
   export { logout } from "./actions/logout";
   ```
 
-- [ ] **Step 3: Run production build**
+- [ ] **Step 3: Add i18n keys**
+
+  All settings sections use a nested `{ title, subtitle }` pattern — e.g. `settings.profile.title`.
+  Add a `signOut` object to match that pattern. Use one namespace only (`settings`) — no need for `nav`.
+
+  In `messages/en.json`, inside the `"settings"` object (before `"dangerZone"`):
+
+  ```json
+  "signOut": {
+    "title": "Sign out",
+    "description": "Sign out of your account on this device.",
+    "button": "Sign out"
+  }
+  ```
+
+  In `messages/th.json`, inside the `"settings"` object (before `"dangerZone"`):
+
+  ```json
+  "signOut": {
+    "title": "ออกจากระบบ",
+    "description": "ออกจากระบบบนอุปกรณ์นี้",
+    "button": "ออกจากระบบ"
+  }
+  ```
+
+- [ ] **Step 4: Wire into settings page**
+
+  Open `app/[locale]/settings/page.tsx`.
+
+  Add the import at the top:
+
+  ```ts
+  import { logout } from "@/modules/auth";
+  ```
+
+  Then add a logout section directly before `<DangerZone>` inside the `<div className="space-y-8">`:
+
+  ```tsx
+  <div className="rounded-xl border border-gray-200 bg-white p-6">
+    <h2 className="text-lg font-semibold text-gray-900">{t("signOut.title")}</h2>
+    <p className="mt-1 text-sm text-gray-500">{t("signOut.description")}</p>
+    <form action={logout} className="mt-5">
+      <button
+        type="submit"
+        className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        {t("signOut.button")}
+      </button>
+    </form>
+  </div>
+  <DangerZone email={user.email} />
+  ```
+
+  > `settings/page.tsx` is a Server Component — `<form action={logout}>` works without `"use client"`.
+  > Uses only the `settings` namespace (`t`) — no second namespace needed.
+
+- [ ] **Step 5: Run production build**
 
   ```bash
   pnpm build
@@ -969,11 +1030,12 @@
 
   Expected: build succeeds with no errors.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 6: Commit**
 
   ```bash
-  git add src/modules/auth/actions/logout.ts src/modules/auth/index.ts
-  git commit -m "feat(auth): add logout server action"
+  git add src/modules/auth/actions/logout.ts src/modules/auth/index.ts \
+    "app/[locale]/settings/page.tsx" messages/en.json messages/th.json
+  git commit -m "feat(auth): add logout server action and sign-out button on settings page"
   ```
 
 ---
