@@ -21,7 +21,8 @@
 | Create    | `src/modules/auth/__tests__/get-user-by-id.test.ts`       | Unit tests for query                                                                                 |
 | Create    | `src/modules/auth/actions/provision-oauth-user.ts`        | Server action — first-login insert or avatar sync                                                    |
 | Create    | `src/modules/auth/__tests__/provision-oauth-user.test.ts` | Unit tests for action                                                                                |
-| Modify    | `app/[locale]/(auth)/callback/page.tsx`                   | Loading spinner + error UI + call provision action                                                   |
+| Delete    | `app/[locale]/(auth)/callback/page.tsx`                   | Replaced by route handler — client-side PKCE exchange had session cookie timing bug                  |
+| Create    | `app/[locale]/(auth)/callback/route.ts`                   | Route Handler — server-side PKCE exchange + provision + redirect (fixes session timing bug)          |
 | Modify    | `messages/en.json`                                        | Add `callback.*` i18n keys                                                                           |
 | Modify    | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                                                                    |
 | Modify    | `src/modules/auth/components/RegisterForm.tsx`            | Add `OAuthButtons` — register page was missing OAuth entry point                                     |
@@ -681,41 +682,45 @@
 
 ---
 
-## Task 6: Rewrite `callback/page.tsx`
+## Task 6: Replace `callback/page.tsx` with `callback/route.ts` (Route Handler)
 
 **Files:**
 
-- Modify: `app/[locale]/(auth)/callback/page.tsx`
+- Delete: `app/[locale]/(auth)/callback/page.tsx`
+- Create: `app/[locale]/(auth)/callback/route.ts`
 
-**Why a full rewrite:** The existing file is a thin stub (35 lines) — no loading UI, no error handling, no provision call. All logic needs to be added and the component structure changes.
+**Why a route handler, not a page:**
+
+The original plan used a client component that exchanged the PKCE code client-side via `onAuthStateChange`. This caused a session cookie timing bug: when `provisionOAuthUser()` (server action) was called immediately after the client-side exchange, the `sb-*` session cookies had not yet been written to the in-memory cookie store that the server action reads from. As a result, `getUser()` inside `provisionOAuthUser()` returned `null` — the user was created in `auth.users` but never inserted into our `users` table.
+
+**Fix:** Exchange the PKCE code server-side in a Route Handler — the same pattern already used by `app/[locale]/(auth)/auth/callback/route.ts` (forgot-password). In a Route Handler, `cookies()` is mutable: after `exchangeCodeForSession()` writes the session cookies to the in-memory store, a subsequent `createClient()` call (inside `provisionOAuthUser`) reads from the same store and `getUser()` succeeds. No timing issue.
+
+**Note on i18n keys:** The `auth.callback.*` keys added in Task 1 are no longer referenced (the route handler only redirects, no UI). They are harmless and left in place.
 
 > **IMPORTANT — Two separate callback routes (do not confuse them):**
 >
-> | URL                       | File                                                    | Used by                                                                                 |
-> | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-> | `/[locale]/callback`      | `app/[locale]/(auth)/callback/page.tsx` ← **this task** | Google OAuth (`OAuthButton.tsx` line 19)                                                |
-> | `/[locale]/auth/callback` | `app/[locale]/(auth)/auth/callback/route.ts`            | Forgot-password email links (`send-forgot-password-email.ts`, `send-password-reset.ts`) |
->
-> The forgot-password route handler (`route.ts`) already handles `PASSWORD_RECOVERY` server-side:
-> it exchanges the PKCE code and redirects to `/reset-password?type=recovery` itself.
-> **This page handles OAuth only. Do not add `PASSWORD_RECOVERY` handling here — it will never fire on this route.**
+> | URL                       | File                                                     | Used by                                  |
+> | ------------------------- | -------------------------------------------------------- | ---------------------------------------- |
+> | `/[locale]/callback`      | `app/[locale]/(auth)/callback/route.ts` ← **this task**  | Google OAuth (`OAuthButton.tsx` line 19) |
+> | `/[locale]/auth/callback` | `app/[locale]/(auth)/auth/callback/route.ts` (no change) | Forgot-password email links              |
 
-- [ ] **Step 1: Replace the file contents**
+- [ ] **Step 1: Delete the client callback page**
 
-  Replace `app/[locale]/(auth)/callback/page.tsx` with:
+  Delete `app/[locale]/(auth)/callback/page.tsx`.
 
-  ```tsx
-  "use client";
+- [ ] **Step 2: Create the route handler**
 
-  import { useEffect, useState } from "react";
-  import { useSearchParams } from "next/navigation";
-  import { useTranslations } from "next-intl";
-  import { useRouter, Link } from "@/shared/lib/i18n/routing";
-  import { createClient } from "@/shared/lib/supabase/client";
+  Create `app/[locale]/(auth)/callback/route.ts`:
+
+  ```ts
+  import { NextRequest, NextResponse } from "next/server";
+  import { createClient } from "@/shared/lib/supabase/server";
   import { provisionOAuthUser } from "@/modules/auth/actions/provision-oauth-user";
+  import { routing } from "@/shared/lib/i18n/routing";
+  import { serverEnv } from "@/config/env.server";
+  import { logger } from "@/shared/lib/logger";
 
-  type PageState = "loading" | "error";
-
+  // Mirrors the open-redirect guard in the original page.tsx.
   function isValidNext(path: string | null): path is string {
     if (!path) return false;
     let decoded: string;
@@ -727,120 +732,89 @@
     return /^\/[^/\\]/.test(decoded) || decoded === "/";
   }
 
-  export default function AuthCallbackPage() {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const t = useTranslations("callback");
-    const nextPath = searchParams.get("next");
-    const [state, setState] = useState<PageState>("loading");
+  // GET /[locale]/callback?code=xxx&next=/path
+  // Supabase redirects here after the user approves Google OAuth.
+  export async function GET(
+    request: NextRequest,
+    { params }: { params: Promise<{ locale: string }> }
+  ) {
+    const { searchParams } = new URL(request.url);
+    const { locale: rawLocale } = await params;
 
-    useEffect(() => {
-      // ── 1. Detect OAuth provider error (e.g. user cancelled) ─────────────
-      // Any value in ?error= means the provider returned an error — show error UI.
-      // We reject all ?error= values (not just known ones) because an unknown error
-      // code is still an error, and we never render the raw param value to the user.
-      if (searchParams.get("error")) {
-        setState("error");
-        return;
-      }
+    // Whitelist locale — prevents crafted URLs from injecting arbitrary path segments.
+    const locale = (routing.locales as readonly string[]).includes(rawLocale)
+      ? rawLocale
+      : routing.defaultLocale;
 
-      const supabase = createClient();
-      let unsubscribe: (() => void) | undefined;
+    const code = searchParams.get("code");
+    const error = searchParams.get("error");
+    const next = searchParams.get("next");
 
-      async function run() {
-        // ── 2. Handle race: PKCE code may already be exchanged before listener fires ──
-        // NOTE: getSession() is used here CLIENT-SIDE only to detect if the code
-        // exchange already completed before onAuthStateChange could be registered.
-        // This is NOT an auth decision — identity verification happens in
-        // provisionOAuthUser() which calls supabase.auth.getUser() server-side.
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (session) {
-          const result = await provisionOAuthUser();
-          if (!result.success) {
-            setState("error");
-            return;
-          }
-          router.replace(isValidNext(nextPath) ? nextPath : "/");
-          return;
-        }
+    // Use APP_URL (trusted env var) as the redirect base — never the request origin.
+    // The request Host header can be spoofed by a misconfigured reverse proxy (FIND-001 fix).
+    const loginUrl = new URL(`/${locale}/login`, serverEnv.APP_URL).toString();
 
-        // ── 3. Listen for Supabase to complete the PKCE code exchange ───────
-        // IMPORTANT: onAuthStateChange callback MUST be synchronous.
-        // The callback runs inside an exclusive lock — any Supabase call
-        // inside an async callback can deadlock (Supabase auth-js v2 @deprecated warning).
-        // Solution: sync callback fires, IIFE schedules async work outside the lock.
-        //
-        // NOTE: PASSWORD_RECOVERY is intentionally not handled here.
-        // Forgot-password email links point to /auth/callback (a separate Route Handler),
-        // which exchanges the PKCE code server-side and redirects to /reset-password?type=recovery.
-        // This page only receives SIGNED_IN from Google OAuth redirects.
-        const { data } = supabase.auth.onAuthStateChange((event) => {
-          if (event === "SIGNED_IN") {
-            data.subscription.unsubscribe();
-            void (async () => {
-              const result = await provisionOAuthUser();
-              if (!result.success) {
-                setState("error");
-                return;
-              }
-              router.replace(isValidNext(nextPath) ? nextPath : "/");
-            })();
-          }
-        });
-
-        unsubscribe = data.subscription.unsubscribe;
-      }
-
-      // CRIT-001: wrap run() in .catch() so any unhandled throw (network error,
-      // unexpected exception) shows error UI instead of leaving user on infinite loading.
-      run().catch(() => setState("error"));
-
-      return () => unsubscribe?.();
-      // searchParams is stable — included to satisfy exhaustive-deps lint rule
-    }, [router, nextPath, searchParams]);
-
-    if (state === "error") {
-      return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-          <p className="text-lg font-semibold">{t("errorTitle")}</p>
-          <p className="text-sm text-gray-500">{t("errorMessage")}</p>
-          <Link href="/login" className="text-sm underline">
-            {t("backToLogin")}
-          </Link>
-        </div>
-      );
+    // ── 1. Handle OAuth provider error (e.g. user cancelled Google sign-in) ──
+    if (error) {
+      return NextResponse.redirect(loginUrl);
     }
 
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        {/* Loading spinner */}
-        <div className="flex flex-col items-center gap-3">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-gray-800"
-            aria-hidden="true"
-          />
-          <p className="text-sm text-gray-500">{t("loading")}</p>
-        </div>
-      </div>
-    );
+    if (!code) {
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // ── 2. Exchange PKCE code server-side ─────────────────────────────────────
+    // WHY server-side: exchangeCodeForSession writes sb-* cookies into the
+    // in-memory cookie store. A subsequent createClient() call (in provisionOAuthUser)
+    // reads from the same store via getAll() — so getUser() finds the session immediately.
+    // Client-side exchange (the old page.tsx approach) could not guarantee this timing.
+    const supabase = await createClient();
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (exchangeError) {
+      logger.error({ error: exchangeError }, "callback: PKCE code exchange failed");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // ── 3. Provision user in our DB ───────────────────────────────────────────
+    // provisionOAuthUser creates its own createClient(). Because Step 2 wrote the
+    // session cookies to the in-memory store, this new client finds them via getAll().
+    const result = await provisionOAuthUser();
+    if (!result.success) {
+      logger.error({ error: result.error }, "callback: provisionOAuthUser failed");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // ── 4. Redirect to intended destination ──────────────────────────────────
+    // `next` is a path without locale (e.g. "/settings") — add locale prefix.
+    const destination = isValidNext(next)
+      ? new URL(`/${locale}${next}`, serverEnv.APP_URL).toString()
+      : new URL(`/${locale}`, serverEnv.APP_URL).toString();
+    return NextResponse.redirect(destination);
   }
   ```
 
-- [ ] **Step 2: Verify TypeScript compiles**
+- [ ] **Step 3: Verify TypeScript compiles**
 
   ```bash
   pnpm build
   ```
 
-  Expected: build succeeds with no type errors. If `Link` from `@/shared/lib/i18n/routing` doesn't accept `href` as a string, check the routing module — use the same import pattern as other auth pages.
+  Expected: build succeeds with no type errors.
 
-- [ ] **Step 3: Commit**
+- [ ] **Step 4: Test manually**
+  1. Click "Continue with Google" on the login page
+  2. Approve Google OAuth consent
+  3. Verify: lands on `/[locale]/` (homepage) with no errors
+  4. Navigate to `/[locale]/settings` — must load without 307 redirect
+  5. Check Supabase dashboard → Table Editor → `users` table — user row must exist
+
+- [ ] **Step 5: Commit**
 
   ```bash
-  git add app/[locale]/\(auth\)/callback/page.tsx
-  git commit -m "feat(auth): enhance OAuth callback with loading/error UI and user provisioning"
+  git rm app/[locale]/\(auth\)/callback/page.tsx
+  git add app/[locale]/\(auth\)/callback/route.ts
+  git commit -m "fix(auth): replace client callback page with server-side route handler to fix PKCE session timing bug"
   ```
 
 ---
