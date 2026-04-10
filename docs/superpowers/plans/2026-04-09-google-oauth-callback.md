@@ -12,19 +12,20 @@
 
 ## File Map
 
-| Action | File                                                      | Responsibility                                          |
-| ------ | --------------------------------------------------------- | ------------------------------------------------------- |
-| Modify | `src/modules/auth/types.ts`                               | Add `ProvisionResult` type                              |
-| Create | `vitest.config.ts`                                        | Vitest config with `@` path alias                       |
-| Create | `vitest.setup.ts`                                         | Mock `server-only` + global setup                       |
-| Create | `src/modules/auth/queries/get-user-by-id.ts`              | DB read — check if user row exists + return `avatarUrl` |
-| Create | `src/modules/auth/__tests__/get-user-by-id.test.ts`       | Unit tests for query                                    |
-| Create | `src/modules/auth/actions/provision-oauth-user.ts`        | Server action — first-login insert or avatar sync       |
-| Create | `src/modules/auth/__tests__/provision-oauth-user.test.ts` | Unit tests for action                                   |
-| Modify | `app/[locale]/(auth)/callback/page.tsx`                   | Loading spinner + error UI + call provision action      |
-| Modify | `messages/en.json`                                        | Add `callback.*` i18n keys                              |
-| Modify | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                       |
-| Modify | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                   |
+| Action    | File                                                      | Responsibility                                                                                       |
+| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Modify    | `src/modules/auth/types.ts`                               | Add `ProvisionResult` type                                                                           |
+| Create    | `vitest.config.ts`                                        | Vitest config with `@` path alias                                                                    |
+| Create    | `vitest.setup.ts`                                         | Mock `server-only` + global setup                                                                    |
+| Create    | `src/modules/auth/queries/get-user-by-id.ts`              | DB read — check if user row exists + return `avatarUrl`                                              |
+| Create    | `src/modules/auth/__tests__/get-user-by-id.test.ts`       | Unit tests for query                                                                                 |
+| Create    | `src/modules/auth/actions/provision-oauth-user.ts`        | Server action — first-login insert or avatar sync                                                    |
+| Create    | `src/modules/auth/__tests__/provision-oauth-user.test.ts` | Unit tests for action                                                                                |
+| Modify    | `app/[locale]/(auth)/callback/page.tsx`                   | Loading spinner + error UI + call provision action                                                   |
+| Modify    | `messages/en.json`                                        | Add `callback.*` i18n keys                                                                           |
+| Modify    | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                                                                    |
+| Modify    | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
+| No change | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
 
 ---
 
@@ -682,6 +683,17 @@
 
 **Why a full rewrite:** The existing file is a thin stub (35 lines) — no loading UI, no error handling, no provision call. All logic needs to be added and the component structure changes.
 
+> **IMPORTANT — Two separate callback routes (do not confuse them):**
+>
+> | URL                       | File                                                    | Used by                                                                                 |
+> | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+> | `/[locale]/callback`      | `app/[locale]/(auth)/callback/page.tsx` ← **this task** | Google OAuth (`OAuthButton.tsx` line 19)                                                |
+> | `/[locale]/auth/callback` | `app/[locale]/(auth)/auth/callback/route.ts`            | Forgot-password email links (`send-forgot-password-email.ts`, `send-password-reset.ts`) |
+>
+> The forgot-password route handler (`route.ts`) already handles `PASSWORD_RECOVERY` server-side:
+> it exchanges the PKCE code and redirects to `/reset-password?type=recovery` itself.
+> **This page handles OAuth only. Do not add `PASSWORD_RECOVERY` handling here — it will never fire on this route.**
+
 - [ ] **Step 1: Replace the file contents**
 
   Replace `app/[locale]/(auth)/callback/page.tsx` with:
@@ -753,6 +765,11 @@
         // The callback runs inside an exclusive lock — any Supabase call
         // inside an async callback can deadlock (Supabase auth-js v2 @deprecated warning).
         // Solution: sync callback fires, IIFE schedules async work outside the lock.
+        //
+        // NOTE: PASSWORD_RECOVERY is intentionally not handled here.
+        // Forgot-password email links point to /auth/callback (a separate Route Handler),
+        // which exchanges the PKCE code server-side and redirects to /reset-password?type=recovery.
+        // This page only receives SIGNED_IN from Google OAuth redirects.
         const { data } = supabase.auth.onAuthStateChange((event) => {
           if (event === "SIGNED_IN") {
             data.subscription.unsubscribe();
