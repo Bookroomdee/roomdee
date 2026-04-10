@@ -14,3 +14,7 @@ export type ForgotPasswordResult =
 export type ResetPasswordResult =
   | { success: true }
   | { success: false; error: "resetLinkExpired" | "validationError" | "resetPasswordFailed" };
+
+export type ProvisionResult =
+  | { success: true }
+  | { success: false; error: "unauthenticated" | "serverError" };
