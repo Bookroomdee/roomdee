@@ -24,6 +24,7 @@
 | Modify    | `app/[locale]/(auth)/callback/page.tsx`                   | Loading spinner + error UI + call provision action                                                   |
 | Modify    | `messages/en.json`                                        | Add `callback.*` i18n keys                                                                           |
 | Modify    | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                                                                    |
+| Modify    | `src/modules/auth/components/RegisterForm.tsx`            | Add `OAuthButtons` — register page was missing OAuth entry point                                     |
 | Modify    | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
 | No change | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
 
@@ -839,13 +840,41 @@
 
 ---
 
-## Task 7: Export `OAuthButtons` from module index + final verification
+## Task 7: Wire `OAuthButtons` into `RegisterForm` + export from module index + final verification
 
 **Files:**
 
+- Modify: `src/modules/auth/components/RegisterForm.tsx`
 - Modify: `src/modules/auth/index.ts`
 
-- [ ] **Step 1: Add the export**
+> **Why `RegisterForm` needs updating:** `LoginForm` already renders `<OAuthButtons />` (line 38),
+> but `RegisterForm` has no OAuth entry point at all — a user landing on the register page
+> cannot sign up with Google. Both pages must offer the same OAuth option.
+
+- [ ] **Step 1: Add `OAuthButtons` to `RegisterForm`**
+
+  Open `src/modules/auth/components/RegisterForm.tsx`.
+
+  Add the import after the existing imports:
+
+  ```ts
+  import OAuthButtons from "./OAuthButtons";
+  ```
+
+  Then add `<OAuthButtons />` inside the `<form>`, before the `fullName` field:
+
+  ```tsx
+  <form action={action}>
+    <OAuthButtons />
+
+    {/* Jonathan Joestar */}
+    <label htmlFor="fullName">{t("fullName")}</label>
+    ...
+  ```
+
+  > Note: no `next` prop needed here — register has no `?next=` param in its URL.
+
+- [ ] **Step 2: Add the export to `index.ts`**
 
   Open `src/modules/auth/index.ts`. Current contents:
 
@@ -864,7 +893,7 @@
   export { default as OAuthButtons } from "./components/OAuthButtons";
   ```
 
-- [ ] **Step 2: Run full test suite**
+- [ ] **Step 3: Run full test suite**
 
   ```bash
   pnpm test
@@ -872,7 +901,7 @@
 
   Expected: all 11 tests pass.
 
-- [ ] **Step 3: Run production build**
+- [ ] **Step 4: Run production build**
 
   ```bash
   pnpm build
@@ -880,11 +909,11 @@
 
   Expected: build succeeds with zero TypeScript errors and zero ESLint errors.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 5: Commit**
 
   ```bash
-  git add src/modules/auth/index.ts
-  git commit -m "feat(auth): export OAuthButtons from auth module public API"
+  git add src/modules/auth/components/RegisterForm.tsx src/modules/auth/index.ts
+  git commit -m "feat(auth): add OAuthButtons to RegisterForm and export from module index"
   ```
 
 ---
@@ -898,7 +927,8 @@
 | Redirects to `?next=` or `/` after processing                    | Task 6 — `callback/page.tsx` (`isValidNext` + `router.replace`)                                          |
 | Error state shown if OAuth cancelled or provider error           | Task 6 — `callback/page.tsx` (`searchParams.get("error")` check — any `?error=` value triggers error UI) |
 | Loading state shown during processing                            | Task 6 — `callback/page.tsx` (spinner + `t("loading")`)                                                  |
-| Passes `next build` with no type errors                          | Task 7 — Step 3                                                                                          |
+| Google OAuth entry point on both login and register pages        | Task 7 — `RegisterForm.tsx` (OAuthButtons added); `LoginForm.tsx` already had it                         |
+| Passes `next build` with no type errors                          | Task 7 — Step 4                                                                                          |
 
 ## Security Controls Verified
 
