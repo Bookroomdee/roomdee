@@ -181,6 +181,10 @@
       "saved": "Notification preferences updated",
       "error": "Failed to update notifications"
     },
+    "signOut": {
+      "title": "Sign out",
+      "description": "Sign out of your account on this device."
+    },
     "dangerZone": {
       "title": "Danger Zone",
       "subtitle": "Irreversible actions",
