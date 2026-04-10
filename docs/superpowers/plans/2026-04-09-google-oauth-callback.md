@@ -568,8 +568,13 @@
       return { success: false, error: "serverError" };
     }
 
+    // Extract to local const — TypeScript narrows string | undefined → string inside the
+    // guard above, but async closures (db.transaction) lose that narrowing. A local const
+    // keeps the narrowed type across closure boundaries.
+    const email = user.email;
+
     const fullName =
-      typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : user.email;
+      typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : email;
 
     const avatarUrl = parseSafeAvatarUrl(user.user_metadata?.avatar_url);
 
@@ -583,7 +588,7 @@
           await tx.insert(users).values({
             id: user.id,
             fullName,
-            email: user.email, // safe: guarded above
+            email,
             avatarUrl,
           });
 
