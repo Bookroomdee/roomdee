@@ -38,6 +38,9 @@ export async function proxy(request: NextRequest) {
 
   const locale = pathname.split("/")[1] ?? routing.defaultLocale;
 
+  // ลบ locale prefix ออก — next-intl redirect จะเติม locale กลับให้อัตโนมัติ
+  const pathWithoutLocale = pathname.replace(new RegExp(`^/${locale}(/|$)`), "$1") || "/";
+
   // 3. Auth and authorization enforcement
   const requiredRole = getRequiredRole(pathname);
 
@@ -46,7 +49,7 @@ export async function proxy(request: NextRequest) {
     if (!user) {
       // Not logged in — redirect to login with ?next= for post-login redirect
       const loginUrl = new URL(`/${locale}/login`, request.url);
-      loginUrl.searchParams.set("next", pathname);
+      loginUrl.searchParams.set("next", pathWithoutLocale);
       return NextResponse.redirect(loginUrl);
     }
 
@@ -63,7 +66,7 @@ export async function proxy(request: NextRequest) {
   // 3b. Account routes require authentication but not a specific role
   if (isAccountRoute(pathname) && !user) {
     const loginUrl = new URL(`/${locale}/login`, request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", pathWithoutLocale);
     return NextResponse.redirect(loginUrl);
   }
 
