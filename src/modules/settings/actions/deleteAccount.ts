@@ -1,10 +1,7 @@
 "use server";
 
-import { createClient } from "@/shared/lib/supabase/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createClient, createAdminClient } from "@/shared/lib/supabase/server";
 import { deleteAccountSchema } from "@/modules/settings/validators/settings";
-import { clientEnv } from "@/config/env.client";
-import { serverEnv } from "@/config/env.server";
 import { cookies } from "next/headers";
 import { logger } from "@/shared/lib/logger";
 import type { DeleteAccountState } from "@/modules/settings/types";
@@ -13,6 +10,7 @@ export async function deleteAccount(
   _prevState: DeleteAccountState,
   formData: FormData
 ): Promise<DeleteAccountState> {
+  // 1. Authenticate
   const supabase = await createClient();
   const {
     data: { user },
@@ -23,6 +21,7 @@ export async function deleteAccount(
     return { success: false, error: "Not authenticated" };
   }
 
+  // 2. Validate input
   const parsed = deleteAccountSchema.safeParse({
     confirmEmail: formData.get("confirmEmail"),
   });
@@ -35,27 +34,25 @@ export async function deleteAccount(
     return { success: false, error: "Email does not match your account" };
   }
 
-  // Use admin client to delete user (requires service role key)
-  const adminClient = createAdminClient(
-    clientEnv.NEXT_PUBLIC_SUPABASE_URL,
-    serverEnv.SUPABASE_SERVICE_ROLE_KEY
-  );
-
-  await supabase.auth.signOut(); // invalidate session on Supabase side
+  // 3. Delete account via admin client (irreversible — do last, after all validation passes)
+  // admin.deleteUser() revokes all tokens on the server automatically — no signOut() needed.
+  // If this fails, the user is still signed in and can retry.
+  const adminClient = createAdminClient();
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
 
   if (deleteError) {
+    logger.error({ userId: user.id, error: deleteError }, "deleteAccount: admin.deleteUser failed");
     return { success: false, error: "Failed to delete account. Please try again." };
   }
 
-  // Clear session cookies
+  // 4. Clear local session cookies (tokens already revoked server-side by deleteUser)
   const cookieStore = await cookies();
   cookieStore.getAll().forEach((cookie) => {
     if (cookie.name.startsWith("sb-")) {
       cookieStore.delete(cookie.name);
     }
   });
-  logger.info({ userId: user.id, email: user.email }, "User account deleted");
 
+  logger.info({ userId: user.id, email: user.email }, "User account deleted");
   return { success: true };
 }
