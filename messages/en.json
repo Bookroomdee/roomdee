@@ -46,6 +46,12 @@
       "title": "Check your email",
       "message": "We sent a verification link to {email}. Click the link to activate your account.",
       "spam": "Can't find it? Check your spam folder."
+    },
+    "callback": {
+      "loading": "Completing login...",
+      "errorTitle": "Login failed",
+      "errorMessage": "Something went wrong during login. Please try again.",
+      "backToLogin": "Back to login"
     }
   },
   "host": {
