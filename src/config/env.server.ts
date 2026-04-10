@@ -15,6 +15,7 @@ const serverEnvSchema = z.object({
   CRON_SECRET: z.string().min(1),
   ENCRYPTION_KEY: z.string().min(32),
 
+  APP_URL: z.string().url(),
   // --- Required for Turnstile hostname validation (FIND-005: prevent hostname bypass) ---
   EXPECTED_HOSTNAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),

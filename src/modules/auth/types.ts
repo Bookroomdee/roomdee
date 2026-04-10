@@ -6,3 +6,11 @@ export type LoginResult = {
   success: false;
   error: "invalidCredentials" | "invalidTurnstile" | "serverError";
 };
+
+export type ForgotPasswordResult =
+  | { success: true }
+  | { success: false; error: "invalidTurnstile" };
+
+export type ResetPasswordResult =
+  | { success: true }
+  | { success: false; error: "resetLinkExpired" | "validationError" | "resetPasswordFailed" };
