@@ -38,11 +38,25 @@ async function getHighestRole(userId: string): Promise<Role> {
 // Validate avatarUrl is a well-formed HTTPS URL before persisting.
 // Google returns URLs like https://lh3.googleusercontent.com/a/... — anything
 // else (empty string, data: URI, relative path) is treated as absent.
+// Add hostname here when adding new OAuth providers
+// (e.g. "avatars.githubusercontent.com" for GitHub, "appleid.apple.com" for Apple)
+const ALLOWED_AVATAR_HOSTNAMES = ["lh3.googleusercontent.com"];
+
 const avatarUrlSchema = z
   .string()
   .url()
   .max(2048)
-  .regex(/^https:\/\//);
+  .regex(/^https:\/\//)
+  .refine(
+    (url) => {
+      try {
+        return ALLOWED_AVATAR_HOSTNAMES.includes(new URL(url).hostname);
+      } catch {
+        return false;
+      }
+    },
+    { message: "Avatar URL hostname not in allowlist" }
+  );
 
 function parseSafeAvatarUrl(raw: unknown): string | null {
   const result = avatarUrlSchema.safeParse(raw);
