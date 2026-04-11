@@ -8,6 +8,32 @@ import { createClient, createAdminClient } from "@/shared/lib/supabase/server";
 import { logger } from "@/shared/lib/logger";
 import { getUserById } from "../queries/get-user-by-id";
 import type { ProvisionResult } from "../types";
+import type { Role } from "@/shared/types";
+
+// Role priority: admin > host > guest
+// IMPORTANT: Record<Role, number> (not Record<string, number>) — TypeScript will error
+// if a new role is added to ROLES without updating this map.
+const ROLE_PRIORITY: Record<Role, number> = { admin: 3, host: 2, guest: 1 };
+
+async function getHighestRole(userId: string): Promise<Role> {
+  try {
+    const rows = await db
+      .select({ role: userRoles.role })
+      .from(userRoles)
+      .where(eq(userRoles.userId, userId));
+
+    if (!rows.length) return "guest";
+
+    return rows.reduce<Role>((best, row) => {
+      return (ROLE_PRIORITY[row.role] ?? 0) > (ROLE_PRIORITY[best] ?? 0) ? row.role : best;
+    }, "guest");
+  } catch {
+    // Non-fatal: DB down during role repair — fallback to guest.
+    // The user still gets in; role will be repaired on next login.
+    logger.error({ userId }, "getHighestRole: DB query failed, falling back to guest");
+    return "guest";
+  }
+}
 
 // Validate avatarUrl is a well-formed HTTPS URL before persisting.
 // Google returns URLs like https://lh3.googleusercontent.com/a/... — anything
@@ -116,9 +142,10 @@ export async function provisionOAuthUser(): Promise<ProvisionResult> {
   // If the first login's updateUserById failed (rare), the user has a DB record
   // but no role in their JWT. Fix it here on every returning login until it succeeds.
   if (!user.app_metadata?.role) {
+    const repairedRole = await getHighestRole(user.id);
     const adminClient = createAdminClient();
     const { error: repairError } = await adminClient.auth.admin.updateUserById(user.id, {
-      app_metadata: { role: "guest" },
+      app_metadata: { role: repairedRole },
     });
     if (repairError) {
       logger.error(
@@ -126,7 +153,10 @@ export async function provisionOAuthUser(): Promise<ProvisionResult> {
         "provisionOAuthUser: role repair failed"
       );
     } else {
-      logger.info({ userId: user.id }, "provisionOAuthUser: missing role repaired");
+      logger.info(
+        { userId: user.id, role: repairedRole },
+        "provisionOAuthUser: missing role repaired"
+      );
     }
   }
 
