@@ -12,7 +12,11 @@ import type { ProvisionResult } from "../types";
 // Validate avatarUrl is a well-formed HTTPS URL before persisting.
 // Google returns URLs like https://lh3.googleusercontent.com/a/... — anything
 // else (empty string, data: URI, relative path) is treated as absent.
-const avatarUrlSchema = z.string().url().max(2048).startsWith("https://");
+const avatarUrlSchema = z
+  .string()
+  .url()
+  .max(2048)
+  .regex(/^https:\/\//);
 
 function parseSafeAvatarUrl(raw: unknown): string | null {
   const result = avatarUrlSchema.safeParse(raw);
@@ -126,11 +130,18 @@ export async function provisionOAuthUser(): Promise<ProvisionResult> {
     }
   }
 
-  // Sync avatar if it changed
+  // Sync avatar if it changed — wrapped in try/catch because a failed avatar update
+  // should not block login (the user is authenticated, avatar is cosmetic).
   if (avatarUrl !== existing.avatarUrl) {
-    await db.update(users).set({ avatarUrl, updatedAt: new Date() }).where(eq(users.id, user.id));
-
-    logger.info({ userId: user.id }, "provisionOAuthUser: avatar URL updated");
+    try {
+      await db.update(users).set({ avatarUrl, updatedAt: new Date() }).where(eq(users.id, user.id));
+      logger.info({ userId: user.id }, "provisionOAuthUser: avatar URL updated");
+    } catch (updateError) {
+      logger.error(
+        { userId: user.id, error: updateError },
+        "provisionOAuthUser: avatar update failed — non-fatal"
+      );
+    }
   }
 
   return { success: true };
