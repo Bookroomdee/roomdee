@@ -11,6 +11,8 @@
     "notFound": "Page not found"
   },
   "auth": {
+    "oauthPending": "Redirecting...",
+    "oauthError": "Could not connect to Google. Please try again.",
     "loginTitle": "Log in to your account",
     "registerTitle": "Create an account",
     "email": "EMAIL",
