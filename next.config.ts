@@ -26,9 +26,19 @@ const nextConfig: NextConfig = {
         hostname: "*.supabase.in",
         pathname: "/storage/v1/object/public/**",
       },
+      // Google OAuth profile photos
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+      },
     ],
   },
   async headers() {
+    const isProduction = process.env.NODE_ENV === "production";
+    const scriptSrc = isProduction
+      ? "'self' https://challenges.cloudflare.com"
+      : "'self' 'unsafe-eval' 'unsafe-inline' https://challenges.cloudflare.com";
+
     return [
       {
         source: "/(.*)",
@@ -37,10 +47,11 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              // Next.js requires unsafe-eval in dev; unsafe-inline for RSC inline scripts
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://challenges.cloudflare.com",
+              // In production: tight CSP (no unsafe-eval/unsafe-inline)
+              // In dev: loose CSP for Next.js dev server and RSC inline scripts
+              `script-src ${scriptSrc}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in",
+              "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://lh3.googleusercontent.com",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in https://*.upstash.io",
               "font-src 'self'",
               // Cloudflare Turnstile renders in an iframe
@@ -59,6 +70,10 @@ const nextConfig: NextConfig = {
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
           },
         ],
       },

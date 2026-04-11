@@ -30,7 +30,7 @@ export default async function HostLayout({
     .where(and(eq(userRoles.userId, user.id), eq(userRoles.role, "host")));
 
   if (hostRole.length === 0) {
-    redirect(`/${locale}`);
+    redirect(`/${locale}/account/become-host`);
   }
 
   const t = await getTranslations("host");

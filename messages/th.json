@@ -11,14 +11,67 @@
     "notFound": "ไม่พบหน้าที่ค้นหา"
   },
   "auth": {
-    "loginTitle": "เข้าสู่ระบบ",
-    "registerTitle": "สร้างบัญชีใหม่",
+    "oauthPending": "กำลังเชื่อมต่อ...",
+    "oauthError": "ไม่สามารถเชื่อมต่อกับ Google ได้ กรุณาลองใหม่",
+    "loginTitle": "เข้าสู่ระบบบัญชีของคุณ",
+    "registerTitle": "สมัครสมาชิก",
     "email": "อีเมล",
     "password": "รหัสผ่าน",
     "forgotPassword": "ลืมรหัสผ่าน?",
-    "googleLogin": "เข้าสู่ระบบด้วย Google",
+    "googleLogin": "เข้าสู่ระบบบัญชีของคุณด้วย Google",
     "noAccount": "ยังไม่มีบัญชี?",
-    "hasAccount": "มีบัญชีอยู่แล้ว?"
+    "hasAccount": "มีบัญชีแล้ว?",
+    "fullName": "ชื่อ-นามสกุล",
+    "confirmPassword": "ยืนยันรหัสผ่าน",
+    "createAccount": "สร้างบัญชีของฉัน",
+    "submitting": "กำลังสร้างบัญชี...",
+    "loginButton": "เข้าสู่ระบบ",
+    "loggingIn": "กำลังเข้าสู่ระบบ...",
+    "orContinueWith": "หรือเข้าสู่ระบบด้วย",
+    "validation": {
+      "fullNameMin": "ชื่อ-นามสกุลต้องมีอย่างน้อย 2 ตัวอักษร",
+      "fullNameMax": "ชื่อ-นามสกุลต้องไม่เกิน 100 ตัวอักษร",
+      "emailInvalid": "รูปแบบอีเมลไม่ถูกต้อง",
+      "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+      "passwordUppercase": "รหัสผ่านต้องมีตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว",
+      "passwordNumber": "รหัสผ่านต้องมีตัวเลขอย่างน้อย 1 ตัว",
+      "passwordSpecial": "รหัสผ่านต้องมีอักขระพิเศษอย่างน้อย 1 ตัว",
+      "passwordMismatch": "รหัสผ่านไม่ตรงกัน"
+    },
+    "errors": {
+      "invalidTurnstile": "การตรวจสอบความปลอดภัยล้มเหลว กรุณาลองใหม่",
+      "serverError": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+      "validationError": "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง",
+      "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+      "resetLinkExpired": "ลิงก์รีเซ็ตหมดอายุหรือไม่ถูกต้อง",
+      "resetPasswordFailed": "ไม่สามารถอัปเดตรหัสผ่านได้ กรุณาลองใหม่",
+      "rateLimitExceeded": "กรุณารอสักครู่ก่อนขอลิงก์รีเซ็ตอีกครั้ง"
+    },
+    "confirmation": {
+      "title": "ตรวจสอบอีเมลของคุณ",
+      "message": "เราส่งลิงก์ยืนยันไปที่ {email} แล้ว กรุณาคลิกลิงก์เพื่อเปิดใช้งานบัญชี",
+      "spam": "ไม่เจอ? ลองตรวจสอบโฟลเดอร์สแปมของคุณ"
+    },
+    "callback": {
+      "loading": "กำลังเข้าสู่ระบบ...",
+      "errorTitle": "เข้าสู่ระบบไม่สำเร็จ",
+      "errorMessage": "เกิดข้อผิดพลาดระหว่างเข้าสู่ระบบ กรุณาลองใหม่อีกครั้ง",
+      "backToLogin": "กลับไปหน้าเข้าสู่ระบบ"
+    },
+    "forgotPasswordTitle": "ลืมรหัสผ่าน",
+    "forgotPasswordSubtitle": "กรอกอีเมลของคุณ แล้วเราจะส่งลิงก์รีเซ็ตไปให้",
+    "sendResetLink": "ส่งลิงก์รีเซ็ต",
+    "sendingResetLink": "กำลังส่ง...",
+    "checkYourEmailTitle": "ตรวจสอบกล่องจดหมาย",
+    "checkYourEmailMessage": "หากมีบัญชีที่ตรงกับอีเมลนั้น เราได้ส่งลิงก์รีเซ็ตรหัสผ่านไปแล้ว ลองตรวจดูโฟลเดอร์สแปมด้วยนะครับ",
+    "resetPasswordTitle": "ตั้งรหัสผ่านใหม่",
+    "newPassword": "รหัสผ่านใหม่",
+    "confirmNewPassword": "ยืนยันรหัสผ่านใหม่",
+    "savePassword": "บันทึกรหัสผ่านใหม่",
+    "savingPassword": "กำลังบันทึก...",
+    "verifyingLink": "กำลังตรวจสอบลิงก์...",
+    "requestNewLink": "ขอลิงก์ใหม่",
+    "backToLogin": "กลับไปเข้าสู่ระบบ"
   },
   "host": {
     "dashboard": "แดชบอร์ด",
@@ -26,11 +79,154 @@
     "bookings": "การจอง",
     "payouts": "การจ่ายเงิน"
   },
+  "becomeHost": {
+    "pageTitle": "สมัครเป็นเจ้าของที่พัก",
+    "step1Title": "ข้อมูลธุรกิจ",
+    "step1Description": "บอกเราเกี่ยวกับธุรกิจของคุณ",
+    "step2Title": "ช่องทางรับเงิน",
+    "step2Description": "เลือกวิธีที่คุณต้องการรับเงิน",
+    "step3Title": "ตรวจสอบและยืนยัน",
+    "step3Description": "ตรวจสอบข้อมูลก่อนส่ง",
+    "fields": {
+      "businessName": "ชื่อธุรกิจ",
+      "businessNamePlaceholder": "เช่น บริษัท ซันไชน์ รีสอร์ท จำกัด",
+      "taxId": "เลขประจำตัวผู้เสียภาษี",
+      "taxIdPlaceholder": "เช่น 0105562123456",
+      "payoutProvider": "ช่องทางรับเงิน"
+    },
+    "payout": {
+      "opn": "Opn Connect",
+      "opnDescription": "รับเงินผ่านบัญชีธนาคารไทย (พร้อมเพย์, โอนเงินในประเทศ)",
+      "stripe": "Stripe Connect",
+      "stripeDescription": "รับเงินผ่านบัญชีธนาคารต่างประเทศ"
+    },
+    "review": {
+      "businessName": "ชื่อธุรกิจ",
+      "taxId": "เลขประจำตัวผู้เสียภาษี",
+      "taxIdHidden": "••••••••••••• (เข้ารหัสแล้ว)",
+      "payoutProvider": "ช่องทางรับเงิน"
+    },
+    "buttons": {
+      "next": "ถัดไป",
+      "back": "ย้อนกลับ",
+      "submit": "ยืนยันและสมัครเป็นเจ้าของที่พัก"
+    },
+    "validation": {
+      "businessNameRequired": "กรุณากรอกชื่อธุรกิจ",
+      "taxIdRequired": "กรุณากรอกเลขประจำตัวผู้เสียภาษี",
+      "taxIdFormat": "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก",
+      "payoutRequired": "กรุณาเลือกช่องทางรับเงิน"
+    },
+    "success": "คุณได้ลงทะเบียนเป็นเจ้าของที่พักแล้ว บัญชีของคุณกำลังรอการตรวจสอบ",
+    "alreadyHost": "คุณเป็นเจ้าของที่พักอยู่แล้ว",
+    "errors": {
+      "ALREADY_HOST": "คุณมีบัญชีเจ้าของที่พักอยู่แล้ว กรุณาไปที่แดชบอร์ด",
+      "ENCRYPTION_FAILED": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+      "PROFILE_INSERT_FAILED": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+      "alreadyHost": "คุณมีบัญชีเจ้าของที่พักอยู่แล้ว",
+      "generic": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+    }
+  },
   "admin": {
     "dashboard": "แดชบอร์ดผู้ดูแล",
     "users": "ผู้ใช้",
     "properties": "ที่พัก",
     "bookings": "การจองทั้งหมด",
     "finance": "การเงิน"
+  },
+  "bookings": {
+    "title": "การจองของฉัน",
+    "empty": {
+      "heading": "ยังไม่มีการจอง",
+      "description": "ประวัติการจองของคุณจะปรากฏที่นี่เมื่อคุณทำการจอง",
+      "cta": "ค้นหาที่พัก"
+    },
+    "card": {
+      "noImage": "ไม่มีรูปภาพ",
+      "checkIn": "เช็คอิน",
+      "checkOut": "เช็คเอาท์",
+      "ariaLabel": "ดูการจองของ {property}"
+    },
+    "pagination": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
+      "pageOf": "หน้า {page} จาก {total}"
+    },
+    "status": {
+      "pending_approval": "รอการอนุมัติ",
+      "pending_payment": "รอการชำระเงิน",
+      "confirmed": "ยืนยันแล้ว",
+      "checked_in": "เช็คอินแล้ว",
+      "completed": "เสร็จสิ้น",
+      "cancelled": "ยกเลิกแล้ว",
+      "rejected": "ถูกปฏิเสธ"
+    }
+  },
+  "settings": {
+    "title": "ตั้งค่า",
+    "subtitle": "จัดการบัญชีและการตั้งค่าของคุณ",
+    "profile": {
+      "title": "โปรไฟล์",
+      "subtitle": "ข้อมูลส่วนตัวของคุณ",
+      "avatar": "รูปโปรไฟล์",
+      "uploadPhoto": "อัปโหลดรูปใหม่",
+      "fullName": "ชื่อ-นามสกุล",
+      "phone": "เบอร์โทรศัพท์",
+      "phonePlaceholder": "+66 812 345 678",
+      "save": "บันทึก",
+      "saved": "อัปเดตโปรไฟล์แล้ว",
+      "error": "ไม่สามารถอัปเดตโปรไฟล์ได้"
+    },
+    "preferences": {
+      "title": "การตั้งค่า",
+      "subtitle": "ภาษาและสกุลเงิน",
+      "language": "ภาษา",
+      "currency": "สกุลเงิน",
+      "save": "บันทึก",
+      "saved": "อัปเดตการตั้งค่าแล้ว",
+      "error": "ไม่สามารถอัปเดตการตั้งค่าได้"
+    },
+    "account": {
+      "title": "บัญชี",
+      "subtitle": "อีเมลและความปลอดภัย",
+      "email": "อีเมล",
+      "emailManaged": "จัดการโดยผู้ให้บริการเข้าสู่ระบบ",
+      "password": "รหัสผ่าน",
+      "passwordDescription": "รีเซ็ตผ่านอีเมล",
+      "sendResetEmail": "ส่งอีเมลรีเซ็ต",
+      "resetSent": "ส่งอีเมลรีเซ็ตแล้ว! ตรวจสอบกล่องจดหมายของคุณ",
+      "resetError": "ไม่สามารถส่งอีเมลรีเซ็ตได้",
+      "resetCooldown": "กรุณารอสักครู่ก่อนขอรีเซ็ตอีกครั้ง"
+    },
+    "notifications": {
+      "title": "การแจ้งเตือน",
+      "subtitle": "การตั้งค่าการแจ้งเตือนทางอีเมล",
+      "bookingConfirmations": "ยืนยันการจอง",
+      "bookingConfirmationsDescription": "รับอีเมลเมื่อการจองได้รับการยืนยัน",
+      "messages": "ข้อความ",
+      "messagesDescription": "รับอีเมลสำหรับข้อความใหม่",
+      "promotions": "โปรโมชัน",
+      "promotionsDescription": "ดีลและข้อเสนอพิเศษ",
+      "save": "บันทึก",
+      "saved": "อัปเดตการแจ้งเตือนแล้ว",
+      "error": "ไม่สามารถอัปเดตการแจ้งเตือนได้"
+    },
+    "signOut": {
+      "title": "ออกจากระบบ",
+      "description": "ออกจากระบบบนอุปกรณ์นี้"
+    },
+    "dangerZone": {
+      "title": "โซนอันตราย",
+      "subtitle": "การกระทำที่ไม่สามารถย้อนกลับได้",
+      "deleteAccount": "ลบบัญชี",
+      "deleteDescription": "ลบบัญชีและข้อมูลทั้งหมดของคุณอย่างถาวร",
+      "deleteButton": "ลบบัญชี",
+      "deleteModalTitle": "คุณแน่ใจหรือไม่?",
+      "deleteModalDescription": "การกระทำนี้ไม่สามารถย้อนกลับได้ พิมพ์อีเมลของคุณเพื่อยืนยัน",
+      "confirmEmail": "อีเมลของคุณ",
+      "cancel": "ยกเลิก",
+      "confirmDelete": "ลบบัญชีของฉัน",
+      "deleteError": "ไม่สามารถลบบัญชีได้"
+    }
   }
 }

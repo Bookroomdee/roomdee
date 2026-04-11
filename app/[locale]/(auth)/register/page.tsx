@@ -1,6 +1,10 @@
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { RegisterForm } from "@/modules/auth"; // ← ผ่าน index.ts
+
+export const metadata: Metadata = {
+  title: "Create Account — RoomDee",
+};
 
 export default function RegisterPage() {
-  const t = useTranslations("auth");
-  return <h1 className="text-2xl font-bold">{t("registerTitle")}</h1>;
+  return <RegisterForm />;
 }

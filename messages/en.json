@@ -11,14 +11,67 @@
     "notFound": "Page not found"
   },
   "auth": {
+    "oauthPending": "Redirecting...",
+    "oauthError": "Could not connect to Google. Please try again.",
     "loginTitle": "Log in to your account",
     "registerTitle": "Create an account",
-    "email": "Email",
-    "password": "Password",
+    "email": "EMAIL",
+    "password": "PASSWORD",
     "forgotPassword": "Forgot password?",
     "googleLogin": "Continue with Google",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "fullName": "FULL NAME",
+    "confirmPassword": "CONFIRM PASSWORD",
+    "createAccount": "Create My Account",
+    "submitting": "Creating account...",
+    "loginButton": "Log in",
+    "loggingIn": "Logging in...",
+    "orContinueWith": "Or continue with",
+    "validation": {
+      "fullNameMin": "Full name must be at least 2 characters",
+      "fullNameMax": "Full name must be less than 100 characters",
+      "emailInvalid": "Invalid email address",
+      "passwordMin": "Password must be at least 8 characters",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordNumber": "Password must contain at least one number",
+      "passwordSpecial": "Password must contain at least one special character",
+      "passwordMismatch": "Passwords do not match"
+    },
+    "errors": {
+      "invalidTurnstile": "Security check failed. Please try again.",
+      "serverError": "Something went wrong. Please try again.",
+      "validationError": "Please check your input and try again.",
+      "invalidCredentials": "Incorrect email or password",
+      "resetLinkExpired": "This reset link has expired or is invalid.",
+      "resetPasswordFailed": "Failed to update password. Please try again.",
+      "rateLimitExceeded": "Please wait before requesting another reset email."
+    },
+    "confirmation": {
+      "title": "Check your email",
+      "message": "We sent a verification link to {email}. Click the link to activate your account.",
+      "spam": "Can't find it? Check your spam folder."
+    },
+    "callback": {
+      "loading": "Completing login...",
+      "errorTitle": "Login failed",
+      "errorMessage": "Something went wrong during login. Please try again.",
+      "backToLogin": "Back to login"
+    },
+    "forgotPasswordTitle": "Forgot Password",
+    "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+    "sendResetLink": "Send Reset Link",
+    "sendingResetLink": "Sending...",
+    "checkYourEmailTitle": "Check your inbox",
+    "checkYourEmailMessage": "If an account exists for that email, we've sent a password reset link. Check your spam folder too.",
+    "resetPasswordTitle": "Set New Password",
+    "newPassword": "NEW PASSWORD",
+    "confirmNewPassword": "CONFIRM NEW PASSWORD",
+    "savePassword": "Save New Password",
+    "savingPassword": "Saving...",
+    "verifyingLink": "Verifying reset link...",
+    "requestNewLink": "Request a new link",
+    "backToLogin": "Back to login"
   },
   "host": {
     "dashboard": "Dashboard",
@@ -26,11 +79,154 @@
     "bookings": "Bookings",
     "payouts": "Payouts"
   },
+  "becomeHost": {
+    "pageTitle": "Become a Host",
+    "step1Title": "Business Information",
+    "step1Description": "Tell us about your business",
+    "step2Title": "Payout Preference",
+    "step2Description": "Choose how you want to receive payments",
+    "step3Title": "Review & Confirm",
+    "step3Description": "Review your information before submitting",
+    "fields": {
+      "businessName": "Business Name",
+      "businessNamePlaceholder": "e.g. Sunshine Resort Co., Ltd.",
+      "taxId": "Tax ID",
+      "taxIdPlaceholder": "e.g. 0105562123456",
+      "payoutProvider": "Payout Provider"
+    },
+    "payout": {
+      "opn": "Opn Connect",
+      "opnDescription": "Receive payouts via Thai bank account (PromptPay, local transfer)",
+      "stripe": "Stripe Connect",
+      "stripeDescription": "Receive payouts via international bank account"
+    },
+    "review": {
+      "businessName": "Business Name",
+      "taxId": "Tax ID",
+      "taxIdHidden": "••••••••••••• (encrypted)",
+      "payoutProvider": "Payout Provider"
+    },
+    "buttons": {
+      "next": "Next",
+      "back": "Back",
+      "submit": "Confirm & Become a Host"
+    },
+    "validation": {
+      "businessNameRequired": "Business name is required",
+      "taxIdRequired": "Tax ID is required",
+      "taxIdFormat": "Tax ID must be 13 digits",
+      "payoutRequired": "Please select a payout provider"
+    },
+    "success": "You are now registered as a host. Your account is pending verification.",
+    "alreadyHost": "You are already a host.",
+    "errors": {
+      "ALREADY_HOST": "You already have a host account. Visit your dashboard.",
+      "ENCRYPTION_FAILED": "Something went wrong. Please try again.",
+      "PROFILE_INSERT_FAILED": "Something went wrong. Please try again.",
+      "alreadyHost": "You already have a host account.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
   "admin": {
     "dashboard": "Admin Dashboard",
     "users": "Users",
     "properties": "Properties",
     "bookings": "All Bookings",
     "finance": "Finance"
+  },
+  "bookings": {
+    "title": "My Bookings",
+    "empty": {
+      "heading": "No bookings yet",
+      "description": "Your booking history will appear here once you make a reservation.",
+      "cta": "Browse properties"
+    },
+    "card": {
+      "noImage": "No image",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "ariaLabel": "View booking for {property}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {total}"
+    },
+    "status": {
+      "pending_approval": "Pending Approval",
+      "pending_payment": "Pending Payment",
+      "confirmed": "Confirmed",
+      "checked_in": "Checked In",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and preferences",
+    "profile": {
+      "title": "Profile",
+      "subtitle": "Your personal information",
+      "avatar": "Avatar",
+      "uploadPhoto": "Upload new photo",
+      "fullName": "Full Name",
+      "phone": "Phone",
+      "phonePlaceholder": "+66 812 345 678",
+      "save": "Save",
+      "saved": "Profile updated",
+      "error": "Failed to update profile"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "subtitle": "Language and currency settings",
+      "language": "Language",
+      "currency": "Currency",
+      "save": "Save",
+      "saved": "Preferences updated",
+      "error": "Failed to update preferences"
+    },
+    "account": {
+      "title": "Account",
+      "subtitle": "Email and security",
+      "email": "Email",
+      "emailManaged": "Managed by your login provider",
+      "password": "Password",
+      "passwordDescription": "Reset via email",
+      "sendResetEmail": "Send reset email",
+      "resetSent": "Reset email sent! Check your inbox.",
+      "resetError": "Failed to send reset email",
+      "resetCooldown": "Please wait before requesting another reset email"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Email notification preferences",
+      "bookingConfirmations": "Booking confirmations",
+      "bookingConfirmationsDescription": "Receive email when a booking is confirmed",
+      "messages": "Messages",
+      "messagesDescription": "Receive email for new messages",
+      "promotions": "Promotions",
+      "promotionsDescription": "Deals and special offers",
+      "save": "Save",
+      "saved": "Notification preferences updated",
+      "error": "Failed to update notifications"
+    },
+    "signOut": {
+      "title": "Sign out",
+      "description": "Sign out of your account on this device."
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "subtitle": "Irreversible actions",
+      "deleteAccount": "Delete account",
+      "deleteDescription": "Permanently delete your account and all data",
+      "deleteButton": "Delete account",
+      "deleteModalTitle": "Are you sure?",
+      "deleteModalDescription": "This action cannot be undone. Type your email to confirm.",
+      "confirmEmail": "Your email address",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete my account",
+      "deleteError": "Failed to delete account"
+    }
   }
 }
