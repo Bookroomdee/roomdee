@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
+import { Link } from "@/shared/lib/i18n/routing";
 import { registerUser } from "../actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
 import type { RegisterResult } from "../types";
@@ -64,6 +65,10 @@ export default function RegisterForm() {
       {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
 
       <SubmitButton />
+
+      <p>
+        {t("hasAccount")} <Link href="/login">{t("loginTitle")}</Link>
+      </p>
     </form>
   );
 }
