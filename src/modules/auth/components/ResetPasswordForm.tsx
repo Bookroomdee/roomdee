@@ -43,8 +43,8 @@ export default function ResetPasswordForm() {
     // Read ?type=recovery on the client only — avoids server/client mismatch.
     // Set by the /auth/callback route after a successful PKCE code exchange.
     // Guard: only promote from "loading" → "form", never demote from "expired" → "form".
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (searchParams.get("type") === "recovery")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPageState((prev) => (prev === "loading" ? "form" : prev));
 
     // Fallback for legacy hash-token flow — PASSWORD_RECOVERY fires if Supabase sends

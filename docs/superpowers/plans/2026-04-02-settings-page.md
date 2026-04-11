@@ -557,25 +557,31 @@ export async function updateNotifications(
 
 - [ ] **Step 2: Create `deleteAccount` Server Action**
 
+> **Good practice — operation order:**
+>
+> 1. Authenticate + validate first
+> 2. `deleteUser` via admin client last — it's irreversible, so if it fails the user can retry
+> 3. `admin.deleteUser()` automatically revokes ALL tokens on the server — no need to call `signOut()` separately
+> 4. Only clear local `sb-` cookies after a successful delete
+> 5. Use the shared `createAdminClient` from `@/shared/lib/supabase/server` (not directly from `@supabase/supabase-js`)
+>
+> **Why NOT `signOut()` before `deleteUser()`:**
+> If `deleteUser` fails, the user is already signed out but their account still exists — they'd need to log back in just to retry. Always do the irreversible step last.
+
 ```typescript
 "use server";
 
-import { createClient } from "@/shared/lib/supabase/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createClient, createAdminClient } from "@/shared/lib/supabase/server";
 import { deleteAccountSchema } from "@/modules/settings/validators/settings";
-import { clientEnv } from "@/config/env.client";
-import { serverEnv } from "@/config/env.server";
 import { cookies } from "next/headers";
-
-export type DeleteAccountState = {
-  success: boolean;
-  error?: string;
-};
+import { logger } from "@/shared/lib/logger";
+import type { DeleteAccountState } from "@/modules/settings/types";
 
 export async function deleteAccount(
   _prevState: DeleteAccountState,
   formData: FormData
 ): Promise<DeleteAccountState> {
+  // 1. Authenticate
   const supabase = await createClient();
   const {
     data: { user },
@@ -586,6 +592,7 @@ export async function deleteAccount(
     return { success: false, error: "Not authenticated" };
   }
 
+  // 2. Validate input
   const parsed = deleteAccountSchema.safeParse({
     confirmEmail: formData.get("confirmEmail"),
   });
@@ -598,19 +605,18 @@ export async function deleteAccount(
     return { success: false, error: "Email does not match your account" };
   }
 
-  // Use admin client to delete user (requires service role key)
-  const adminClient = createAdminClient(
-    clientEnv.NEXT_PUBLIC_SUPABASE_URL,
-    serverEnv.SUPABASE_SERVICE_ROLE_KEY
-  );
-
+  // 3. Delete account via admin client (irreversible — do last, after all validation passes)
+  // admin.deleteUser() revokes all tokens on the server automatically — no signOut() needed.
+  // If this fails, the user is still signed in and can retry.
+  const adminClient = createAdminClient();
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
 
   if (deleteError) {
+    logger.error({ userId: user.id, error: deleteError }, "deleteAccount: admin.deleteUser failed");
     return { success: false, error: "Failed to delete account. Please try again." };
   }
 
-  // Clear session cookies
+  // 4. Clear local session cookies (tokens already revoked server-side by deleteUser)
   const cookieStore = await cookies();
   cookieStore.getAll().forEach((cookie) => {
     if (cookie.name.startsWith("sb-")) {
@@ -618,6 +624,7 @@ export async function deleteAccount(
     }
   });
 
+  logger.info({ userId: user.id, email: user.email }, "User account deleted");
   return { success: true };
 }
 ```

@@ -6,9 +6,11 @@ import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { clientEnv } from "@/config/env.client";
+import { Link } from "@/shared/lib/i18n/routing";
 import { registerUser } from "../actions/register-user";
 import RegisterConfirmation from "./RegisterConfirmation";
 import type { RegisterResult } from "../types";
+import OAuthButtons from "./OAuthButtons";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -32,6 +34,8 @@ export default function RegisterForm() {
 
   return (
     <form action={action}>
+      <OAuthButtons />
+
       {/* Jonathan Joestar */}
       <label htmlFor="fullName">{t("fullName")}</label>
       <input id="fullName" name="fullName" type="text" required />
@@ -61,6 +65,10 @@ export default function RegisterForm() {
       {state?.success === false && <p role="alert">{t(`errors.${state.error}`)}</p>}
 
       <SubmitButton />
+
+      <p>
+        {t("hasAccount")} <Link href="/login">{t("loginTitle")}</Link>
+      </p>
     </form>
   );
 }

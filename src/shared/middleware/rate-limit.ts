@@ -17,6 +17,7 @@ const RATE_LIMITS: Record<string, RateLimitConfig> = {
   passwordResetCallback: { requests: 3, window: "5 m" },
   webhook: { requests: 100, window: "1 m" },
   becomeHost: { requests: 5, window: "1 m" },
+  oauthCallback: { requests: 20, window: "1 m" },
 };
 
 const rateLimiters = new Map<string, Ratelimit>();
@@ -49,6 +50,11 @@ export async function rateLimit(identifier: string, limitKey: string) {
 export function getRateLimitKey(pathname: string): string | null {
   if (pathname.includes("/login") || pathname.includes("/register")) return "auth";
   if (pathname.includes("/forgot-password")) return "forgotPassword";
+  // OAuth callback — /[locale]/callback (our route handler)
+  // NOTE: regex assumes 2-char locales (en, th). If a locale longer than 2 chars
+  // is added to routing.locales in the future, update this regex accordingly.
+  if (/\/[a-z]{2}\/callback/.test(pathname)) return "oauthCallback";
+  // Password reset callback — /auth/callback (Supabase built-in)
   if (pathname.includes("/auth/callback")) return "passwordResetCallback";
   if (pathname.includes("/search")) return "search";
   if (pathname.includes("/checkout") || pathname.includes("/booking")) return "booking";

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/lib/supabase/server";
+import { LogoutButton } from "@/modules/auth";
 import {
   ProfileForm,
   PreferencesForm,
@@ -51,6 +52,13 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         />
         <AccountSection email={user.email} />
         <NotificationsForm preferences={notifDefaults} />
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-gray-900">{t("signOut.title")}</h2>
+          <p className="mt-1 text-sm text-gray-500">{t("signOut.description")}</p>
+          <div className="mt-5">
+            <LogoutButton />
+          </div>
+        </div>
         <DangerZone email={user.email} />
       </div>
     </>
