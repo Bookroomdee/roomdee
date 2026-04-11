@@ -25,7 +25,7 @@ export function getRequiredRole(pathname: string): Role | null {
 }
 
 export function isAuthRoute(pathname: string): boolean {
-  return new RegExp(`/(${lp})/(login|register|forgot-password|callback)`).test(pathname);
+  return new RegExp(`/(${lp})/(login|register|forgot-password)`).test(pathname);
 }
 
 export function isAccountRoute(pathname: string): boolean {
