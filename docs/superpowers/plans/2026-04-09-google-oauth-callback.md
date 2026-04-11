@@ -12,27 +12,38 @@
 
 ## File Map
 
-| Action    | File                                                      | Responsibility                                                                                       |
-| --------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Modify    | `src/modules/auth/types.ts`                               | Add `ProvisionResult` type                                                                           |
-| Create    | `vitest.config.ts`                                        | Vitest config with `@` path alias                                                                    |
-| Create    | `vitest.setup.ts`                                         | Mock `server-only` + global setup                                                                    |
-| Create    | `src/modules/auth/queries/get-user-by-id.ts`              | DB read — check if user row exists + return `avatarUrl`                                              |
-| Create    | `src/modules/auth/__tests__/get-user-by-id.test.ts`       | Unit tests for query                                                                                 |
-| Create    | `src/modules/auth/actions/provision-oauth-user.ts`        | Server action — first-login insert or avatar sync                                                    |
-| Create    | `src/modules/auth/__tests__/provision-oauth-user.test.ts` | Unit tests for action                                                                                |
-| Delete    | `app/[locale]/(auth)/callback/page.tsx`                   | Replaced by route handler — client-side PKCE exchange had session cookie timing bug                  |
-| Create    | `app/[locale]/(auth)/callback/route.ts`                   | Route Handler — server-side PKCE exchange + provision + redirect (fixes session timing bug)          |
-| Modify    | `messages/en.json`                                        | Add `callback.*` i18n keys                                                                           |
-| Modify    | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                                                                    |
-| Modify    | `src/modules/auth/components/RegisterForm.tsx`            | Add `OAuthButtons` — register page was missing OAuth entry point                                     |
-| Modify    | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
-| No change | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
-| Create    | `src/modules/auth/actions/logout.ts`                      | Sign out current session + redirect to `/login`                                                      |
-| Create    | `src/modules/auth/components/LogoutButton.tsx`            | Reusable Client Component wrapping `<form action={logout}>` — uses `common.logout` key               |
-| Modify    | `app/[locale]/settings/page.tsx`                          | Add `<LogoutButton>` section before `DangerZone`                                                     |
-| Modify    | `messages/en.json`                                        | Add `settings.signOut.*` keys                                                                        |
-| Modify    | `messages/th.json`                                        | Add `settings.signOut.*` keys (Thai)                                                                 |
+| Action                             | File                                                      | Responsibility                                                                                       |
+| ---------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Modify                             | `src/modules/auth/types.ts`                               | Add `ProvisionResult` type                                                                           |
+| Create                             | `vitest.config.ts`                                        | Vitest config with `@` path alias                                                                    |
+| Create                             | `vitest.setup.ts`                                         | Mock `server-only` + global setup                                                                    |
+| Create                             | `src/modules/auth/queries/get-user-by-id.ts`              | DB read — check if user row exists + return `avatarUrl`                                              |
+| Create                             | `src/modules/auth/__tests__/get-user-by-id.test.ts`       | Unit tests for query                                                                                 |
+| Create                             | `src/modules/auth/actions/provision-oauth-user.ts`        | Server action — first-login insert or avatar sync                                                    |
+| Create                             | `src/modules/auth/__tests__/provision-oauth-user.test.ts` | Unit tests for action                                                                                |
+| Delete                             | `app/[locale]/(auth)/callback/page.tsx`                   | Replaced by route handler — client-side PKCE exchange had session cookie timing bug                  |
+| Create                             | `app/[locale]/(auth)/callback/route.ts`                   | Route Handler — server-side PKCE exchange + provision + redirect (fixes session timing bug)          |
+| Modify                             | `messages/en.json`                                        | Add `callback.*` i18n keys                                                                           |
+| Modify                             | `messages/th.json`                                        | Add `callback.*` i18n keys (Thai)                                                                    |
+| Modify                             | `src/modules/auth/components/RegisterForm.tsx`            | Add `OAuthButtons` — register page was missing OAuth entry point                                     |
+| Modify                             | `src/modules/auth/index.ts`                               | Export `OAuthButtons`                                                                                |
+| No change                          | `app/[locale]/(auth)/auth/callback/route.ts`              | Existing Route Handler for forgot-password PKCE exchange — intentionally untouched (see Task 6 note) |
+| Create                             | `src/modules/auth/actions/logout.ts`                      | Sign out current session + redirect to `/login`                                                      |
+| Create                             | `src/modules/auth/components/LogoutButton.tsx`            | Reusable Client Component wrapping `<form action={logout}>` — uses `common.logout` key               |
+| Modify                             | `app/[locale]/settings/page.tsx`                          | Add `<LogoutButton>` section before `DangerZone`                                                     |
+| Modify                             | `messages/en.json`                                        | Add `settings.signOut.*` keys                                                                        |
+| Modify                             | `messages/th.json`                                        | Add `settings.signOut.*` keys (Thai)                                                                 |
+| **Post-review fixes (Tasks 9–13)** |                                                           |                                                                                                      |
+| Modify                             | `src/shared/middleware/auth.ts`                           | Task 9 — Remove `callback` from `isAuthRoute` regex                                                  |
+| Modify                             | `src/modules/auth/actions/provision-oauth-user.ts`        | Task 10 — Role repair reads highest role from DB; Task 13 — fullName length guard                    |
+| Modify                             | `src/shared/middleware/rate-limit.ts`                     | Task 11 — Add `oauthCallback` rate limit for `/[locale]/callback`                                    |
+| Modify                             | `src/config/env.client.ts`                                | Task 12 — Add `NEXT_PUBLIC_APP_URL` to client env schema                                             |
+| Modify                             | `src/modules/auth/components/OAuthButton.tsx`             | Task 12 — Replace `window.location.origin` with `clientEnv.NEXT_PUBLIC_APP_URL`                      |
+| Modify                             | `app/[locale]/(auth)/callback/route.ts`                   | Task 13 — Log `?error=` from OAuth provider                                                          |
+| Modify                             | `src/modules/auth/components/OAuthButton.tsx`             | Task 14 — Add `isPending` state + error display                                                      |
+| Modify                             | `messages/en.json`                                        | Task 14 — Add `auth.oauthPending` + `auth.oauthError` keys                                           |
+| Modify                             | `messages/th.json`                                        | Task 14 — Add Thai equivalents                                                                       |
+| Modify                             | `src/modules/auth/actions/provision-oauth-user.ts`        | Task 15 — Restrict avatar URL to allowlisted hostnames                                               |
 
 ---
 
@@ -1057,6 +1068,419 @@ The original plan used a client component that exchanged the PKCE code client-si
 
 ---
 
+## Post-Review Fixes (from peer code review after PR)
+
+Issues discovered by peer review after the original Tasks 1–8 were committed. All confirmed against actual code.
+
+---
+
+## Task 9: Remove `/callback` from `isAuthRoute` guard
+
+**Why:** `isAuthRoute()` in `src/shared/middleware/auth.ts` currently includes `callback` in its regex. `proxy.ts` uses this to redirect _already-authenticated_ users away from auth routes. This means if a user has an active session and opens a Google OAuth flow again (e.g. re-auth, account linking), the proxy redirects them out **before** the PKCE code is exchanged — silent login failure.
+
+The `/callback` route is not an auth page users browse to — it's a server-side handler that must always execute regardless of session state.
+
+**Files:**
+
+- Modify: `src/shared/middleware/auth.ts`
+
+- [ ] **Step 1: Remove `callback` from `isAuthRoute`**
+
+  Open `src/shared/middleware/auth.ts` and change the regex in `isAuthRoute`:
+
+  ```ts
+  // Before
+  return new RegExp(`/(${lp})/(login|register|forgot-password|callback)`).test(pathname);
+
+  // After
+  return new RegExp(`/(${lp})/(login|register|forgot-password)`).test(pathname);
+  ```
+
+- [ ] **Step 2: Commit**
+
+  ```bash
+  git add src/shared/middleware/auth.ts
+  git commit -m "fix(auth): exclude /callback from isAuthRoute so proxy never blocks PKCE exchange"
+  ```
+
+---
+
+## Task 10: Fix role repair — read from DB instead of hardcoding "guest"
+
+**Why:** The "returning user — role repair" branch in `provisionOAuthUser` (lines 118–130) calls `updateUserById` with `app_metadata: { role: "guest" }` hardcoded. If a host's `app_metadata` were ever cleared (Supabase admin action, bug), their next login would permanently downgrade them to guest — the JWT would say "guest" and they'd lose host dashboard access.
+
+The correct fix is to read the user's highest role from `userRoles` table and use that instead.
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/provision-oauth-user.ts`
+
+- [ ] **Step 1: Add a helper to read highest role from DB**
+
+  At the top of `provision-oauth-user.ts`, after the existing imports, add a small inline helper (no new file — it's only used here).
+
+  > No extra drizzle-orm imports needed — `eq` is already imported.
+
+  ```ts
+  import type { Role } from "@/shared/types";
+
+  // Role priority: admin > host > guest
+  // IMPORTANT: Record<Role, number> (not Record<string, number>) — TypeScript will error
+  // if a new role is added to ROLES without updating this map.
+  const ROLE_PRIORITY: Record<Role, number> = { admin: 3, host: 2, guest: 1 };
+
+  async function getHighestRole(userId: string): Promise<Role> {
+    try {
+      const rows = await db
+        .select({ role: userRoles.role })
+        .from(userRoles)
+        .where(eq(userRoles.userId, userId));
+
+      if (!rows.length) return "guest";
+
+      return rows.reduce<Role>((best, row) => {
+        return (ROLE_PRIORITY[row.role] ?? 0) > (ROLE_PRIORITY[best] ?? 0) ? row.role : best;
+      }, "guest");
+    } catch {
+      // Non-fatal: DB down during role repair — fallback to guest.
+      // The user still gets in; role will be repaired on next login.
+      logger.error({ userId }, "getHighestRole: DB query failed, falling back to guest");
+      return "guest";
+    }
+  }
+  ```
+
+- [ ] **Step 2: Replace hardcoded "guest" in role repair block**
+
+  Find the returning-user role repair block (around line 118) and update it:
+
+  ```ts
+  // Before
+  if (!user.app_metadata?.role) {
+    const adminClient = createAdminClient();
+    const { error: repairError } = await adminClient.auth.admin.updateUserById(user.id, {
+      app_metadata: { role: "guest" },
+    });
+
+  // After
+  if (!user.app_metadata?.role) {
+    const repairedRole = await getHighestRole(user.id);
+    const adminClient = createAdminClient();
+    const { error: repairError } = await adminClient.auth.admin.updateUserById(user.id, {
+      app_metadata: { role: repairedRole },
+    });
+  ```
+
+  Also update the log lines to include the role being set:
+
+  ```ts
+  // Before
+  logger.info({ userId: user.id }, "provisionOAuthUser: missing role repaired");
+
+  // After
+  logger.info({ userId: user.id, role: repairedRole }, "provisionOAuthUser: missing role repaired");
+  ```
+
+- [ ] **Step 3: Commit**
+
+  ```bash
+  git add src/modules/auth/actions/provision-oauth-user.ts
+  git commit -m "fix(auth): role repair reads highest role from DB instead of hardcoding guest"
+  ```
+
+  > **Note:** `import type { Role }` added in Step 1 is a type-only import — no runtime cost, no circular dependency risk.
+
+---
+
+## Task 11: Add rate limiting for OAuth `/callback` route
+
+**Why:** `getRateLimitKey()` in `rate-limit.ts` already has a `passwordResetCallback` key for `/auth/callback` (Supabase's built-in route), but our OAuth callback at `/[locale]/callback` has no rate limit. An attacker can spam crafted `?code=` values, causing repeated Supabase token-exchange API calls. This is SEC-04 from the pre-launch backlog — but elevated to must-fix by peer review.
+
+**Files:**
+
+- Modify: `src/shared/middleware/rate-limit.ts`
+
+- [ ] **Step 1: Add `oauthCallback` rate limit config**
+
+  Open `src/shared/middleware/rate-limit.ts`.
+
+  In the `RATE_LIMITS` object, add:
+
+  ```ts
+  oauthCallback: { requests: 20, window: "1 m" },
+  ```
+
+- [ ] **Step 2: Add route match in `getRateLimitKey`**
+
+  In the `getRateLimitKey` function, add a check **before** the existing `passwordResetCallback` line:
+
+  ```ts
+  // OAuth callback — /[locale]/callback (our route handler)
+  // NOTE: regex assumes 2-char locales (en, th). If a locale longer than 2 chars
+  // is added to routing.locales in the future, update this regex accordingly.
+  if (/\/[a-z]{2}\/callback/.test(pathname)) return "oauthCallback";
+  // Password reset callback — /auth/callback (Supabase built-in)
+  if (pathname.includes("/auth/callback")) return "passwordResetCallback";
+  ```
+
+  > The regex `/\/[a-z]{2}\/callback/` matches `/en/callback`, `/th/callback` etc. without matching `/auth/callback` (which has no 2-letter locale prefix).
+
+- [ ] **Step 3: Commit**
+
+  ```bash
+  git add src/shared/middleware/rate-limit.ts
+  git commit -m "fix(security): add rate limiting for OAuth /callback route (SEC-04)"
+  ```
+
+---
+
+## Task 12: Add `NEXT_PUBLIC_APP_URL` to client env schema
+
+**Why:** `OAuthButton` currently uses `window.location.origin` to build the callback URL. On Vercel preview deployments (e.g. `roomdee-abc123.vercel.app`), this origin won't match the configured Supabase allowed redirect URLs — Supabase rejects the OAuth flow silently. The fix (using `clientEnv.NEXT_PUBLIC_APP_URL`) is implemented in Task 14 where `OAuthButton` is rewritten. This task only wires up the env var so Task 14 can use it.
+
+**Files:**
+
+- Modify: `src/config/env.client.ts`
+
+> **Note:** The actual `OAuthButton.tsx` change is in Task 14 Step 1 (full rewrite). Do not modify `OAuthButton.tsx` here.
+
+- [ ] **Step 1: Add `NEXT_PUBLIC_APP_URL` to client env schema**
+
+  Open `src/config/env.client.ts` and add to the schema:
+
+  ```ts
+  NEXT_PUBLIC_APP_URL: z.string().url(),
+  ```
+
+  And in the `.parse({...})` call:
+
+  ```ts
+  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  ```
+
+- [ ] **Step 2: Add `NEXT_PUBLIC_APP_URL` to `.env.local` / Vercel env vars**
+
+  Make sure `.env.local` (local dev) and Vercel project settings have:
+
+  ```
+  NEXT_PUBLIC_APP_URL=http://localhost:3000   # local
+  NEXT_PUBLIC_APP_URL=https://roomdee.co.th  # production
+  ```
+
+  > Note: This env var must be set per environment in Vercel (Settings → Environment Variables), NOT as a single value — production and preview should have different values.
+
+- [ ] **Step 3: Commit**
+
+  ```bash
+  git add src/config/env.client.ts
+  git commit -m "feat(config): add NEXT_PUBLIC_APP_URL to client env schema"
+  ```
+
+---
+
+## Task 13: Minor fixes — `?error=` logging + `fullName` length guard
+
+Two small fixes bundled into one commit.
+
+**Files:**
+
+- Modify: `app/[locale]/(auth)/callback/route.ts`
+- Modify: `src/modules/auth/actions/provision-oauth-user.ts`
+
+- [ ] **Step 1: Log `?error=` from Google in `route.ts`**
+
+  Open `app/[locale]/(auth)/callback/route.ts`.
+
+  Find the error-redirect block and add a `logger.warn` before redirect:
+
+  ```ts
+  // Before
+  if (error) {
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // After
+  if (error) {
+    logger.warn({ oauthError: error, locale }, "callback: OAuth provider returned error");
+    return NextResponse.redirect(loginUrl);
+  }
+  ```
+
+  > Do NOT log the full `error` string as a raw value — use `{ oauthError: error }` so Pino treats it as a structured field, not a stack trace.
+
+- [ ] **Step 2: Add `fullName` length guard in `provision-oauth-user.ts`**
+
+  Open `src/modules/auth/actions/provision-oauth-user.ts`.
+
+  Find the `fullName` extraction line and add `.slice(0, 255)`:
+
+  ```ts
+  // Before
+  const fullName =
+    typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : email;
+
+  // After
+  const fullName =
+    typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name.slice(0, 255)
+      : email;
+  ```
+
+  > The `full_name` column is `text` (unbounded) in Postgres — there is no DB-level limit. 255 is a reasonable sanity cap: Google names will never approach this, and it prevents a pathological metadata value from creating an oversized row. No DB migration needed.
+
+- [ ] **Step 3: Commit**
+
+  ```bash
+  git add "app/[locale]/(auth)/callback/route.ts" src/modules/auth/actions/provision-oauth-user.ts
+  git commit -m "fix(auth): log OAuth provider errors + guard fullName length"
+  ```
+
+---
+
+## Task 14: Add loading state and error handling to `OAuthButton`
+
+**Why:** Currently `handleClick` is `async` but the button has no disabled state and no error handling. A user who clicks twice fires two concurrent OAuth flows. If `signInWithOAuth` fails (network error, Supabase down), there is no feedback — the button just stays interactive and nothing happens.
+
+**Files:**
+
+- Modify: `src/modules/auth/components/OAuthButton.tsx`
+
+- [ ] **Step 1: Add `isPending` state and error handling**
+
+  Open `src/modules/auth/components/OAuthButton.tsx` and rewrite the component:
+
+  ```tsx
+  "use client";
+  import { useState } from "react";
+  import { useLocale, useTranslations } from "next-intl";
+  import { createClient } from "@/shared/lib/supabase/client";
+  import { clientEnv } from "@/config/env.client";
+
+  type Provider = "google";
+  type Props = {
+    provider: Provider;
+    labelKey: string;
+    next?: string;
+  };
+
+  export default function OAuthButton({ provider, labelKey, next }: Props) {
+    const t = useTranslations("auth");
+    const locale = useLocale();
+    const [isPending, setIsPending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    async function handleClick() {
+      setIsPending(true);
+      setError(null);
+
+      const supabase = createClient();
+      const callbackBase = `${clientEnv.NEXT_PUBLIC_APP_URL}/${locale}/callback`;
+      const redirectTo = next ? `${callbackBase}?next=${encodeURIComponent(next)}` : callbackBase;
+
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo },
+      });
+
+      if (oauthError) {
+        // signInWithOAuth redirects the browser on success — only reaches here on failure
+        setError(t("oauthError"));
+        setIsPending(false);
+      }
+      // On success: browser is already navigating away — no need to reset isPending
+    }
+
+    return (
+      <div>
+        <button type="button" onClick={handleClick} disabled={isPending}>
+          {isPending ? t("oauthPending") : t(labelKey)}
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
+  }
+  ```
+
+  > `setIsPending(false)` is only called on error. On success Supabase immediately redirects the browser — no cleanup needed.
+
+- [ ] **Step 2: Add i18n keys**
+
+  In `messages/en.json`, inside the `"auth"` object:
+
+  ```json
+  "oauthPending": "Redirecting...",
+  "oauthError": "Could not connect to Google. Please try again."
+  ```
+
+  In `messages/th.json`, inside the `"auth"` object:
+
+  ```json
+  "oauthPending": "กำลังเชื่อมต่อ...",
+  "oauthError": "ไม่สามารถเชื่อมต่อกับ Google ได้ กรุณาลองใหม่"
+  ```
+
+- [ ] **Step 3: Commit**
+
+  ```bash
+  git add src/modules/auth/components/OAuthButton.tsx messages/en.json messages/th.json
+  git commit -m "fix(auth): add loading state and error handling to OAuthButton"
+  ```
+
+---
+
+## Task 15: Whitelist avatar URL domain in `provisionOAuthUser`
+
+**Why:** `parseSafeAvatarUrl` currently accepts any `https://` URL up to 2048 chars. The value comes from Supabase's server-side JWT metadata (not directly from the user), but defense-in-depth says we should only accept URLs from Google's CDN — the only provider we support. This prevents surprises if Supabase ever passes through a metadata value from a future provider with an unexpected domain.
+
+**Files:**
+
+- Modify: `src/modules/auth/actions/provision-oauth-user.ts`
+
+- [ ] **Step 1: Add hostname allowlist to `avatarUrlSchema`**
+
+  Open `src/modules/auth/actions/provision-oauth-user.ts`.
+
+  Find the `avatarUrlSchema` definition and add a `.refine()` check:
+
+  ```ts
+  // Before
+  const avatarUrlSchema = z
+    .string()
+    .url()
+    .max(2048)
+    .regex(/^https:\/\//);
+
+  // After
+  // Add hostname here when adding new OAuth providers
+  // (e.g. "avatars.githubusercontent.com" for GitHub, "appleid.apple.com" for Apple)
+  const ALLOWED_AVATAR_HOSTNAMES = ["lh3.googleusercontent.com"];
+
+  const avatarUrlSchema = z
+    .string()
+    .url()
+    .max(2048)
+    .regex(/^https:\/\//)
+    .refine(
+      (url) => {
+        try {
+          return ALLOWED_AVATAR_HOSTNAMES.includes(new URL(url).hostname);
+        } catch {
+          return false;
+        }
+      },
+      { message: "Avatar URL hostname not in allowlist" }
+    );
+  ```
+
+- [ ] **Step 2: Commit**
+
+  ```bash
+  git add src/modules/auth/actions/provision-oauth-user.ts
+  git commit -m "fix(auth): restrict avatar URL to allowlisted hostnames (lh3.googleusercontent.com)"
+  ```
+
+---
+
 ## Post-Implementation Fixes (discovered during testing)
 
 Changes applied after the original tasks were completed, based on security review and manual testing.
@@ -1086,13 +1510,14 @@ Changes applied after the original tasks were completed, based on security revie
 
 These were identified during security review but are non-blocking for current development:
 
-| #   | Issue                                                                                                                                                | File                            | Priority   |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------- |
-| D1  | `provisionOAuthUser` — no `.onConflictDoNothing()` on `users`/`userRoles` insert — concurrent double-login can leave `userRoles` row missing         | `provision-oauth-user.ts:67-79` | Pre-launch |
-| D2  | `deleteAccount` — cookie clearing loop not in `try/catch` — if it throws after `deleteUser` succeeds, client sees "retry" on already-deleted account | `deleteAccount.ts:49-54`        | Pre-launch |
-| D3  | `deleteAccount` — logs `email` after deletion (PDPA/GDPR: right to erasure violated in logs)                                                         | `deleteAccount.ts:56`           | Pre-launch |
-| D4  | `logout` — `signOut()` error not checked — session cookies may persist if Supabase API is down                                                       | `logout.ts:11`                  | Pre-launch |
-| D5  | `OAuthButton` — `next` prop not validated at source before embedding in `redirectTo`                                                                 | `OAuthButton.tsx:21`            | Pre-launch |
+| #          | Issue                                                                                                                                                | File                            | Priority               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------- |
+| D1         | `provisionOAuthUser` — no `.onConflictDoNothing()` on `users`/`userRoles` insert — concurrent double-login can leave `userRoles` row missing         | `provision-oauth-user.ts:67-79` | Pre-launch             |
+| D2         | `deleteAccount` — cookie clearing loop not in `try/catch` — if it throws after `deleteUser` succeeds, client sees "retry" on already-deleted account | `deleteAccount.ts:49-54`        | Pre-launch             |
+| D3         | `deleteAccount` — logs `email` after deletion (PDPA/GDPR: right to erasure violated in logs)                                                         | `deleteAccount.ts:56`           | Pre-launch             |
+| D4         | `logout` — `signOut()` error not checked — session cookies may persist if Supabase API is down                                                       | `logout.ts:11`                  | Pre-launch             |
+| D5         | `OAuthButton` — `next` prop not validated at source before embedding in `redirectTo`                                                                 | `OAuthButton.tsx:21`            | Pre-launch             |
+| ~~SEC-04~~ | ~~No rate limit on `/[locale]/callback`~~                                                                                                            | —                               | **→ Fixed in Task 11** |
 
 ---
 
