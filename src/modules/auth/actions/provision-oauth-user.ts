@@ -84,7 +84,9 @@ export async function provisionOAuthUser(): Promise<ProvisionResult> {
   const email = user.email;
 
   const fullName =
-    typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : email;
+    typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name.slice(0, 100)
+      : email;
 
   const avatarUrl = parseSafeAvatarUrl(user.user_metadata?.avatar_url);
 

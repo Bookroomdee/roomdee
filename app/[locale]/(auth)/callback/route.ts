@@ -41,6 +41,7 @@ export async function GET(
 
   // ── 1. Handle OAuth provider error (e.g. user cancelled Google sign-in) ──
   if (error) {
+    logger.warn({ oauthError: error, locale }, "callback: OAuth provider returned error");
     return NextResponse.redirect(loginUrl);
   }
 
