@@ -1057,6 +1057,45 @@ The original plan used a client component that exchanged the PKCE code client-si
 
 ---
 
+## Post-Implementation Fixes (discovered during testing)
+
+Changes applied after the original tasks were completed, based on security review and manual testing.
+
+### Fix A: Google avatar hostname — `next.config.ts` + CSP (committed with Task 6)
+
+**Why:** `next/image` blocks external hostnames not listed in `remotePatterns`. Google profile photos are served from `lh3.googleusercontent.com` — visiting `/settings` after Google OAuth caused a 500.
+
+**Changes:**
+
+- `next.config.ts` — added `{ protocol: "https", hostname: "lh3.googleusercontent.com" }` to `remotePatterns`
+- `next.config.ts` CSP `img-src` — added `https://lh3.googleusercontent.com`
+
+### Fix B: Avatar sync `try/catch` — `provision-oauth-user.ts` (committed with Task 6)
+
+**Why:** The `db.update()` for avatar sync had no error handling. A transient DB error during avatar sync would throw uncaught, causing a returning user's login to fail with a 500 even though they were authenticated. Avatar is cosmetic — a failed sync must not block login.
+
+**Change:** Wrapped `db.update(users).set({ avatarUrl })` in `try/catch`, logs error as non-fatal and still returns `{ success: true }`.
+
+### Fix C: Deprecated Zod `.startsWith()` → `.regex()` (committed with Task 6)
+
+**Change:** `avatarUrlSchema` in `provision-oauth-user.ts` — `.startsWith("https://")` replaced with `.regex(/^https:\/\//)`.
+
+---
+
+## Known Issues — Deferred (pre-launch backlog)
+
+These were identified during security review but are non-blocking for current development:
+
+| #   | Issue                                                                                                                                                | File                            | Priority   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------- |
+| D1  | `provisionOAuthUser` — no `.onConflictDoNothing()` on `users`/`userRoles` insert — concurrent double-login can leave `userRoles` row missing         | `provision-oauth-user.ts:67-79` | Pre-launch |
+| D2  | `deleteAccount` — cookie clearing loop not in `try/catch` — if it throws after `deleteUser` succeeds, client sees "retry" on already-deleted account | `deleteAccount.ts:49-54`        | Pre-launch |
+| D3  | `deleteAccount` — logs `email` after deletion (PDPA/GDPR: right to erasure violated in logs)                                                         | `deleteAccount.ts:56`           | Pre-launch |
+| D4  | `logout` — `signOut()` error not checked — session cookies may persist if Supabase API is down                                                       | `logout.ts:11`                  | Pre-launch |
+| D5  | `OAuthButton` — `next` prop not validated at source before embedding in `redirectTo`                                                                 | `OAuthButton.tsx:21`            | Pre-launch |
+
+---
+
 ## Acceptance Criteria Verification
 
 | Criterion                                                        | Covered by                                                                                               |
