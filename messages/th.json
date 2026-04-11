@@ -126,6 +126,34 @@
     "bookings": "การจองทั้งหมด",
     "finance": "การเงิน"
   },
+  "bookings": {
+    "title": "การจองของฉัน",
+    "empty": {
+      "heading": "ยังไม่มีการจอง",
+      "description": "ประวัติการจองของคุณจะปรากฏที่นี่เมื่อคุณทำการจอง",
+      "cta": "ค้นหาที่พัก"
+    },
+    "card": {
+      "noImage": "ไม่มีรูปภาพ",
+      "checkIn": "เช็คอิน",
+      "checkOut": "เช็คเอาท์",
+      "ariaLabel": "ดูการจองของ {property}"
+    },
+    "pagination": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
+      "pageOf": "หน้า {page} จาก {total}"
+    },
+    "status": {
+      "pending_approval": "รอการอนุมัติ",
+      "pending_payment": "รอการชำระเงิน",
+      "confirmed": "ยืนยันแล้ว",
+      "checked_in": "เช็คอินแล้ว",
+      "completed": "เสร็จสิ้น",
+      "cancelled": "ยกเลิกแล้ว",
+      "rejected": "ถูกปฏิเสธ"
+    }
+  },
   "settings": {
     "title": "ตั้งค่า",
     "subtitle": "จัดการบัญชีและการตั้งค่าของคุณ",

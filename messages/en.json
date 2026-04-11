@@ -126,6 +126,34 @@
     "bookings": "All Bookings",
     "finance": "Finance"
   },
+  "bookings": {
+    "title": "My Bookings",
+    "empty": {
+      "heading": "No bookings yet",
+      "description": "Your booking history will appear here once you make a reservation.",
+      "cta": "Browse properties"
+    },
+    "card": {
+      "noImage": "No image",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "ariaLabel": "View booking for {property}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {total}"
+    },
+    "status": {
+      "pending_approval": "Pending Approval",
+      "pending_payment": "Pending Payment",
+      "confirmed": "Confirmed",
+      "checked_in": "Checked In",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    }
+  },
   "settings": {
     "title": "Settings",
     "subtitle": "Manage your account and preferences",
