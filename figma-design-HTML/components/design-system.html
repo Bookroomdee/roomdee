@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RoomDee — Design System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#faf8ff",
+            "surface-container-low": "#f4f3fa",
+            "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee",
+            "surface-container-highest": "#e2e2e9",
+            "surface-container-lowest": "#ffffff",
+            "surface-dim": "#dad9e0",
+            "on-surface": "#1a1b20",
+            "on-surface-variant": "#434651",
+            "outline": "#747782",
+            "outline-variant": "#c4c6d3",
+            "primary": "#002155",
+            "primary-container": "#003580",
+            "primary-fixed": "#d9e2ff",
+            "primary-fixed-dim": "#b0c6ff",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "on-primary-fixed": "#001945",
+            "on-primary-fixed-variant": "#1a438e",
+            "inverse-primary": "#b0c6ff",
+            "secondary": "#8c5000",
+            "secondary-container": "#fe9400",
+            "secondary-fixed": "#ffdcbf",
+            "secondary-fixed-dim": "#ffb874",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#633700",
+            "on-secondary-fixed": "#2d1600",
+            "on-secondary-fixed-variant": "#6a3b00",
+            "tertiary": "#002927",
+            "tertiary-container": "#00413d",
+            "tertiary-fixed": "#7ef6ec",
+            "tertiary-fixed-dim": "#5fd9d0",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#31b5ac",
+            "on-tertiary-fixed": "#00201e",
+            "on-tertiary-fixed-variant": "#00504c",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-tint": "#375ca8",
+            "inverse-surface": "#2f3036",
+            "inverse-on-surface": "#f1f0f7",
+            "background": "#faf8ff",
+            "on-background": "#1a1b20",
+          },
+          fontFamily: {
+            "headline": ["Manrope", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f4f3fa; }
+    .font-headline { font-family: 'Manrope', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .section-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #747782; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #e2e2e9; }
+    .label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-top: 8px; }
+    .card { background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,33,85,0.06); }
+  </style>
+</head>
+<body class="p-10" style="min-width:1400px;">
+
+  <!-- Header -->
+  <div class="mb-12">
+    <div class="flex items-center gap-4 mb-3">
+      <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:28px;color:#002155;letter-spacing:-0.04em;">RoomDee</span>
+      <span style="background:#fe9400;color:#633700;font-size:10px;font-weight:700;letter-spacing:0.1em;padding:3px 10px;border-radius:999px;">DESIGN SYSTEM v1.0</span>
+    </div>
+    <p style="color:#747782;font-size:13px;">Material Design 3 · Tailwind CSS · Manrope + Inter · Material Symbols · For Figma via HTML-to-Design plugin</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 1: COLOR PALETTE -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">1 · Color Palette</div>
+
+    <!-- Primary -->
+    <p class="label mb-3">Primary — Navy Blue (Brand)</p>
+    <div class="flex gap-3 mb-6 flex-wrap">
+      <div>
+        <div style="width:80px;height:80px;background:#001945;border-radius:10px;"></div>
+        <div class="label">on-primary-fixed</div>
+        <div style="font-size:10px;color:#434651;">#001945</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#002155;border-radius:10px;"></div>
+        <div class="label">primary</div>
+        <div style="font-size:10px;color:#434651;">#002155</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#003580;border-radius:10px;"></div>
+        <div class="label">primary-container</div>
+        <div style="font-size:10px;color:#434651;">#003580</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#1a438e;border-radius:10px;"></div>
+        <div class="label">on-primary-fixed-variant</div>
+        <div style="font-size:10px;color:#434651;">#1a438e</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#375ca8;border-radius:10px;"></div>
+        <div class="label">surface-tint</div>
+        <div style="font-size:10px;color:#434651;">#375ca8</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#7fa1f2;border-radius:10px;"></div>
+        <div class="label">on-primary-container</div>
+        <div style="font-size:10px;color:#434651;">#7fa1f2</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#b0c6ff;border-radius:10px;"></div>
+        <div class="label">primary-fixed-dim / inverse-primary</div>
+        <div style="font-size:10px;color:#434651;">#b0c6ff</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#d9e2ff;border-radius:10px;"></div>
+        <div class="label">primary-fixed</div>
+        <div style="font-size:10px;color:#434651;">#d9e2ff</div>
+      </div>
+    </div>
+
+    <!-- Secondary -->
+    <p class="label mb-3">Secondary — Amber (CTA / Accent)</p>
+    <div class="flex gap-3 mb-6 flex-wrap">
+      <div>
+        <div style="width:80px;height:80px;background:#2d1600;border-radius:10px;"></div>
+        <div class="label">on-secondary-fixed</div>
+        <div style="font-size:10px;color:#434651;">#2d1600</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#633700;border-radius:10px;"></div>
+        <div class="label">on-secondary-container</div>
+        <div style="font-size:10px;color:#434651;">#633700</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#8c5000;border-radius:10px;"></div>
+        <div class="label">secondary</div>
+        <div style="font-size:10px;color:#434651;">#8c5000</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#fe9400;border-radius:10px;"></div>
+        <div class="label">secondary-container ★ CTA</div>
+        <div style="font-size:10px;color:#434651;">#fe9400</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#ffb874;border-radius:10px;"></div>
+        <div class="label">secondary-fixed-dim</div>
+        <div style="font-size:10px;color:#434651;">#ffb874</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#ffdcbf;border-radius:10px;"></div>
+        <div class="label">secondary-fixed</div>
+        <div style="font-size:10px;color:#434651;">#ffdcbf</div>
+      </div>
+    </div>
+
+    <!-- Tertiary -->
+    <p class="label mb-3">Tertiary — Teal (Host Theme)</p>
+    <div class="flex gap-3 mb-6 flex-wrap">
+      <div>
+        <div style="width:80px;height:80px;background:#002927;border-radius:10px;"></div>
+        <div class="label">tertiary</div>
+        <div style="font-size:10px;color:#434651;">#002927</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#00413d;border-radius:10px;"></div>
+        <div class="label">tertiary-container</div>
+        <div style="font-size:10px;color:#434651;">#00413d</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#00504c;border-radius:10px;"></div>
+        <div class="label">on-tertiary-fixed-variant</div>
+        <div style="font-size:10px;color:#434651;">#00504c</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#31b5ac;border-radius:10px;"></div>
+        <div class="label">on-tertiary-container</div>
+        <div style="font-size:10px;color:#434651;">#31b5ac</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#5fd9d0;border-radius:10px;"></div>
+        <div class="label">tertiary-fixed-dim</div>
+        <div style="font-size:10px;color:#434651;">#5fd9d0</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#7ef6ec;border-radius:10px;"></div>
+        <div class="label">tertiary-fixed</div>
+        <div style="font-size:10px;color:#434651;">#7ef6ec</div>
+      </div>
+    </div>
+
+    <!-- Surface -->
+    <p class="label mb-3">Surface — Background Scale</p>
+    <div class="flex gap-3 mb-6 flex-wrap">
+      <div>
+        <div style="width:80px;height:80px;background:#ffffff;border-radius:10px;border:1px solid #e2e2e9;"></div>
+        <div class="label">surface-container-lowest</div>
+        <div style="font-size:10px;color:#434651;">#ffffff</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#faf8ff;border-radius:10px;border:1px solid #e2e2e9;"></div>
+        <div class="label">surface / background</div>
+        <div style="font-size:10px;color:#434651;">#faf8ff</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#f4f3fa;border-radius:10px;"></div>
+        <div class="label">surface-container-low</div>
+        <div style="font-size:10px;color:#434651;">#f4f3fa</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#eeedf4;border-radius:10px;"></div>
+        <div class="label">surface-container</div>
+        <div style="font-size:10px;color:#434651;">#eeedf4</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#e8e7ee;border-radius:10px;"></div>
+        <div class="label">surface-container-high</div>
+        <div style="font-size:10px;color:#434651;">#e8e7ee</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#e2e2e9;border-radius:10px;"></div>
+        <div class="label">surface-container-highest</div>
+        <div style="font-size:10px;color:#434651;">#e2e2e9</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#dad9e0;border-radius:10px;"></div>
+        <div class="label">surface-dim</div>
+        <div style="font-size:10px;color:#434651;">#dad9e0</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#2f3036;border-radius:10px;"></div>
+        <div class="label">inverse-surface</div>
+        <div style="font-size:10px;color:#434651;">#2f3036</div>
+      </div>
+    </div>
+
+    <!-- Text + Error -->
+    <p class="label mb-3">Text / Outline / Error</p>
+    <div class="flex gap-3 flex-wrap">
+      <div>
+        <div style="width:80px;height:80px;background:#1a1b20;border-radius:10px;"></div>
+        <div class="label">on-surface</div>
+        <div style="font-size:10px;color:#434651;">#1a1b20</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#434651;border-radius:10px;"></div>
+        <div class="label">on-surface-variant</div>
+        <div style="font-size:10px;color:#434651;">#434651</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#747782;border-radius:10px;"></div>
+        <div class="label">outline</div>
+        <div style="font-size:10px;color:#434651;">#747782</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#c4c6d3;border-radius:10px;"></div>
+        <div class="label">outline-variant</div>
+        <div style="font-size:10px;color:#434651;">#c4c6d3</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#ba1a1a;border-radius:10px;"></div>
+        <div class="label">error</div>
+        <div style="font-size:10px;color:#434651;">#ba1a1a</div>
+      </div>
+      <div>
+        <div style="width:80px;height:80px;background:#ffdad6;border-radius:10px;"></div>
+        <div class="label">error-container</div>
+        <div style="font-size:10px;color:#434651;">#ffdad6</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 2: TYPOGRAPHY -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">2 · Typography Scale</div>
+
+    <div class="grid grid-cols-2 gap-12">
+      <div>
+        <p class="label mb-4">Headline Font — Manrope</p>
+        <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:48px;color:#002155;line-height:1.1;letter-spacing:-0.04em;margin-bottom:4px;">Display / Hero</div>
+        <div class="label">Manrope 800 · 48px · tracking -0.04em · color: primary</div>
+
+        <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:36px;color:#1a1b20;line-height:1.15;letter-spacing:-0.03em;margin-top:20px;margin-bottom:4px;">Heading 1</div>
+        <div class="label">Manrope 800 · 36px · tracking -0.03em</div>
+
+        <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:28px;color:#1a1b20;line-height:1.2;letter-spacing:-0.02em;margin-top:16px;margin-bottom:4px;">Heading 2</div>
+        <div class="label">Manrope 700 · 28px · tracking -0.02em</div>
+
+        <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:22px;color:#1a1b20;line-height:1.3;letter-spacing:-0.01em;margin-top:14px;margin-bottom:4px;">Heading 3</div>
+        <div class="label">Manrope 700 · 22px · tracking -0.01em</div>
+
+        <div style="font-family:'Manrope',sans-serif;font-weight:600;font-size:18px;color:#1a1b20;line-height:1.4;margin-top:12px;margin-bottom:4px;">Heading 4</div>
+        <div class="label">Manrope 600 · 18px</div>
+
+        <div style="font-family:'Manrope',sans-serif;font-weight:600;font-size:15px;color:#1a1b20;line-height:1.5;margin-top:10px;margin-bottom:4px;">Heading 5 / Card Title</div>
+        <div class="label">Manrope 600 · 15px</div>
+      </div>
+
+      <div>
+        <p class="label mb-4">Body Font — Inter</p>
+        <div style="font-family:'Inter',sans-serif;font-weight:400;font-size:16px;color:#1a1b20;line-height:1.6;margin-bottom:4px;">Body Large — The quick brown fox jumps over the lazy dog. RoomDee is a property booking marketplace for Thailand.</div>
+        <div class="label">Inter 400 · 16px · line-height 1.6</div>
+
+        <div style="font-family:'Inter',sans-serif;font-weight:400;font-size:14px;color:#434651;line-height:1.6;margin-top:16px;margin-bottom:4px;">Body Medium — Secondary description text, property summaries and location labels used throughout the platform.</div>
+        <div class="label">Inter 400 · 14px · color: on-surface-variant</div>
+
+        <div style="font-family:'Inter',sans-serif;font-weight:400;font-size:12px;color:#747782;line-height:1.6;margin-top:14px;margin-bottom:4px;">Body Small — Supporting text, captions, timestamps, and helper messages shown below inputs.</div>
+        <div class="label">Inter 400 · 12px · color: outline</div>
+
+        <div style="font-family:'Inter',sans-serif;font-weight:500;font-size:14px;color:#002155;line-height:1.4;margin-top:14px;margin-bottom:4px;">Label Medium — Navigation links, button text, form labels</div>
+        <div class="label">Inter 500 · 14px · color: primary</div>
+
+        <div style="font-family:'Inter',sans-serif;font-weight:600;font-size:12px;color:#1a1b20;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;margin-top:12px;margin-bottom:4px;">LABEL SMALL · UPPERCASE</div>
+        <div class="label">Inter 600 · 12px · tracking 0.08em · uppercase</div>
+
+        <div style="font-family:'Inter',sans-serif;font-weight:600;font-size:10px;color:#747782;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;margin-top:10px;margin-bottom:4px;">OVERLINE · TINY UPPERCASE LABEL</div>
+        <div class="label">Inter 600 · 10px · tracking 0.12em · uppercase</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 3: SPACING & RADIUS -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">3 · Spacing Scale & Border Radius</div>
+
+    <div class="grid grid-cols-2 gap-12">
+      <div>
+        <p class="label mb-4">Spacing (base unit = 4px)</p>
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-4">
+            <div style="width:4px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">4px — xs · tight gaps, icon padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:8px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">8px — sm · inner component gaps</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:12px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">12px — sm+ · badge padding, chip padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:16px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">16px — md · card internal gap, input padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:24px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">24px — lg · section gaps, card padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:32px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">32px — xl · card padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:48px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">48px — 2xl · section top/bottom padding</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:80px;height:20px;background:#002155;border-radius:2px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">80px — hero · large section padding</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="label mb-4">Border Radius</p>
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:4px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">4px (sm) — input tags, tiny chips</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:8px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">8px — buttons, inputs, form fields</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:12px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">12px (xl) — cards, dropdowns, modals</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:16px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">16px (2xl) — large cards, panels</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:24px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">24px (3xl) — hero sections, CTA blocks</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="width:60px;height:36px;background:#002155;border-radius:9999px;"></div>
+            <span style="font-size:12px;color:#434651;font-family:'Inter';">9999px (full) — pills, avatars, toggles</span>
+          </div>
+        </div>
+
+        <p class="label mb-4 mt-8">Box Shadows</p>
+        <div class="flex flex-col gap-4">
+          <div>
+            <div style="width:200px;height:48px;background:white;border-radius:8px;box-shadow:0 1px 4px rgba(0,33,85,0.06);display:flex;align-items:center;justify-content:center;font-size:12px;color:#434651;">Elevation 1 — Cards</div>
+            <div class="label">0 1px 4px rgba(0,33,85,0.06)</div>
+          </div>
+          <div>
+            <div style="width:200px;height:48px;background:white;border-radius:8px;box-shadow:0 4px 16px rgba(0,33,85,0.08);display:flex;align-items:center;justify-content:center;font-size:12px;color:#434651;">Elevation 2 — Dropdowns</div>
+            <div class="label">0 4px 16px rgba(0,33,85,0.08)</div>
+          </div>
+          <div>
+            <div style="width:200px;height:48px;background:white;border-radius:8px;box-shadow:0 12px 32px rgba(0,33,85,0.10);display:flex;align-items:center;justify-content:center;font-size:12px;color:#434651;">Elevation 3 — Navbar / Search</div>
+            <div class="label">0 12px 32px rgba(0,33,85,0.10)</div>
+          </div>
+          <div>
+            <div style="width:200px;height:48px;background:white;border-radius:8px;box-shadow:0 24px 48px rgba(0,33,85,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;color:#434651;">Elevation 4 — Modals</div>
+            <div class="label">0 24px 48px rgba(0,33,85,0.15)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 4: ICON LIBRARY SAMPLES -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">4 · Material Symbols — Icon Samples</div>
+    <p style="font-size:12px;color:#747782;margin-bottom:16px;">Font: Material Symbols Outlined · Default FILL=0 · Filled state: FILL=1 (style attribute)</p>
+
+    <div class="grid grid-cols-2 gap-8">
+      <div>
+        <p class="label mb-3">Navigation & UI</p>
+        <div style="display:flex;flex-wrap:wrap;gap:20px;">
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">home</span>
+            <div class="label">home</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">search</span>
+            <div class="label">search</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">notifications</span>
+            <div class="label">notifications</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">account_circle</span>
+            <div class="label">account_circle</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">settings</span>
+            <div class="label">settings</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">menu</span>
+            <div class="label">menu</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">close</span>
+            <div class="label">close</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">arrow_forward</span>
+            <div class="label">arrow_forward</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">chevron_right</span>
+            <div class="label">chevron_right</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">tune</span>
+            <div class="label">tune</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">language</span>
+            <div class="label">language</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">translate</span>
+            <div class="label">translate</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="label mb-3">Property & Booking</p>
+        <div style="display:flex;flex-wrap:wrap;gap:20px;">
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">location_on</span>
+            <div class="label">location_on</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">calendar_today</span>
+            <div class="label">calendar_today</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">star</span>
+            <div class="label">star (outline)</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#fe9400;font-variation-settings:'FILL' 1;">star</span>
+            <div class="label">star (filled)</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">favorite</span>
+            <div class="label">favorite</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#ba1a1a;font-variation-settings:'FILL' 1;">favorite</span>
+            <div class="label">favorite (filled)</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">apartment</span>
+            <div class="label">apartment</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">house</span>
+            <div class="label">house</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">pool</span>
+            <div class="label">pool</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">bed</span>
+            <div class="label">bed</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">people</span>
+            <div class="label">people</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">credit_card</span>
+            <div class="label">credit_card</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">qr_code</span>
+            <div class="label">qr_code</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#00413d;">check_circle</span>
+            <div class="label">check_circle</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#ba1a1a;">cancel</span>
+            <div class="label">cancel</div>
+          </div>
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#002155;">share</span>
+            <div class="label">share</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SECTION 5: BRAND USAGE -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">5 · Brand Usage — Logo & Name</div>
+    <div class="flex gap-12 flex-wrap items-start">
+      <div>
+        <p class="label mb-3">On Light Background</p>
+        <div style="background:#faf8ff;padding:24px 32px;border-radius:12px;border:1px solid #e2e2e9;">
+          <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#002155;letter-spacing:-0.04em;">RoomDee</span>
+        </div>
+        <div class="label">Manrope 800 · #002155 · tracking -0.04em</div>
+      </div>
+      <div>
+        <p class="label mb-3">On Dark / Primary Background</p>
+        <div style="background:#002155;padding:24px 32px;border-radius:12px;">
+          <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#ffffff;letter-spacing:-0.04em;">RoomDee</span>
+        </div>
+        <div class="label">Manrope 800 · #ffffff</div>
+      </div>
+      <div>
+        <p class="label mb-3">Large / Hero Size</p>
+        <div style="background:#faf8ff;padding:24px 32px;border-radius:12px;border:1px solid #e2e2e9;">
+          <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:40px;color:#002155;letter-spacing:-0.05em;">RoomDee</span>
+        </div>
+        <div class="label">Manrope 800 · 40px · tracking -0.05em</div>
+      </div>
+      <div>
+        <p class="label mb-3">With Tagline</p>
+        <div style="background:#faf8ff;padding:24px 32px;border-radius:12px;border:1px solid #e2e2e9;">
+          <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#002155;letter-spacing:-0.04em;display:block;">RoomDee</span>
+          <span style="font-family:'Inter',sans-serif;font-weight:400;font-size:12px;color:#747782;letter-spacing:0.06em;text-transform:uppercase;">ห้องดี · Find Your Perfect Stay</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

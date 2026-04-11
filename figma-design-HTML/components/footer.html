@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RoomDee — Footer Component</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f4f3fa; padding: 40px; min-width: 1200px; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; line-height: 1; }
+    .section-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #747782; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #e2e2e9; }
+    .label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-top: 8px; display: block; }
+    .card { background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,33,85,0.06); }
+    .footer-link { font-family: 'Inter', sans-serif; font-size: 14px; color: #434651; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.15s; }
+    .footer-link:hover { color: #002155; }
+  </style>
+</head>
+<body>
+
+  <div style="margin-bottom:32px;">
+    <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:22px;color:#002155;letter-spacing:-0.03em;">RoomDee · Footer</div>
+    <p style="color:#747782;font-size:13px;margin-top:4px;">Full footer with 4-column grid + minimal variant</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- FULL FOOTER -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">Full Footer — 4-Column Grid</div>
+    <span class="label" style="margin-bottom:16px;">Used on all pages. Background: #f4f3fa (surface-container-low)</span>
+
+    <div style="background:#f4f3fa;border-radius:16px;overflow:hidden;">
+      <!-- Main footer content -->
+      <div style="padding:64px 64px 40px;border-bottom:1px solid #e2e2e9;">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;">
+
+          <!-- Brand column -->
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#002155;letter-spacing:-0.04em;margin-bottom:4px;">RoomDee</div>
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#747782;margin-bottom:16px;">ห้องดี · Find Your Perfect Stay</div>
+            <p style="font-size:14px;color:#747782;line-height:1.7;max-width:280px;margin-bottom:24px;">
+              Thailand's property booking marketplace for hotels, condos, villas, and rental homes. Short-term or long-term — find your perfect stay with RoomDee.
+            </p>
+            <!-- Social links -->
+            <div style="display:flex;gap:12px;">
+              <a href="#" style="width:40px;height:40px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,33,85,0.06);text-decoration:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#002155"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              </a>
+              <a href="#" style="width:40px;height:40px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,33,85,0.06);text-decoration:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#002155"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </a>
+              <a href="#" style="width:40px;height:40px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,33,85,0.06);text-decoration:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#002155"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V9.41a8.16 8.16 0 004.77 1.52V7.48a4.85 4.85 0 01-1-.79z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Explore column -->
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#1a1b20;letter-spacing:-0.01em;margin-bottom:16px;">Explore</div>
+            <a class="footer-link" href="/en/search">Find a Stay</a>
+            <a class="footer-link" href="/en/search?category=hotel">Hotels</a>
+            <a class="footer-link" href="/en/search?category=condo">Condos</a>
+            <a class="footer-link" href="/en/search?category=villa">Villas</a>
+            <a class="footer-link" href="/en/search?category=house">Houses</a>
+            <a class="footer-link" href="/en/search?type=long-term">Long-term Rentals</a>
+          </div>
+
+          <!-- Host column -->
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#1a1b20;letter-spacing:-0.01em;margin-bottom:16px;">Hosting</div>
+            <a class="footer-link" href="/en/account/become-host">Become a Host</a>
+            <a class="footer-link" href="/en/host/dashboard">Host Dashboard</a>
+            <a class="footer-link" href="#">Hosting Resources</a>
+            <a class="footer-link" href="#">Host Community</a>
+            <a class="footer-link" href="#">Responsible Hosting</a>
+          </div>
+
+          <!-- Support column -->
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#1a1b20;letter-spacing:-0.01em;margin-bottom:16px;">Support</div>
+            <a class="footer-link" href="#">Help Center</a>
+            <a class="footer-link" href="#">Cancellation Policy</a>
+            <a class="footer-link" href="#">Safety Information</a>
+            <a class="footer-link" href="#">Contact Us</a>
+            <div style="margin-top:16px;">
+              <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;color:#1a1b20;letter-spacing:-0.01em;margin-bottom:12px;">Download App</div>
+              <div style="display:inline-flex;align-items:center;gap:6px;background:#002155;color:white;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:16px;color:white;">phone_iphone</span>
+                iOS App
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;background:#002155;color:white;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:16px;color:white;">android</span>
+                Android App
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div style="padding:24px 64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:#747782;">© 2026 RoomDee Co., Ltd. All rights reserved.</span>
+          <a href="/en/privacy" style="font-size:13px;color:#747782;text-decoration:none;">Privacy Policy</a>
+          <a href="/en/terms" style="font-size:13px;color:#747782;text-decoration:none;">Terms of Service</a>
+          <a href="/en/cookies" style="font-size:13px;color:#747782;text-decoration:none;">Cookie Settings</a>
+        </div>
+        <!-- Language & Currency -->
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:16px;color:#747782;">language</span>
+            <span style="font-size:13px;color:#747782;">ภาษาไทย / English</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:#747782;">expand_more</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <span style="font-size:13px;color:#747782;">฿ THB</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:#747782;">expand_more</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="label">full footer — background: #f4f3fa</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- MINIMAL FOOTER (Auth pages, checkout) -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">Minimal Footer — Auth Pages & Checkout</div>
+
+    <div style="background:#faf8ff;border-radius:12px;overflow:hidden;border:1px solid #e2e2e9;">
+      <div style="padding:24px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <span style="font-family:'Manrope',sans-serif;font-weight:800;font-size:16px;color:#002155;letter-spacing:-0.03em;">RoomDee</span>
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+          <a href="/en/privacy" style="font-size:12px;color:#747782;text-decoration:none;">Privacy</a>
+          <a href="/en/terms" style="font-size:12px;color:#747782;text-decoration:none;">Terms</a>
+          <a href="#" style="font-size:12px;color:#747782;text-decoration:none;">Help</a>
+          <span style="font-size:12px;color:#c4c6d3;">© 2026 RoomDee</span>
+        </div>
+      </div>
+    </div>
+    <span class="label">minimal footer — used on: login, register, forgot-password, checkout, payment</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- HOST DASHBOARD FOOTER (Dark) -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">Dark Footer — Optional Variant</div>
+
+    <div style="background:#1a1b20;border-radius:16px;overflow:hidden;">
+      <div style="padding:48px 64px 32px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;">
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:white;letter-spacing:-0.04em;margin-bottom:4px;">RoomDee</div>
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px;">ห้องดี · Find Your Perfect Stay</div>
+            <p style="font-size:14px;color:rgba(255,255,255,0.5);line-height:1.7;max-width:280px;">Thailand's property booking marketplace for hotels, condos, villas, and rental homes.</p>
+          </div>
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:rgba(255,255,255,0.9);margin-bottom:14px;">Explore</div>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Find a Stay</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Hotels</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Condos</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Long-term</a>
+          </div>
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:rgba(255,255,255,0.9);margin-bottom:14px;">Hosting</div>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Become a Host</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Host Dashboard</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Community</a>
+          </div>
+          <div>
+            <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:rgba(255,255,255,0.9);margin-bottom:14px;">Support</div>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Help Center</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:10px;">Contact Us</a>
+            <a href="#" style="display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Safety Info</a>
+          </div>
+        </div>
+      </div>
+      <div style="padding:20px 64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <span style="font-size:12px;color:rgba(255,255,255,0.3);">© 2026 RoomDee Co., Ltd. · Privacy · Terms · Cookies</span>
+        <div style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:14px;color:rgba(255,255,255,0.4);">language</span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.4);">ภาษาไทย / English · ฿ THB</span>
+        </div>
+      </div>
+    </div>
+    <span class="label">dark footer — optional variant for homepage or landing pages</span>
+  </div>
+
+</body>
+</html>

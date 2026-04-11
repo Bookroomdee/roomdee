@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RoomDee — Inputs Component</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f4f3fa; padding: 40px; min-width: 1200px; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; line-height: 1; }
+    .section-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #747782; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #e2e2e9; }
+    .label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-top: 8px; display: block; }
+    .field-label { font-size: 13px; font-weight: 600; color: #1a1b20; margin-bottom: 6px; display: block; }
+    .helper-text { font-size: 11px; color: #747782; margin-top: 5px; }
+    .error-text { font-size: 11px; color: #ba1a1a; margin-top: 5px; }
+    .card { background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,33,85,0.06); }
+    .row { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+    .input-wrap { display: flex; flex-direction: column; min-width: 240px; }
+    /* Base input style */
+    .inp { width: 100%; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #1a1b20; background: #e2e2e9; border: 2px solid transparent; border-radius: 8px; padding: 12px 16px; outline: none; transition: all 0.15s; }
+    .inp::placeholder { color: #747782; font-weight: 400; }
+    .inp-focused { background: #ffffff; border-color: #002155; }
+    .inp-error { background: #ffffff; border-color: #ba1a1a; }
+    .inp-disabled { background: #f4f3fa; color: #c4c6d3; cursor: not-allowed; }
+    .inp-success { background: #ffffff; border-color: #00413d; }
+    /* Input with icon */
+    .inp-icon-wrap { position: relative; }
+    .inp-icon-wrap .inp { padding-left: 44px; }
+    .inp-icon-wrap .icon-left { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #747782; font-size: 20px; }
+    .inp-icon-wrap .icon-right { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #747782; font-size: 20px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div style="margin-bottom:32px;">
+    <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:22px;color:#002155;letter-spacing:-0.03em;">RoomDee · Inputs</div>
+    <p style="color:#747782;font-size:13px;margin-top:4px;">All input field variants, states, and configurations</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 1. TEXT INPUT -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">1 · Text Input — All States</div>
+
+    <div class="row">
+      <!-- Default -->
+      <div class="input-wrap">
+        <span class="field-label">Full Name</span>
+        <input class="inp" type="text" placeholder="Enter your full name"/>
+        <span class="helper-text">Used for your booking and host profile</span>
+        <span class="label">default (unfocused)</span>
+      </div>
+
+      <!-- Focused -->
+      <div class="input-wrap">
+        <span class="field-label">Email Address</span>
+        <input class="inp inp-focused" type="email" value="poom@roomdee.com"/>
+        <span class="helper-text">We'll send your booking confirmation here</span>
+        <span class="label">focused (value entered)</span>
+      </div>
+
+      <!-- Error -->
+      <div class="input-wrap">
+        <span class="field-label">Email Address <span style="color:#ba1a1a;">*</span></span>
+        <input class="inp inp-error" type="email" value="poom@invalid"/>
+        <span class="error-text">⚠ Please enter a valid email address</span>
+        <span class="label">error state</span>
+      </div>
+
+      <!-- Disabled -->
+      <div class="input-wrap">
+        <span class="field-label" style="color:#c4c6d3;">Username</span>
+        <input class="inp inp-disabled" type="text" value="poom_roomdee" disabled/>
+        <span class="helper-text">Cannot be changed after registration</span>
+        <span class="label">disabled</span>
+      </div>
+
+      <!-- Success -->
+      <div class="input-wrap">
+        <span class="field-label">Phone Number</span>
+        <div class="inp-icon-wrap">
+          <input class="inp inp-success" type="tel" value="+66 81 234 5678" style="padding-right:44px;"/>
+          <span class="material-symbols-outlined icon-right" style="color:#00413d;font-variation-settings:'FILL' 1;">check_circle</span>
+        </div>
+        <span style="font-size:11px;color:#00413d;margin-top:5px;">✓ Verified</span>
+        <span class="label">success / verified</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 2. INPUT WITH ICONS -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">2 · Inputs with Icons</div>
+
+    <div class="row">
+      <!-- Search Input -->
+      <div class="input-wrap" style="min-width:280px;">
+        <span class="field-label">Search</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left">search</span>
+          <input class="inp" type="text" placeholder="Search properties, locations..."/>
+          <span class="material-symbols-outlined icon-right" style="color:#c4c6d3;">close</span>
+        </div>
+        <span class="label">search input</span>
+      </div>
+
+      <!-- Location Input -->
+      <div class="input-wrap" style="min-width:280px;">
+        <span class="field-label">Location</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left" style="color:#002155;">location_on</span>
+          <input class="inp" type="text" placeholder="City, area, or property name"/>
+        </div>
+        <span class="label">location picker</span>
+      </div>
+
+      <!-- Password -->
+      <div class="input-wrap" style="min-width:260px;">
+        <span class="field-label">Password</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left">lock</span>
+          <input class="inp" type="password" value="mypassword123" style="padding-right:44px;"/>
+          <span class="material-symbols-outlined icon-right">visibility</span>
+        </div>
+        <span class="helper-text">At least 8 characters</span>
+        <span class="label">password (hidden)</span>
+      </div>
+
+      <!-- Password Revealed -->
+      <div class="input-wrap" style="min-width:260px;">
+        <span class="field-label">Password</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left">lock_open</span>
+          <input class="inp inp-focused" type="text" value="mypassword123" style="padding-right:44px;"/>
+          <span class="material-symbols-outlined icon-right" style="color:#002155;">visibility_off</span>
+        </div>
+        <span class="label">password (revealed)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 3. SEARCH BAR (Hero Component) -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">3 · Hero Search Bar (Composite)</div>
+    <p style="font-size:12px;color:#747782;margin-bottom:20px;">Main search bar used on Homepage and Search Results page</p>
+
+    <!-- Inline Search Bar -->
+    <div style="background:#faf8ff;padding:20px;border-radius:12px;margin-bottom:20px;">
+      <div style="background:white;border-radius:12px;padding:8px;box-shadow:0 12px 32px rgba(0,33,85,0.10);display:flex;align-items:center;gap:8px;">
+        <!-- Location -->
+        <div style="flex:1;padding:12px 16px;background:#e2e2e9;border-radius:8px;display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined" style="color:#002155;font-size:20px;">location_on</span>
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Location</div>
+            <div style="font-size:14px;font-weight:500;color:#1a1b20;">Bangkok, Thailand</div>
+          </div>
+        </div>
+        <!-- Date -->
+        <div style="flex:1;padding:12px 16px;background:#e2e2e9;border-radius:8px;display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined" style="color:#002155;font-size:20px;">calendar_today</span>
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Check In</div>
+            <div style="font-size:14px;font-weight:500;color:#1a1b20;">Apr 20, 2026</div>
+          </div>
+        </div>
+        <div style="flex:1;padding:12px 16px;background:#e2e2e9;border-radius:8px;display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined" style="color:#002155;font-size:20px;">calendar_today</span>
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Check Out</div>
+            <div style="font-size:14px;font-weight:500;color:#747782;">Add date</div>
+          </div>
+        </div>
+        <!-- Guests -->
+        <div style="padding:12px 16px;background:#e2e2e9;border-radius:8px;display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined" style="color:#002155;font-size:20px;">people</span>
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Guests</div>
+            <div style="font-size:14px;font-weight:500;color:#1a1b20;">2 guests</div>
+          </div>
+        </div>
+        <!-- Toggle -->
+        <div style="display:flex;background:#e2e2e9;border-radius:9999px;padding:4px;">
+          <button style="background:#002155;color:white;border:none;border-radius:9999px;padding:8px 16px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;">Short-term</button>
+          <button style="background:transparent;color:#434651;border:none;border-radius:9999px;padding:8px 16px;font-size:12px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;">Long-term</button>
+        </div>
+        <!-- Search -->
+        <button style="background:#fe9400;color:#633700;border:none;border-radius:8px;padding:14px 24px;font-size:14px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#633700;">search</span>
+          Search
+        </button>
+      </div>
+      <span class="label">inline search bar — homepage hero</span>
+    </div>
+
+    <!-- Compact Search Bar (results page top) -->
+    <div style="background:#faf8ff;padding:20px;border-radius:12px;">
+      <div style="background:white;border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 4px 16px rgba(0,33,85,0.08);display:flex;align-items:center;gap:12px;max-width:640px;">
+        <span class="material-symbols-outlined" style="color:#002155;font-size:20px;">location_on</span>
+        <span style="font-size:14px;font-weight:500;color:#1a1b20;flex:1;">Bangkok · Apr 20–25 · 2 guests</span>
+        <button style="background:#002155;color:white;border:none;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:white;">search</span>
+          Search
+        </button>
+      </div>
+      <span class="label">compact pill search — results page top</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 4. SELECT / DROPDOWN -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">4 · Select / Dropdown</div>
+
+    <div class="row">
+      <!-- Basic Select -->
+      <div class="input-wrap">
+        <span class="field-label">Property Type</span>
+        <div style="position:relative;">
+          <select class="inp" style="appearance:none;padding-right:44px;">
+            <option value="">All Types</option>
+            <option selected>Hotel</option>
+            <option>Condo</option>
+            <option>Villa</option>
+            <option>House</option>
+          </select>
+          <span class="material-symbols-outlined" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#747782;pointer-events:none;font-size:20px;">expand_more</span>
+        </div>
+        <span class="label">select default</span>
+      </div>
+
+      <!-- Select Focused -->
+      <div class="input-wrap">
+        <span class="field-label">Sort By</span>
+        <div style="position:relative;">
+          <select class="inp inp-focused" style="appearance:none;padding-right:44px;">
+            <option>Price: Low to High</option>
+            <option selected>Recommended</option>
+            <option>Newest</option>
+            <option>Top Rated</option>
+          </select>
+          <span class="material-symbols-outlined" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#002155;pointer-events:none;font-size:20px;">expand_less</span>
+        </div>
+        <span class="label">select focused (open)</span>
+      </div>
+
+      <!-- Dropdown Menu Open State -->
+      <div class="input-wrap" style="position:relative;">
+        <span class="field-label">Location</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left" style="color:#002155;">location_on</span>
+          <input class="inp inp-focused" type="text" value="Bangkok" style="padding-right:44px;"/>
+          <span class="material-symbols-outlined icon-right" style="color:#002155;">expand_less</span>
+        </div>
+        <div style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border-radius:12px;box-shadow:0 8px 24px rgba(0,33,85,0.12);z-index:10;overflow:hidden;">
+          <div style="padding:8px 0;">
+            <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#eeedf4;">
+              <span class="material-symbols-outlined" style="color:#002155;font-size:18px;">location_on</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:#002155;">Bangkok</div>
+                <div style="font-size:11px;color:#747782;">Central Thailand</div>
+              </div>
+            </div>
+            <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <span class="material-symbols-outlined" style="color:#747782;font-size:18px;">location_on</span>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#1a1b20;">Chiang Mai</div>
+                <div style="font-size:11px;color:#747782;">Northern Thailand</div>
+              </div>
+            </div>
+            <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <span class="material-symbols-outlined" style="color:#747782;font-size:18px;">location_on</span>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#1a1b20;">Phuket</div>
+                <div style="font-size:11px;color:#747782;">Southern Thailand</div>
+              </div>
+            </div>
+            <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <span class="material-symbols-outlined" style="color:#747782;font-size:18px;">location_on</span>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#1a1b20;">Pattaya</div>
+                <div style="font-size:11px;color:#747782;">Eastern Thailand</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="label" style="margin-top:180px;">dropdown open state</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 5. TEXTAREA -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">5 · Textarea</div>
+
+    <div class="row">
+      <div class="input-wrap" style="min-width:320px;">
+        <span class="field-label">Special Requests</span>
+        <textarea class="inp" rows="4" placeholder="Any special requests for your stay? (early check-in, late checkout, dietary needs...)"></textarea>
+        <span class="helper-text">Optional · Max 500 characters</span>
+        <span class="label">textarea default</span>
+      </div>
+
+      <div class="input-wrap" style="min-width:320px;">
+        <span class="field-label">Property Description</span>
+        <textarea class="inp inp-focused" rows="4">Experience the heart of Bangkok from our beautifully appointed studio with stunning city views, fully equipped kitchen, and 24/7 concierge service.</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <span style="font-size:11px;color:#747782;">186 / 500</span>
+        </div>
+        <span class="label">textarea focused with counter</span>
+      </div>
+
+      <div class="input-wrap" style="min-width:320px;">
+        <span class="field-label">Leave a Review</span>
+        <textarea class="inp" rows="4" placeholder="Tell other guests about your experience at this property..."></textarea>
+        <span class="helper-text">Your review helps other travelers</span>
+        <span class="label">textarea with helper</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 6. DATE INPUTS -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">6 · Date Inputs & Number Inputs</div>
+
+    <div class="row">
+      <!-- Date Input -->
+      <div class="input-wrap">
+        <span class="field-label">Check-in Date</span>
+        <div class="inp-icon-wrap">
+          <span class="material-symbols-outlined icon-left" style="color:#002155;">calendar_today</span>
+          <input class="inp" type="date" value="2026-04-20" style="padding-left:44px;"/>
+        </div>
+        <span class="label">date input</span>
+      </div>
+
+      <!-- Date Range Display (read-only) -->
+      <div class="input-wrap" style="min-width:280px;">
+        <span class="field-label">Stay Duration</span>
+        <div style="display:flex;align-items:center;background:#e2e2e9;border-radius:8px;overflow:hidden;">
+          <div style="flex:1;padding:12px 16px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Check in</div>
+            <div style="font-size:14px;font-weight:600;color:#002155;">Apr 20</div>
+          </div>
+          <div style="width:1px;height:40px;background:#c4c6d3;"></div>
+          <div style="flex:1;padding:12px 16px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#747782;">Check out</div>
+            <div style="font-size:14px;font-weight:600;color:#002155;">Apr 25</div>
+          </div>
+        </div>
+        <span class="label">date range (display)</span>
+      </div>
+
+      <!-- Guest Counter -->
+      <div class="input-wrap">
+        <span class="field-label">Number of Guests</span>
+        <div style="display:flex;align-items:center;gap:0;background:#e2e2e9;border-radius:8px;overflow:hidden;width:160px;">
+          <button style="background:transparent;border:none;width:44px;height:48px;font-size:20px;color:#002155;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;">−</button>
+          <div style="flex:1;text-align:center;font-size:16px;font-weight:700;color:#002155;">2</div>
+          <button style="background:transparent;border:none;width:44px;height:48px;font-size:20px;color:#002155;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;">+</button>
+        </div>
+        <span class="label">stepper / counter</span>
+      </div>
+
+      <!-- Price Input -->
+      <div class="input-wrap">
+        <span class="field-label">Price per Night (฿)</span>
+        <div style="position:relative;">
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:#747782;">฿</span>
+          <input class="inp inp-focused" type="number" value="2500" style="padding-left:32px;"/>
+        </div>
+        <span class="helper-text">Recommended: ฿1,800–฿3,200 for this area</span>
+        <span class="label">currency input</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 7. CHECKBOX & RADIO -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">7 · Checkbox, Radio & Toggle</div>
+
+    <div class="row" style="align-items:flex-start;">
+      <!-- Checkboxes -->
+      <div>
+        <span class="field-label" style="margin-bottom:12px;">Amenities Filter</span>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:white;font-variation-settings:'FILL' 1;">check</span>
+            </div>
+            <span style="font-size:14px;color:#1a1b20;">Swimming Pool</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:white;font-variation-settings:'FILL' 1;">check</span>
+            </div>
+            <span style="font-size:14px;color:#1a1b20;">Free WiFi</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;border:2px solid #c4c6d3;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:14px;color:#1a1b20;">Parking</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;border:2px solid #c4c6d3;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:14px;color:#747782;">Air Conditioning</span>
+          </label>
+        </div>
+        <span class="label">checkboxes</span>
+      </div>
+
+      <!-- Radio Buttons -->
+      <div>
+        <span class="field-label" style="margin-bottom:12px;">Payment Method</span>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;border:2.5px solid #002155;border-radius:9999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <div style="width:10px;height:10px;background:#002155;border-radius:9999px;"></div>
+            </div>
+            <span style="font-size:14px;color:#1a1b20;">PromptPay</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;border:2.5px solid #c4c6d3;border-radius:9999px;flex-shrink:0;"></div>
+            <span style="font-size:14px;color:#1a1b20;">Credit / Debit Card</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div style="width:20px;height:20px;border:2.5px solid #c4c6d3;border-radius:9999px;flex-shrink:0;"></div>
+            <span style="font-size:14px;color:#747782;">TrueMoney Wallet</span>
+          </label>
+        </div>
+        <span class="label">radio buttons</span>
+      </div>
+
+      <!-- Toggles -->
+      <div>
+        <span class="field-label" style="margin-bottom:12px;">Notification Settings</span>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:40px;">
+            <span style="font-size:14px;color:#1a1b20;">Email notifications</span>
+            <div style="width:48px;height:28px;background:#002155;border-radius:9999px;position:relative;cursor:pointer;flex-shrink:0;">
+              <div style="width:22px;height:22px;background:white;border-radius:9999px;position:absolute;top:3px;right:3px;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:40px;">
+            <span style="font-size:14px;color:#1a1b20;">SMS alerts</span>
+            <div style="width:48px;height:28px;background:#e2e2e9;border-radius:9999px;position:relative;cursor:pointer;flex-shrink:0;">
+              <div style="width:22px;height:22px;background:white;border-radius:9999px;position:absolute;top:3px;left:3px;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:40px;">
+            <span style="font-size:14px;color:#1a1b20;">Promotional offers</span>
+            <div style="width:48px;height:28px;background:#002155;border-radius:9999px;position:relative;cursor:pointer;flex-shrink:0;">
+              <div style="width:22px;height:22px;background:white;border-radius:9999px;position:absolute;top:3px;right:3px;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></div>
+            </div>
+          </div>
+        </div>
+        <span class="label">toggle switches</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 8. FORM GROUPS (Realistic) -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="card">
+    <div class="section-title">8 · Realistic Form Groups</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+      <!-- Login Form -->
+      <div>
+        <p class="label" style="margin-bottom:16px;">Login Form</p>
+        <div style="background:#faf8ff;border-radius:16px;padding:32px;border:1px solid #e2e2e9;">
+          <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:22px;color:#002155;letter-spacing:-0.03em;margin-bottom:4px;">Welcome back</div>
+          <div style="font-size:13px;color:#747782;margin-bottom:24px;">Sign in to your RoomDee account</div>
+
+          <div style="margin-bottom:16px;">
+            <span class="field-label">Email</span>
+            <div class="inp-icon-wrap">
+              <span class="material-symbols-outlined icon-left" style="color:#747782;">mail</span>
+              <input class="inp" type="email" placeholder="you@example.com"/>
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <span class="field-label">Password</span>
+            <div class="inp-icon-wrap">
+              <span class="material-symbols-outlined icon-left" style="color:#747782;">lock</span>
+              <input class="inp" type="password" placeholder="Enter password" style="padding-right:44px;"/>
+              <span class="material-symbols-outlined icon-right">visibility</span>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:24px;">
+            <a style="font-size:12px;color:#002155;font-weight:600;text-decoration:underline;cursor:pointer;">Forgot password?</a>
+          </div>
+
+          <button style="width:100%;background:#002155;color:white;border:none;border-radius:8px;padding:14px;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;">Sign In</button>
+        </div>
+      </div>
+
+      <!-- Price Range Slider Display -->
+      <div>
+        <p class="label" style="margin-bottom:16px;">Price Range Filter</p>
+        <div style="background:#faf8ff;border-radius:16px;padding:32px;border:1px solid #e2e2e9;">
+          <div style="font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;color:#1a1b20;margin-bottom:16px;">Price per night</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:13px;color:#747782;">Min</span>
+            <span style="font-size:13px;color:#747782;">Max</span>
+          </div>
+          <div style="position:relative;height:6px;background:#e2e2e9;border-radius:999px;margin-bottom:24px;">
+            <div style="position:absolute;left:20%;right:30%;height:100%;background:#002155;border-radius:999px;"></div>
+            <div style="position:absolute;left:20%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;background:#002155;border-radius:50%;box-shadow:0 2px 6px rgba(0,33,85,0.3);cursor:pointer;"></div>
+            <div style="position:absolute;right:30%;top:50%;transform:translate(50%,-50%);width:18px;height:18px;background:#002155;border-radius:50%;box-shadow:0 2px 6px rgba(0,33,85,0.3);cursor:pointer;"></div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;">
+              <span class="field-label">Min price</span>
+              <div style="position:relative;">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#747782;">฿</span>
+                <input class="inp" type="number" value="800" style="padding-left:28px;"/>
+              </div>
+            </div>
+            <div style="flex:1;">
+              <span class="field-label">Max price</span>
+              <div style="position:relative;">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#747782;">฿</span>
+                <input class="inp" type="number" value="5000" style="padding-left:28px;"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
