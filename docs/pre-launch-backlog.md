@@ -68,3 +68,15 @@ Items that **must be resolved before production launch**. Each entry has a sever
 
 - [ ] **INF-05** IP extraction uses spoofable `x-forwarded-for` — should use `x-vercel-forwarded-for`
   - File: `src/shared/middleware/rate-limit.ts`
+
+---
+
+## Auth Hardening
+
+- [ ] **AUT-01** `proxy.ts` — `user.app_metadata?.role` cast directly to `Role` without Zod validation — if Supabase returns an unexpected value, TypeScript's type assertion hides it and `userRole !== requiredRole` silently allows or blocks access
+  - File: `proxy.ts:58`
+  - Fix: validate with `z.enum(["guest", "host", "admin"]).safeParse(user.app_metadata?.role)` before casting; treat a parse failure as "no role"
+
+- [ ] **AUT-02** `next.config.ts` CSP missing `Permissions-Policy` header and `form-action` directive — `form-action` limits where forms can POST (prevents form hijacking); `Permissions-Policy` restricts browser APIs (camera, geolocation, microphone)
+  - File: `next.config.ts`
+  - Fix: add `Permissions-Policy: camera=(), microphone=(), geolocation=()` header; add `form-action 'self'` to CSP string
