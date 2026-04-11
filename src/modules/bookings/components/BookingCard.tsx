@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
+import { Link } from "@/shared/lib/i18n/routing";
 import { clientEnv } from "@/config/env.client";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import type { GuestBooking } from "../types";
@@ -22,11 +22,15 @@ type Props = {
 export async function BookingCard({ booking }: Props) {
   const [t, locale] = await Promise.all([getTranslations("bookings"), getLocale()]);
 
+  // ใช้ map แทน ternary — ถ้าเพิ่ม locale ใหม่ในอนาคต จะไม่ silently fallback ผิด
+  const LOCALE_MAP: Record<string, string> = { th: "th-TH", en: "en-GB" };
+  const localeCode = LOCALE_MAP[locale] ?? "en-GB";
+
   const fmt = (date: string) => {
     const d = new Date(date);
     // guard invalid date — ถ้า DB คืนค่าผิดพลาด แสดง fallback แทน crash
     if (isNaN(d.getTime())) return "—";
-    return d.toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", {
+    return d.toLocaleDateString(localeCode, {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -43,7 +47,7 @@ export async function BookingCard({ booking }: Props) {
 
   return (
     <Link
-      href={`/${locale}/booking/${booking.id}`}
+      href={`/booking/${booking.id}`}
       aria-label={t("card.ariaLabel", { property: booking.propertyName })}
       className="flex gap-4 rounded-xl border border-gray-200 bg-white p-4 hover:shadow-md transition-shadow"
     >

@@ -1,3 +1,4 @@
+import "server-only";
 import { db } from "@/shared/db";
 import { bookings } from "@/shared/db/schema/booking";
 import { properties, propertyTranslations, propertyPhotos } from "@/shared/db/schema/property";

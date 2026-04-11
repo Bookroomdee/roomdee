@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/lib/supabase/server";
 import { getGuestBookings, BookingList, BookingsEmptyState } from "@/modules/bookings";
+import { logger } from "@/shared/lib/logger";
 import { LOCALES } from "@/shared/types";
 import type { Locale } from "@/shared/types";
 
@@ -42,7 +43,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
     total = result.total;
   } catch {
     // log server-side, แสดง empty state ให้ user แทน crash
-    console.error("[BookingsPage] Failed to fetch bookings");
+    logger.error("[BookingsPage] Failed to fetch bookings");
   }
 
   // Important #4 — ถ้า page เกิน range จริง (เช่น ?page=999) ให้กลับหน้า 1
