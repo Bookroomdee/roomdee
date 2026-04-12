@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RoomDee — Search Bar Components</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2", "primary-fixed": "#d9e2ff", "primary-fixed-dim": "#b0c6ff",
+        "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "on-secondary-container": "#633700", "secondary-fixed": "#ffdcbf",
+        "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+        "tertiary-fixed": "#7ef6ec", "on-tertiary-container": "#31b5ac",
+        "error": "#ba1a1a", "error-container": "#ffdad6", "on-error": "#ffffff",
+        "surface": "#faf8ff", "surface-dim": "#dad9e0", "surface-bright": "#faf8ff",
+        "surface-container-lowest": "#ffffff", "surface-container-low": "#f4f3fa",
+        "surface-container": "#eeedf4", "surface-container-high": "#e8e7ee",
+        "surface-container-highest": "#e2e2e9", "surface-variant": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "inverse-surface": "#2f3036", "inverse-on-surface": "#f1f0f7",
+        "inverse-primary": "#b0c6ff", "background": "#faf8ff", "on-background": "#1a1b20"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle; line-height: 1;
+  }
+  body { font-family: 'Inter', sans-serif; background: #f4f3fa; color: #1a1b20; }
+  h1,h2,h3 { font-family: 'Manrope', sans-serif; }
+  .section-label {
+    font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: #747782;
+    margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #c4c6d3;
+  }
+  .state-label {
+    font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
+    color: #747782; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  /* Divider between hero search fields */
+  .field-divider { width: 1px; background: #c4c6d3; height: 36px; flex-shrink: 0; }
+  /* Dark hero bg */
+  .hero-bg {
+    background: linear-gradient(135deg, #001633 0%, #002155 50%, #00413d 100%);
+    border-radius: 20px; padding: 48px 40px;
+  }
+  /* Frosted search container */
+  .search-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+  }
+  /* White search container */
+  .search-white {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0px 4px 16px rgba(0,0,0,0.14), 0px 1px 4px rgba(0,0,0,0.10);
+  }
+  /* Field focus ring */
+  .field-focused {
+    background: #ffffff !important;
+    border-radius: 12px;
+    outline: 2px solid #002155;
+    outline-offset: -2px;
+  }
+  /* Dropdown card */
+  .dropdown-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0px 8px 24px rgba(0,0,0,0.14), 0px 2px 6px rgba(0,0,0,0.10);
+    border: 1px solid #e8e7ee;
+  }
+</style>
+</head>
+<body class="min-h-screen p-10">
+
+<!-- PAGE HEADER -->
+<div class="max-w-6xl mx-auto mb-12">
+  <div class="flex items-center gap-3 mb-2">
+    <span style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;">RoomDee</span>
+    <span style="font-size:28px;color:#c4c6d3;">|</span>
+    <span style="font-family:Manrope;font-size:20px;font-weight:600;color:#434651;">Search Bar Components</span>
+  </div>
+  <p style="font-family:Inter;font-size:14px;color:#747782;">Phase 2 · Hero (homepage) + Compact (results page) · All states + Short/Long stay toggle</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 1 — HERO SEARCH BAR (on dark hero background)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-6xl mx-auto mb-16">
+  <div class="section-label">1. Hero Search Bar — Homepage (on dark hero background)</div>
+
+  <!-- 1A. Short Stay — Default (empty) -->
+  <div class="mb-4"><p class="state-label">Short Stay · Default (empty fields)</p></div>
+  <div class="hero-bg mb-10">
+    <!-- Hero headline -->
+    <div class="text-center mb-8">
+      <p style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.6);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">ห้องดี · Find Your Perfect Stay</p>
+      <h1 style="font-family:Manrope;font-size:40px;font-weight:800;color:#ffffff;line-height:1.2;margin-bottom:8px;">Where would you like to stay?</h1>
+      <p style="font-family:Inter;font-size:16px;color:rgba(255,255,255,0.65);">Hotels · Condos · Resorts · Long-term Rentals across Thailand</p>
+    </div>
+
+    <!-- Stay-type toggle -->
+    <div class="flex justify-center mb-4">
+      <div style="display:inline-flex;background:rgba(255,255,255,0.15);border-radius:9999px;padding:4px;gap:4px;">
+        <!-- Short Stay (active) -->
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:#ffffff;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#002155;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">bed</span>
+          Short Stay
+        </button>
+        <!-- Long Stay (inactive) -->
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:transparent;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:rgba(255,255,255,0.75);border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;">calendar_month</span>
+          Long Stay
+        </button>
+      </div>
+    </div>
+
+    <!-- Search box -->
+    <div class="search-white flex items-center" style="padding:8px 8px 8px 0;">
+      <!-- Location -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Location</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">location_on</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Where are you going?</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Check-in -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-in</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add date</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Check-out -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-out</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add date</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Guests -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Guests</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">group</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add guests</p>
+        </div>
+      </div>
+      <!-- Search button -->
+      <div style="padding:4px 4px 4px 8px;">
+        <button style="display:flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:14px 28px;border-radius:12px;font-family:Manrope;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:20px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1B. Short Stay — Filled (with values) -->
+  <div class="mb-4"><p class="state-label">Short Stay · Filled (with values)</p></div>
+  <div class="hero-bg mb-10">
+    <div class="text-center mb-8">
+      <h1 style="font-family:Manrope;font-size:40px;font-weight:800;color:#ffffff;line-height:1.2;margin-bottom:8px;">Where would you like to stay?</h1>
+    </div>
+    <div class="flex justify-center mb-4">
+      <div style="display:inline-flex;background:rgba(255,255,255,0.15);border-radius:9999px;padding:4px;gap:4px;">
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:#ffffff;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#002155;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">bed</span>
+          Short Stay
+        </button>
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:transparent;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:rgba(255,255,255,0.75);border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;">calendar_month</span>
+          Long Stay
+        </button>
+      </div>
+    </div>
+    <div class="search-white flex items-center" style="padding:8px 8px 8px 0;">
+      <!-- Location filled -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Location</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_on</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">Bangkok</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Check-in filled -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-in</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">15 Apr</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Check-out filled -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-out</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">18 Apr</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <!-- Guests filled -->
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Guests</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">group</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">2 guests</p>
+        </div>
+      </div>
+      <div style="padding:4px 4px 4px 8px;">
+        <button style="display:flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:14px 28px;border-radius:12px;font-family:Manrope;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:20px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1C. Location field focused + dropdown -->
+  <div class="mb-4"><p class="state-label">Short Stay · Location field focused + suggestion dropdown</p></div>
+  <div class="hero-bg mb-10">
+    <div class="text-center mb-8">
+      <h1 style="font-family:Manrope;font-size:40px;font-weight:800;color:#ffffff;line-height:1.2;">Where would you like to stay?</h1>
+    </div>
+    <div class="flex justify-center mb-4">
+      <div style="display:inline-flex;background:rgba(255,255,255,0.15);border-radius:9999px;padding:4px;gap:4px;">
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:#ffffff;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#002155;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">bed</span>
+          Short Stay
+        </button>
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:transparent;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:rgba(255,255,255,0.75);border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;">calendar_month</span>
+          Long Stay
+        </button>
+      </div>
+    </div>
+    <div class="search-white flex items-center" style="padding:8px 8px 8px 0;">
+      <!-- Location FOCUSED -->
+      <div class="field-focused flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;margin-bottom:3px;">Location</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_on</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:500;color:#1a1b20;">Bang<span style="color:#c4c6d3;">|</span></p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-in</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add date</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Check-out</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add date</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Guests</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">group</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;">Add guests</p>
+        </div>
+      </div>
+      <div style="padding:4px 4px 4px 8px;">
+        <button style="display:flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:14px 28px;border-radius:12px;font-family:Manrope;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:20px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+    <!-- Dropdown suggestions -->
+    <div class="dropdown-card mt-2" style="max-width:360px;overflow:hidden;">
+      <div style="padding:12px 16px;border-bottom:1px solid #e8e7ee;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;">Suggestions</p>
+      </div>
+      <!-- Popular first -->
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:12px;background:#f4f3fa;">
+        <div style="width:36px;height:36px;background:#d9e2ff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_city</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:14px;font-weight:600;color:#1a1b20;">Bangkok</p>
+          <p style="font-family:Inter;font-size:12px;color:#747782;">Bangkok, Thailand · 2,400+ stays</p>
+        </div>
+      </div>
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:12px;">
+        <div style="width:36px;height:36px;background:#e8e7ee;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">location_on</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:14px;font-weight:500;color:#1a1b20;">Bang Na, Bangkok</p>
+          <p style="font-family:Inter;font-size:12px;color:#747782;">District · Bangkok</p>
+        </div>
+      </div>
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:12px;">
+        <div style="width:36px;height:36px;background:#e8e7ee;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">location_on</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:14px;font-weight:500;color:#1a1b20;">Bang Kapi, Bangkok</p>
+          <p style="font-family:Inter;font-size:12px;color:#747782;">District · Bangkok</p>
+        </div>
+      </div>
+      <div style="padding:12px 16px;display:flex;align-items:center;gap:12px;border-top:1px solid #e8e7ee;">
+        <div style="width:36px;height:36px;background:#e8e7ee;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">search</span>
+        </div>
+        <p style="font-family:Inter;font-size:14px;color:#747782;">Search "<strong style="color:#1a1b20;">Bang</strong>"</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1D. Long Stay — Filled -->
+  <div class="mb-4"><p class="state-label">Long Stay · Filled (monthly rental mode)</p></div>
+  <div class="hero-bg mb-2">
+    <div class="text-center mb-8">
+      <h1 style="font-family:Manrope;font-size:40px;font-weight:800;color:#ffffff;line-height:1.2;">Find your next long-term home</h1>
+    </div>
+    <div class="flex justify-center mb-4">
+      <div style="display:inline-flex;background:rgba(255,255,255,0.15);border-radius:9999px;padding:4px;gap:4px;">
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:transparent;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:rgba(255,255,255,0.75);border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;">bed</span>
+          Short Stay
+        </button>
+        <!-- Long Stay (active) -->
+        <button style="display:flex;align-items:center;gap:6px;padding:8px 20px;background:#ffffff;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#002155;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">calendar_month</span>
+          Long Stay
+        </button>
+      </div>
+    </div>
+    <!-- Long stay search — 3 fields: Location / Move-in / Duration -->
+    <div class="search-white flex items-center" style="padding:8px 8px 8px 0;">
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Location</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_on</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">Ekkamai, Bangkok</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Move-in date</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">1 May 2026</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Duration</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">schedule</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">3 months</p>
+        </div>
+      </div>
+      <div class="field-divider"></div>
+      <div class="flex-1 px-5 py-3" style="min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;margin-bottom:3px;">Budget / month</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">payments</span>
+          <p style="font-family:Inter;font-size:15px;font-weight:600;color:#1a1b20;">฿15,000–30,000</p>
+        </div>
+      </div>
+      <div style="padding:4px 4px 4px 8px;">
+        <button style="display:flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:14px 28px;border-radius:12px;font-family:Manrope;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:20px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 2 — COMPACT SEARCH BAR (search results page)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-6xl mx-auto mb-16">
+  <div class="section-label">2. Compact Search Bar — Search Results Page (sticky top)</div>
+
+  <!-- 2A. Compact Default -->
+  <div class="mb-4"><p class="state-label">Compact · Default / Collapsed pill</p></div>
+  <div style="background:#ffffff;padding:16px 24px;border-radius:16px;border:1px solid #e8e7ee;box-shadow:0px 1px 4px rgba(0,0,0,0.08);margin-bottom:24px;">
+    <!-- Single row pill -->
+    <div style="display:flex;align-items:center;gap:0;background:#f4f3fa;border-radius:12px;border:1px solid #e8e7ee;overflow:hidden;">
+      <!-- Location pill section -->
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">location_on</span>
+        <div style="min-width:0;">
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Location</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Bangkok</p>
+        </div>
+      </div>
+      <!-- Dates section -->
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">date_range</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Dates</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">15 Apr – 18 Apr</p>
+        </div>
+      </div>
+      <!-- Guests section -->
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">group</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Guests</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">2 guests</p>
+        </div>
+      </div>
+      <!-- Search button -->
+      <div style="padding:8px;">
+        <button style="display:flex;align-items:center;gap:6px;background:#002155;color:#fff;padding:10px 20px;border-radius:8px;font-family:Manrope;font-size:13px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2B. Compact — Location field focused/open -->
+  <div class="mb-4"><p class="state-label">Compact · Location field focused (expanded)</p></div>
+  <div style="background:#ffffff;padding:16px 24px;border-radius:16px;border:1px solid #e8e7ee;box-shadow:0px 1px 4px rgba(0,0,0,0.08);margin-bottom:24px;position:relative;">
+    <div style="display:flex;align-items:center;gap:0;background:#f4f3fa;border-radius:12px;border:1.5px solid #002155;overflow:hidden;">
+      <!-- Location (focused) -->
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1.2;min-width:0;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#002155;flex-shrink:0;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_on</span>
+        <div style="min-width:0;">
+          <p style="font-family:Inter;font-size:11px;color:#002155;font-weight:600;">Location</p>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">Bangkok</p>
+            <button style="width:18px;height:18px;border-radius:50%;background:#e8e7ee;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="font-size:12px;color:#747782;">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">date_range</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Dates</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">15 Apr – 18 Apr</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">group</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Guests</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">2 guests</p>
+        </div>
+      </div>
+      <div style="padding:8px;">
+        <button style="display:flex;align-items:center;gap:6px;background:#002155;color:#fff;padding:10px 20px;border-radius:8px;font-family:Manrope;font-size:13px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+    <!-- Dropdown suggestions for compact -->
+    <div class="dropdown-card mt-2" style="max-width:320px;overflow:hidden;">
+      <div style="padding:10px 16px;border-bottom:1px solid #e8e7ee;">
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;">Popular destinations</p>
+      </div>
+      <div style="padding:10px 16px;display:flex;align-items:center;gap:10px;background:#f4f3fa;">
+        <div style="width:32px;height:32px;background:#d9e2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_city</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">Bangkok</p>
+          <p style="font-family:Inter;font-size:11px;color:#747782;">2,400+ stays</p>
+        </div>
+      </div>
+      <div style="padding:10px 16px;display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">beach_access</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:13px;font-weight:500;color:#1a1b20;">Phuket</p>
+          <p style="font-family:Inter;font-size:11px;color:#747782;">1,100+ stays</p>
+        </div>
+      </div>
+      <div style="padding:10px 16px;display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">nature</span>
+        </div>
+        <div>
+          <p style="font-family:Inter;font-size:13px;font-weight:500;color:#1a1b20;">Chiang Mai</p>
+          <p style="font-family:Inter;font-size:11px;color:#747782;">800+ stays</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2C. Compact — Long stay mode -->
+  <div class="mb-4"><p class="state-label">Compact · Long Stay mode</p></div>
+  <div style="background:#ffffff;padding:16px 24px;border-radius:16px;border:1px solid #e8e7ee;box-shadow:0px 1px 4px rgba(0,0,0,0.08);margin-bottom:8px;">
+    <!-- Stay type mini toggle -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <button style="display:inline-flex;align-items:center;gap:5px;padding:5px 14px;background:#eeedf4;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:600;color:#747782;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:15px;">bed</span>
+        Short Stay
+      </button>
+      <button style="display:inline-flex;align-items:center;gap:5px;padding:5px 14px;background:#002155;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:700;color:#fff;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:15px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">calendar_month</span>
+        Long Stay
+      </button>
+    </div>
+    <div style="display:flex;align-items:center;gap:0;background:#f4f3fa;border-radius:12px;border:1px solid #e8e7ee;overflow:hidden;">
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1.2;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#002155;flex-shrink:0;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">location_on</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Location</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">Ekkamai, Bangkok</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#002155;flex-shrink:0;">calendar_today</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Move-in</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">1 May 2026</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-right:1px solid #e8e7ee;flex:1;min-width:0;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#002155;flex-shrink:0;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">schedule</span>
+        <div>
+          <p style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;">Duration</p>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;">3 months</p>
+        </div>
+      </div>
+      <div style="padding:8px;">
+        <button style="display:flex;align-items:center;gap:6px;background:#002155;color:#fff;padding:10px 20px;border-radius:8px;font-family:Manrope;font-size:13px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 3 — FILTER CHIPS ROW (below compact search bar)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-6xl mx-auto mb-16">
+  <div class="section-label">3. Filter Chips Row — below compact bar on results page</div>
+
+  <!-- 3A. No filters active -->
+  <div class="mb-4"><p class="state-label">No filters active</p></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+    <!-- Filters button -->
+    <button style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:16px;">tune</span>
+      Filters
+    </button>
+    <div style="width:1px;height:24px;background:#c4c6d3;"></div>
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Price range
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Property type
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Amenities
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Rooms
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <!-- Sort -->
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:16px;">sort</span>
+        Recommended
+        <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+      </button>
+      <!-- Map toggle -->
+      <button style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:16px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">map</span>
+        Show map
+      </button>
+    </div>
+  </div>
+
+  <!-- 3B. Filters active (chips with values + clear) -->
+  <div class="mb-4"><p class="state-label">Filters active (with values + clear buttons)</p></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <button style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:16px;">tune</span>
+      Filters
+      <!-- Active indicator -->
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#002155;border-radius:50%;font-family:Inter;font-size:10px;font-weight:700;color:#fff;">3</span>
+    </button>
+    <div style="width:1px;height:24px;background:#c4c6d3;"></div>
+    <!-- Active chip: Price -->
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;">
+      ฿1,000 – ฿5,000
+      <button style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;background:rgba(255,255,255,0.2);border-radius:50%;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:12px;color:#fff;">close</span>
+      </button>
+    </div>
+    <!-- Active chip: Condo -->
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;">
+      Condo
+      <button style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;background:rgba(255,255,255,0.2);border-radius:50%;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:12px;color:#fff;">close</span>
+      </button>
+    </div>
+    <!-- Active chip: Pool -->
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;">
+      <span class="material-symbols-outlined" style="font-size:14px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">pool</span>
+      Pool
+      <button style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;background:rgba(255,255,255,0.2);border-radius:50%;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:12px;color:#fff;">close</span>
+      </button>
+    </div>
+    <!-- Inactive chips -->
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Amenities
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+      Rooms
+      <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+    </button>
+    <!-- Clear all -->
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 14px;background:transparent;border:none;font-family:Inter;font-size:13px;font-weight:600;color:#ba1a1a;cursor:pointer;text-decoration:underline;">
+      Clear all
+    </button>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <button style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:16px;">sort</span>
+        Price: low to high
+        <span class="material-symbols-outlined" style="font-size:15px;">expand_more</span>
+      </button>
+      <button style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:16px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">map</span>
+        Show map
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Footer note -->
+<div class="max-w-6xl mx-auto mt-8 pb-12 text-center">
+  <p style="font-family:Inter;font-size:12px;color:#c4c6d3;">RoomDee Design System · Phase 2 · Search Bar Components · Static states for Figma HTML-to-Design plugin</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RoomDee — Property Card Components</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155",
+        "primary-container": "#003580",
+        "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2",
+        "primary-fixed": "#d9e2ff",
+        "primary-fixed-dim": "#b0c6ff",
+        "on-primary-fixed": "#001945",
+        "on-primary-fixed-variant": "#1a438e",
+        "secondary": "#8c5000",
+        "secondary-container": "#fe9400",
+        "on-secondary": "#ffffff",
+        "on-secondary-container": "#633700",
+        "secondary-fixed": "#ffdcbf",
+        "secondary-fixed-dim": "#ffb874",
+        "on-secondary-fixed": "#2d1600",
+        "on-secondary-fixed-variant": "#6a3b00",
+        "tertiary": "#002927",
+        "tertiary-container": "#00413d",
+        "on-tertiary": "#ffffff",
+        "on-tertiary-container": "#31b5ac",
+        "tertiary-fixed": "#7ef6ec",
+        "tertiary-fixed-dim": "#5fd9d0",
+        "on-tertiary-fixed": "#00201e",
+        "on-tertiary-fixed-variant": "#00504c",
+        "error": "#ba1a1a",
+        "error-container": "#ffdad6",
+        "on-error": "#ffffff",
+        "on-error-container": "#93000a",
+        "surface": "#faf8ff",
+        "surface-dim": "#dad9e0",
+        "surface-bright": "#faf8ff",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa",
+        "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee",
+        "surface-container-highest": "#e2e2e9",
+        "surface-variant": "#e2e2e9",
+        "on-surface": "#1a1b20",
+        "on-surface-variant": "#434651",
+        "outline": "#747782",
+        "outline-variant": "#c4c6d3",
+        "inverse-surface": "#2f3036",
+        "inverse-on-surface": "#f1f0f7",
+        "inverse-primary": "#b0c6ff",
+        "surface-tint": "#375ca8",
+        "background": "#faf8ff",
+        "on-background": "#1a1b20"
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
+      },
+      borderRadius: {
+        "DEFAULT": "0.25rem",
+        "sm": "0.25rem",
+        "md": "0.375rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "2xl": "1rem",
+        "3xl": "1.5rem",
+        "full": "9999px"
+      },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)",
+        "elevation-4": "0px 6px 10px 4px rgba(0,0,0,0.12), 0px 2px 3px rgba(0,0,0,0.14)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  .material-symbols-outlined.filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f4f3fa;
+    color: #1a1b20;
+  }
+  h1, h2, h3 {
+    font-family: 'Manrope', sans-serif;
+  }
+  /* Image clip */
+  .card-img-wrap {
+    overflow: hidden;
+  }
+  /* Skeleton — static flat color (no animation for Figma) */
+  .skeleton {
+    background: #e8e7ee;
+    border-radius: 6px;
+  }
+  /* Section label */
+  .section-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #747782;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #c4c6d3;
+  }
+  /* Star rating */
+  .star-filled { color: #fe9400; }
+  /* Badge pill */
+  .badge-featured { background: #002155; color: #fff; }
+  .badge-popular { background: #fe9400; color: #fff; }
+  .badge-sale { background: #ba1a1a; color: #fff; }
+  .badge-new { background: #00413d; color: #7ef6ec; }
+  .badge-superhost { background: #002927; color: #7ef6ec; }
+  /* Price highlight */
+  .price-main { font-family: 'Manrope', sans-serif; font-weight: 700; color: #002155; }
+  .price-old { text-decoration: line-through; color: #747782; }
+</style>
+</head>
+<body class="min-h-screen p-10">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE HEADER
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-12">
+  <div class="flex items-center gap-3 mb-2">
+    <span style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;">RoomDee</span>
+    <span style="font-size:28px;color:#c4c6d3;">|</span>
+    <span style="font-family:Manrope;font-size:20px;font-weight:600;color:#434651;">Property Card Components</span>
+  </div>
+  <p style="font-family:Inter;font-size:14px;color:#747782;">Phase 2 · 3 variants: Grid, List, Featured · All states: Default, Hover, Badged, Saved, Skeleton</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 1 — GRID CARD (for search results / category page)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-16">
+  <div class="section-label">1. Grid Card — Standard Search Result Card</div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+    <!-- 1A. Default State -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Default</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer">
+        <!-- Image -->
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#d9e2ff 0%,#b0c6ff 50%,#7fa1f2 100%); display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#375ca8;opacity:0.4;">apartment</span>
+          </div>
+          <!-- Wishlist -->
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <!-- Content -->
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Sukhumvit, Bangkok</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.87</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">(248)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin-bottom:8px;">Luxury Condo near BTS Asok</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">Studio · 1 bath · 35m²</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="price-main" style="font-size:17px;">฿2,500</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span>
+            </div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">฿75,000 / mo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1B. With FEATURED Badge + Saved -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Featured + Saved</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-2 cursor-pointer">
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#ffdcbf 0%,#ffb874 50%,#fe9400 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#8c5000;opacity:0.4;">villa</span>
+          </div>
+          <!-- Featured badge -->
+          <div class="absolute top-3 left-3">
+            <span class="badge-featured" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;letter-spacing:0.04em;">
+              <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">workspace_premium</span>
+              FEATURED
+            </span>
+          </div>
+          <!-- Saved (filled heart) -->
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined filled" style="font-size:18px;color:#ba1a1a;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">favorite</span>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Nana, Bangkok</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.95</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">(192)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin-bottom:8px;">Boutique Suite with City Views</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">1 bed · 1 bath · 55m²</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="price-main" style="font-size:17px;">฿3,800</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span>
+            </div>
+            <span style="font-family:Inter;font-size:11px;color:#8c5000;font-weight:600;">Long-stay 20% off</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1C. With SALE Badge (crossed price) -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Sale / Promotion</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer">
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#7ef6ec 0%,#5fd9d0 50%,#31b5ac 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#00413d;opacity:0.4;">beach_access</span>
+          </div>
+          <!-- Sale badge -->
+          <div class="absolute top-3 left-3">
+            <span class="badge-sale" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">
+              <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">local_offer</span>
+              25% OFF
+            </span>
+          </div>
+          <!-- Wishlist -->
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Patong, Phuket</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.72</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">(86)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin-bottom:8px;">Beachfront Resort Room</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">Deluxe · 1 bath · Sea view</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-baseline gap-2">
+              <span class="price-main" style="font-size:17px;">฿3,750</span>
+              <span class="price-old" style="font-size:12px;">฿5,000</span>
+            </div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">/ night</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1D. Skeleton Loading -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Skeleton (Loading)</p>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-elevation-1">
+        <div class="skeleton" style="height:200px;border-radius:0;"></div>
+        <div class="p-4 space-y-3">
+          <div class="flex justify-between">
+            <div class="skeleton h-3 rounded" style="width:55%;"></div>
+            <div class="skeleton h-3 rounded" style="width:25%;"></div>
+          </div>
+          <div class="skeleton h-4 rounded" style="width:85%;"></div>
+          <div class="skeleton h-3 rounded" style="width:60%;"></div>
+          <div class="flex justify-between">
+            <div class="skeleton h-5 rounded" style="width:40%;"></div>
+            <div class="skeleton h-3 rounded" style="width:30%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid row 1 -->
+
+  <!-- Row 2: More variants -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+
+    <!-- 1E. Superhost + New -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Superhost + NEW</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer">
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#eeedf4 0%,#c4c6d3 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#747782;opacity:0.4;">home</span>
+          </div>
+          <!-- NEW badge -->
+          <div class="absolute top-3 left-3 flex gap-1">
+            <span class="badge-new" style="padding:3px 8px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">NEW</span>
+          </div>
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Silom, Bangkok</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">New</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin-bottom:6px;">Modern Studio, Newly Renovated</h3>
+          <!-- Superhost badge inline -->
+          <div class="flex items-center gap-1 mb-3">
+            <span class="badge-superhost" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:9999px;font-family:Inter;font-size:10px;font-weight:700;">
+              <span class="material-symbols-outlined" style="font-size:11px;font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 20;">verified</span>
+              Superhost
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="price-main" style="font-size:17px;">฿1,900</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1F. Hovered State -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Hover State (selected on map)</p>
+      <div class="bg-white rounded-2xl overflow-hidden cursor-pointer" style="box-shadow:0px 8px 16px 4px rgba(0,33,85,0.15),0px 2px 4px rgba(0,33,85,0.10);outline:2px solid #002155;">
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#d9e2ff 0%,#375ca8 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#fff;opacity:0.4;">location_city</span>
+          </div>
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Chatuchak, Bangkok</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.81</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">(134)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;line-height:1.3;margin-bottom:8px;">Designer Loft near Weekend Market</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">1 bed · 1 bath · 48m²</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="price-main" style="font-size:17px;">฿2,200</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1G. Long-stay monthly card -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Monthly / Long-stay</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer" style="border:1.5px solid #d9e2ff;">
+        <div class="card-img-wrap relative" style="height:200px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#ffdcbf 0%,#fe9400 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#633700;opacity:0.4;">king_bed</span>
+          </div>
+          <!-- Long-stay chip -->
+          <div class="absolute top-3 left-3">
+            <span style="background:#002155;color:#b0c6ff;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">
+              <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">calendar_month</span>
+              Long Stay
+            </span>
+          </div>
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Ekkamai, Bangkok</p>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:14px;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.91</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin-bottom:8px;">Spacious 2BR Serviced Apartment</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">2 bed · 2 bath · 85m²</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="price-main" style="font-size:15px;">฿35,000</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;"> / month</span>
+            </div>
+            <span style="font-family:Inter;font-size:11px;color:#8c5000;">฿1,167/night</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1H. Unavailable / Fully Booked -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Unavailable (Fully Booked)</p>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-elevation-1 opacity-60 cursor-not-allowed">
+        <div class="relative" style="height:200px;">
+          <div class="w-full h-full" style="background: linear-gradient(135deg,#e8e7ee 0%,#c4c6d3 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:48px;color:#747782;opacity:0.4;">do_not_disturb</span>
+          </div>
+          <!-- Unavailable overlay -->
+          <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(26,27,32,0.4);">
+            <div style="background:#1a1b20;color:#fff;padding:6px 16px;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:600;">
+              Fully Booked
+            </div>
+          </div>
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;">Ari, Bangkok</p>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#747782;line-height:1.3;margin-bottom:8px;">Cozy 1BR near Ari BTS</h3>
+          <div class="flex items-center gap-2 mb-3">
+            <span style="font-family:Inter;font-size:12px;color:#c4c6d3;">1 bed · 1 bath</span>
+          </div>
+          <div>
+            <span style="font-family:Inter;font-size:13px;color:#747782;">Select different dates</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 2 — LIST CARD (horizontal, for list view toggle)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-16">
+  <div class="section-label">2. List Card — Horizontal Layout (List View Mode)</div>
+
+  <div class="space-y-4">
+
+    <!-- 2A. Default List Card -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Default</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 flex cursor-pointer" style="height:180px;">
+        <!-- Image Left -->
+        <div class="card-img-wrap shrink-0 relative" style="width:240px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#d9e2ff 0%,#7fa1f2 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:52px;color:#002155;opacity:0.3;">apartment</span>
+          </div>
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <!-- Content Right -->
+        <div class="flex-1 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-1">
+              <div>
+                <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;margin-bottom:3px;">Thonglor, Bangkok</p>
+                <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;line-height:1.3;">Premium 2BR Condo — BTS Thonglor</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined filled star-filled" style="font-size:15px;">star</span>
+                <span style="font-family:Inter;font-size:13px;font-weight:700;color:#1a1b20;">4.93</span>
+                <span style="font-family:Inter;font-size:12px;color:#747782;">(310)</span>
+              </div>
+            </div>
+            <!-- Amenity chips -->
+            <div class="flex items-center gap-2 flex-wrap mt-2">
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">wifi</span>WiFi
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">local_parking</span>Parking
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">pool</span>Pool
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">fitness_center</span>Gym
+              </span>
+            </div>
+          </div>
+          <!-- Price row -->
+          <div class="flex items-center justify-between mt-3">
+            <div class="flex items-center gap-2">
+              <span style="font-family:Inter;font-size:12px;color:#747782;">2 bed · 2 bath · 80m²</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="price-main" style="font-size:20px;">฿4,200</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">/ night</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2B. List Card with Featured badge + Sale -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Featured + Sale Price</p>
+      <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-2 flex cursor-pointer" style="height:180px;">
+        <div class="card-img-wrap shrink-0 relative" style="width:240px;">
+          <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#7ef6ec 0%,#00413d 100%);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:52px;color:#7ef6ec;opacity:0.3;">beach_access</span>
+          </div>
+          <div class="absolute top-3 left-3">
+            <span class="badge-featured" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">
+              <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">workspace_premium</span>
+              FEATURED
+            </span>
+          </div>
+          <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined filled" style="font-size:18px;color:#ba1a1a;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">favorite</span>
+          </button>
+        </div>
+        <div class="flex-1 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-1">
+              <div>
+                <p style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;margin-bottom:3px;">Karon Beach, Phuket</p>
+                <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;line-height:1.3;">Azure Beachfront Villa with Private Pool</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined filled star-filled" style="font-size:15px;">star</span>
+                <span style="font-family:Inter;font-size:13px;font-weight:700;color:#1a1b20;">4.98</span>
+                <span style="font-family:Inter;font-size:12px;color:#747782;">(72)</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap mt-2">
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">pool</span>Private Pool
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">beach_access</span>Beachfront
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:11px;color:#434651;">
+                <span class="material-symbols-outlined" style="font-size:13px;">spa</span>Spa
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <span style="font-family:Inter;font-size:12px;color:#747782;">3 bed · 3 bath · 220m²</span>
+            <div class="flex items-baseline gap-2">
+              <span class="price-main" style="font-size:20px;">฿12,000</span>
+              <span class="price-old" style="font-size:13px;">฿16,000</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">/ night</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2C. List Card Skeleton -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Skeleton (Loading)</p>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-elevation-1 flex" style="height:180px;">
+        <div class="skeleton shrink-0" style="width:240px;border-radius:0;"></div>
+        <div class="flex-1 p-5 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="skeleton h-3 rounded" style="width:40%;"></div>
+            <div class="skeleton h-5 rounded" style="width:80%;"></div>
+            <div class="flex gap-2">
+              <div class="skeleton h-6 rounded-full" style="width:70px;"></div>
+              <div class="skeleton h-6 rounded-full" style="width:60px;"></div>
+              <div class="skeleton h-6 rounded-full" style="width:55px;"></div>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <div class="skeleton h-3 rounded" style="width:35%;"></div>
+            <div class="skeleton h-6 rounded" style="width:25%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 3 — FEATURED CARD (hero/promotional, homepage)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-16">
+  <div class="section-label">3. Featured Card — Homepage Hero / Editorial Spotlight</div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- 3A. Featured Large (2-col span) -->
+    <div class="lg:col-span-2">
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Large Featured (2-col / hero)</p>
+      <div class="card-hover rounded-3xl overflow-hidden cursor-pointer relative" style="height:380px;">
+        <!-- Background gradient simulating image -->
+        <div class="absolute inset-0" style="background: linear-gradient(160deg,#002155 0%,#003580 40%,#00413d 100%);"></div>
+        <!-- Decorative pattern -->
+        <div class="absolute inset-0" style="background: radial-gradient(ellipse at 30% 70%, rgba(55,92,168,0.6) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(0,65,61,0.6) 0%, transparent 50%);"></div>
+        <!-- Content overlay -->
+        <div class="absolute inset-0 flex flex-col justify-end p-8" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);">
+          <!-- Top badges -->
+          <div class="absolute top-6 left-6 flex gap-2">
+            <span class="badge-featured" style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:700;">
+              <span class="material-symbols-outlined" style="font-size:14px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">workspace_premium</span>
+              EDITOR'S PICK
+            </span>
+          </div>
+          <button class="wishlist-btn absolute top-6 right-6 w-9 h-9 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+            <span class="material-symbols-outlined" style="font-size:20px;color:#fff;">favorite</span>
+          </button>
+          <!-- Property info -->
+          <p style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.7);font-weight:500;margin-bottom:4px;">
+            <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">location_on</span>
+            Kata Noi, Phuket
+          </p>
+          <h2 style="font-family:Manrope;font-size:26px;font-weight:800;color:#ffffff;line-height:1.25;margin-bottom:8px;">The Cliff Residence — Panoramic Ocean Suite</h2>
+          <!-- Rating + amenities -->
+          <div class="flex items-center gap-4 mb-6 flex-wrap">
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined filled star-filled" style="font-size:16px;">star</span>
+              <span style="font-family:Inter;font-size:14px;font-weight:700;color:#fff;">4.97</span>
+              <span style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.6);">(184 reviews)</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined" style="font-size:15px;color:rgba(255,255,255,0.7);">king_bed</span>
+              <span style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.7);">3 bed</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined" style="font-size:15px;color:rgba(255,255,255,0.7);">pool</span>
+              <span style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.7);">Infinity pool</span>
+            </div>
+            <span class="badge-superhost" style="padding:2px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px;">
+              <span class="material-symbols-outlined" style="font-size:12px;font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 20;">verified</span>
+              Superhost
+            </span>
+          </div>
+          <!-- CTA row -->
+          <div class="flex items-center justify-between">
+            <div>
+              <span style="font-family:Manrope;font-size:24px;font-weight:800;color:#ffffff;">฿15,800</span>
+              <span style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.6);"> / night</span>
+            </div>
+            <button style="background:#fe9400;color:#fff;padding:12px 28px;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;">
+              View Property
+              <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3B. Two stacked featured cards -->
+    <div class="flex flex-col gap-6">
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Small Featured (1-col)</p>
+        <div class="card-hover rounded-2xl overflow-hidden cursor-pointer relative" style="height:180px;">
+          <div class="absolute inset-0" style="background: linear-gradient(135deg,#ffdcbf 0%,#fe9400 60%,#8c5000 100%);"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5" style="background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, transparent 70%);">
+            <div class="absolute top-4 left-4">
+              <span class="badge-popular" style="display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:10px;font-weight:700;">
+                <span class="material-symbols-outlined" style="font-size:11px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">trending_up</span>
+                POPULAR
+              </span>
+            </div>
+            <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;margin-bottom:2px;">Chiang Mai Old City</p>
+            <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:4px;">Heritage Lanna Boutique Hotel</h3>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined filled star-filled" style="font-size:13px;">star</span>
+                <span style="font-family:Inter;font-size:12px;font-weight:700;color:#fff;">4.89</span>
+              </div>
+              <span style="font-family:Manrope;font-size:15px;font-weight:700;color:#fff;">฿2,800<span style="font-family:Inter;font-size:11px;font-weight:400;color:rgba(255,255,255,0.7);">/night</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Small Featured — Dark</p>
+        <div class="card-hover rounded-2xl overflow-hidden cursor-pointer relative" style="height:180px;">
+          <div class="absolute inset-0" style="background: linear-gradient(135deg,#002927 0%,#00413d 60%,#7ef6ec 200%);"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5" style="background: linear-gradient(0deg, rgba(0,0,0,0.65) 0%, transparent 70%);">
+            <div class="absolute top-4 left-4">
+              <span class="badge-new" style="display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:10px;font-weight:700;">
+                <span class="material-symbols-outlined" style="font-size:11px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">auto_awesome</span>
+                NEW
+              </span>
+            </div>
+            <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;margin-bottom:2px;">Samui, Koh Samui</p>
+            <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:4px;">Treehouse Villa — Island Escape</h3>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined filled star-filled" style="font-size:13px;">star</span>
+                <span style="font-family:Inter;font-size:12px;font-weight:700;color:#fff;">New</span>
+              </div>
+              <span style="font-family:Manrope;font-size:15px;font-weight:700;color:#7ef6ec;">฿6,500<span style="font-family:Inter;font-size:11px;font-weight:400;color:rgba(255,255,255,0.7);">/night</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 4 — HORIZONTAL SCROLL ROW (mobile / category)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-16">
+  <div class="section-label">4. Horizontal Scroll Row (Mobile Category / Nearby)</div>
+  <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;">
+
+    <!-- Card 1 -->
+    <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer shrink-0" style="width:220px;">
+      <div class="card-img-wrap" style="height:140px;">
+        <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#d9e2ff 0%,#375ca8 100%);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:40px;color:#fff;opacity:0.3;">apartment</span>
+        </div>
+      </div>
+      <div class="p-3">
+        <p style="font-family:Inter;font-size:11px;color:#747782;margin-bottom:2px;">Sukhumvit</p>
+        <h4 style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;margin-bottom:4px;line-height:1.3;">Studio near BTS</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined filled star-filled" style="font-size:12px;">star</span>
+            <span style="font-family:Inter;font-size:11px;font-weight:600;">4.8</span>
+          </div>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">฿2,200<span style="font-family:Inter;font-size:10px;font-weight:400;color:#747782;">/night</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer shrink-0" style="width:220px;">
+      <div class="card-img-wrap" style="height:140px;">
+        <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#ffdcbf 0%,#fe9400 100%);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:40px;color:#fff;opacity:0.3;">villa</span>
+        </div>
+      </div>
+      <div class="p-3">
+        <p style="font-family:Inter;font-size:11px;color:#747782;margin-bottom:2px;">Thonglor</p>
+        <h4 style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;margin-bottom:4px;line-height:1.3;">1BR Penthouse Suite</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined filled star-filled" style="font-size:12px;">star</span>
+            <span style="font-family:Inter;font-size:11px;font-weight:600;">4.95</span>
+          </div>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">฿4,500<span style="font-family:Inter;font-size:10px;font-weight:400;color:#747782;">/night</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer shrink-0" style="width:220px;">
+      <div class="card-img-wrap" style="height:140px;">
+        <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#7ef6ec 0%,#00413d 100%);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:40px;color:#fff;opacity:0.3;">beach_access</span>
+        </div>
+      </div>
+      <div class="p-3">
+        <p style="font-family:Inter;font-size:11px;color:#747782;margin-bottom:2px;">Phuket</p>
+        <h4 style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;margin-bottom:4px;line-height:1.3;">Beachfront Bungalow</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined filled star-filled" style="font-size:12px;">star</span>
+            <span style="font-family:Inter;font-size:11px;font-weight:600;">4.91</span>
+          </div>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">฿5,800<span style="font-family:Inter;font-size:10px;font-weight:400;color:#747782;">/night</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer shrink-0" style="width:220px;">
+      <div class="card-img-wrap" style="height:140px;">
+        <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#eeedf4 0%,#747782 100%);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:40px;color:#fff;opacity:0.3;">home</span>
+        </div>
+      </div>
+      <div class="p-3">
+        <p style="font-family:Inter;font-size:11px;color:#747782;margin-bottom:2px;">Chiang Mai</p>
+        <h4 style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;margin-bottom:4px;line-height:1.3;">Nimman Art District Studio</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined filled star-filled" style="font-size:12px;">star</span>
+            <span style="font-family:Inter;font-size:11px;font-weight:600;">4.77</span>
+          </div>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">฿1,600<span style="font-family:Inter;font-size:10px;font-weight:400;color:#747782;">/night</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 - peek -->
+    <div class="card-hover bg-white rounded-2xl overflow-hidden shadow-elevation-1 cursor-pointer shrink-0" style="width:220px;">
+      <div class="card-img-wrap" style="height:140px;">
+        <div class="card-img-placeholder w-full h-full" style="background: linear-gradient(135deg,#ffdad6 0%,#ba1a1a 100%);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:40px;color:#fff;opacity:0.3;">corporate_fare</span>
+        </div>
+      </div>
+      <div class="p-3">
+        <p style="font-family:Inter;font-size:11px;color:#747782;margin-bottom:2px;">Sathorn, Bangkok</p>
+        <h4 style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;margin-bottom:4px;line-height:1.3;">Business Hotel Suite</h4>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined filled star-filled" style="font-size:12px;">star</span>
+            <span style="font-family:Inter;font-size:11px;font-weight:600;">4.6</span>
+          </div>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">฿3,200<span style="font-family:Inter;font-size:10px;font-weight:400;color:#747782;">/night</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 5 — MAP PRICE MARKER (used in split map view)
+═══════════════════════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto mb-16">
+  <div class="section-label">5. Map Price Marker — for Map / Split View</div>
+  <div class="flex items-end gap-4 flex-wrap">
+
+    <!-- Default -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Default</p>
+      <div style="display:inline-flex;align-items:center;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;padding:6px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.12);cursor:pointer;font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;gap:3px;">
+        ฿2,500
+      </div>
+    </div>
+
+    <!-- Selected (active) -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Selected</p>
+      <div style="display:inline-flex;align-items:center;background:#002155;border-radius:9999px;padding:6px 14px;box-shadow:0 4px 12px rgba(0,33,85,0.35);cursor:pointer;font-family:Manrope;font-size:13px;font-weight:700;color:#fff;gap:3px;">
+        ฿4,200
+      </div>
+    </div>
+
+    <!-- Featured -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Featured</p>
+      <div style="display:inline-flex;align-items:center;background:#fe9400;border-radius:9999px;padding:6px 14px;box-shadow:0 4px 12px rgba(254,148,0,0.4);cursor:pointer;font-family:Manrope;font-size:13px;font-weight:700;color:#fff;gap:3px;">
+        ฿3,800
+        <span class="material-symbols-outlined" style="font-size:13px;font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 20;">workspace_premium</span>
+      </div>
+    </div>
+
+    <!-- Sale -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Sale</p>
+      <div style="display:inline-flex;align-items:center;background:#ba1a1a;border-radius:9999px;padding:6px 14px;box-shadow:0 4px 12px rgba(186,26,26,0.35);cursor:pointer;font-family:Manrope;font-size:13px;font-weight:700;color:#fff;gap:3px;">
+        ฿3,750
+        <span style="font-family:Inter;font-size:10px;font-weight:600;opacity:0.8;">-25%</span>
+      </div>
+    </div>
+
+    <!-- Cluster -->
+    <div>
+      <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Cluster</p>
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#002155;border-radius:50%;box-shadow:0 4px 12px rgba(0,33,85,0.35);cursor:pointer;font-family:Manrope;font-size:14px;font-weight:700;color:#fff;">
+        12
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Footer note -->
+<div class="max-w-7xl mx-auto mt-8 pb-12 text-center">
+  <p style="font-family:Inter;font-size:12px;color:#c4c6d3;">RoomDee Design System · Phase 2 · Property Card Components · All variants shown for Figma HTML-to-Design plugin</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RoomDee — Condos in Bangkok</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2", "primary-fixed": "#d9e2ff", "primary-fixed-dim": "#b0c6ff",
+        "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "on-secondary-container": "#633700", "secondary-fixed": "#ffdcbf", "secondary-fixed-dim": "#ffb874",
+        "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+        "on-tertiary-container": "#31b5ac", "tertiary-fixed": "#7ef6ec",
+        "error": "#ba1a1a", "error-container": "#ffdad6", "on-error": "#ffffff",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee", "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#faf8ff; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR — Guest State
+═══════════════════════════════════════════ -->
+<nav style="background:#fff;border-bottom:1px solid #e8e7ee;height:72px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:24px;font-weight:800;color:#002155;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:9px;"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-family:Inter;font-size:13px;color:#747782;">
+      <a href="/en" style="color:#002155;text-decoration:none;">Home</a>
+      <span>›</span>
+      <a href="/en/category/condos" style="color:#002155;text-decoration:none;">Condos</a>
+      <span>›</span>
+      <span style="color:#1a1b20;font-weight:500;">Bangkok</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="/en/become-host" style="font-family:Inter;font-size:14px;font-weight:500;color:#002155;text-decoration:none;padding:8px 12px;">Become a Host</a>
+      <div style="width:1px;height:20px;background:#c4c6d3;"></div>
+      <a href="/en/login" style="display:inline-flex;align-items:center;padding:8px 20px;border:1.5px solid #002155;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:#002155;text-decoration:none;">Log in</a>
+      <a href="/en/register" style="display:inline-flex;align-items:center;padding:8px 20px;background:#fe9400;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#fff;text-decoration:none;">Sign up</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HERO BANNER
+═══════════════════════════════════════════ -->
+<section style="background:linear-gradient(135deg,#001633 0%,#002155 55%,#00413d 100%);padding:56px 0;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9999px;padding:6px 16px;margin-bottom:20px;">
+      <span class="material-symbols-outlined" style="font-size:16px;color:#7ef6ec;">apartment</span>
+      <span style="font-family:Manrope;font-size:13px;font-weight:600;color:#fff;">Condos</span>
+    </div>
+    <h1 style="font-family:Manrope;font-size:48px;font-weight:800;color:#fff;margin:0 0 12px;letter-spacing:-1px;">Condos in Bangkok</h1>
+    <p style="font-family:Inter;font-size:18px;color:rgba(255,255,255,0.7);margin:0 0 20px;">1,284 condos available · Best prices guaranteed</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);">
+      <span>Thailand</span><span>/</span><span>Bangkok</span><span>/</span>
+      <span style="color:rgba(255,255,255,0.8);">Condos</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     COMPACT SEARCH BAR
+═══════════════════════════════════════════ -->
+<div style="background:#fff;padding:12px 0;border-bottom:1px solid #e8e7ee;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:12px;">
+    <div style="flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;overflow:hidden;">
+      <div style="flex:1.5;padding:10px 20px;border-right:1px solid #c4c6d3;">
+        <p style="font-family:Inter;font-size:10px;font-weight:700;color:#747782;margin:0 0 2px;text-transform:uppercase;letter-spacing:0.07em;">Location</p>
+        <p style="font-family:Inter;font-size:14px;font-weight:600;color:#1a1b20;margin:0;">Bangkok</p>
+      </div>
+      <div style="flex:1;padding:10px 16px;border-right:1px solid #c4c6d3;">
+        <p style="font-family:Inter;font-size:10px;font-weight:700;color:#747782;margin:0 0 2px;text-transform:uppercase;letter-spacing:0.07em;">Check-in</p>
+        <p style="font-family:Inter;font-size:14px;color:#c4c6d3;margin:0;">Add date</p>
+      </div>
+      <div style="flex:1;padding:10px 16px;border-right:1px solid #c4c6d3;">
+        <p style="font-family:Inter;font-size:10px;font-weight:700;color:#747782;margin:0 0 2px;text-transform:uppercase;letter-spacing:0.07em;">Check-out</p>
+        <p style="font-family:Inter;font-size:14px;color:#c4c6d3;margin:0;">Add date</p>
+      </div>
+      <div style="flex:1;padding:10px 16px;">
+        <p style="font-family:Inter;font-size:10px;font-weight:700;color:#747782;margin:0 0 2px;text-transform:uppercase;letter-spacing:0.07em;">Guests</p>
+        <p style="font-family:Inter;font-size:14px;color:#c4c6d3;margin:0;">2 guests</p>
+      </div>
+      <div style="padding:4px;">
+        <button style="display:flex;align-items:center;gap:6px;background:#fe9400;color:#fff;padding:11px 20px;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>Search
+        </button>
+      </div>
+    </div>
+    <button style="display:flex;align-items:center;gap:6px;padding:11px 18px;border:1.5px solid #002155;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:#002155;background:#fff;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:18px;">tune</span>Filters
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#002155;color:#fff;border-radius:9999px;font-family:Inter;font-size:10px;font-weight:700;">3</span>
+    </button>
+    <div style="display:flex;border:1.5px solid #c4c6d3;border-radius:8px;overflow:hidden;">
+      <button style="padding:9px 12px;background:#002155;border:none;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#fff;">grid_view</span>
+      </button>
+      <button style="padding:9px 12px;background:#fff;border:none;border-left:1px solid #c4c6d3;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">view_list</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     FILTER CHIPS ROW
+═══════════════════════════════════════════ -->
+<div style="background:#fff;padding:12px 0;border-bottom:1px solid #e8e7ee;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:8px;">
+    <button style="padding:8px 18px;background:#002155;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:600;color:#fff;border:none;cursor:pointer;white-space:nowrap;">All</button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;border:1.5px solid #c4c6d3;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">subway</span>Near BTS/MRT
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">pool</span>With Pool
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">pets</span>Pet-friendly
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">calendar_month</span>Long-term
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">bolt</span>Instant Book
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">verified</span>Superhost
+    </button>
+    <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+      <span class="material-symbols-outlined" style="font-size:15px;">new_releases</span>New listings
+    </button>
+    <div style="margin-left:auto;flex-shrink:0;">
+      <button style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#fff;border:1.5px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;white-space:nowrap;">
+        Sort: Recommended <span class="material-symbols-outlined" style="font-size:16px;">keyboard_arrow_down</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════ -->
+<div style="max-width:1280px;margin:0 auto;padding:24px 32px;">
+
+  <!-- Results summary -->
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+    <span style="font-family:Manrope;font-size:18px;font-weight:700;color:#1a1b20;margin-right:8px;">Showing 1–12 of 1,284 condos in Bangkok</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border:1.5px solid #fe9400;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:500;color:#8c5000;">฿0–฿5,000 <b style="cursor:pointer;">×</b></span>
+    <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border:1.5px solid #fe9400;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:500;color:#8c5000;">Pool <b style="cursor:pointer;">×</b></span>
+    <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border:1.5px solid #fe9400;border-radius:9999px;font-family:Inter;font-size:12px;font-weight:500;color:#8c5000;">Near BTS <b style="cursor:pointer;">×</b></span>
+    <a href="#" style="font-family:Inter;font-size:12px;color:#002155;text-decoration:underline;">Clear all</a>
+  </div>
+
+  <!-- PROPERTY CARDS GRID — 3 columns, 12 cards -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+
+    <!-- Helper: define 12 cards -->
+
+    <!-- CARD 1 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);position:relative;">
+      <div style="height:180px;background:linear-gradient(135deg,#d9e2ff 0%,#375ca8 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+        <span style="position:absolute;top:10px;left:10px;background:#fe9400;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">Popular</span>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Khlong Toei, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.92</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(312)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Modern Studio Sukhumvit 24</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">Studio · 1 bath · 32m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿2,200</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿6,600 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#7ef6ec 0%,#00413d 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Watthana, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.87</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(198)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Spacious 2BR Thonglor 12</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">2 beds · 2 baths · 65m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿3,100</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿9,300 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 — Featured -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#e8d5ff 0%,#6b3fa0 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+        <span style="position:absolute;top:10px;left:10px;background:#002155;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">Featured</span>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Sathorn, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.98</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(54)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Luxury Penthouse Sathorn</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">3 beds · 3 baths · 120m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿8,500</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿25,500 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#ffdcbf 0%,#fe9400 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined filled" style="font-size:17px;color:#ba1a1a;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Phaya Thai, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.82</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(267)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Cozy Studio Ari Village</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">Studio · 1 bath · 28m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿1,950</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿5,850 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5 — New -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#b0c6ff 0%,#001633 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+        <span style="position:absolute;top:10px;left:10px;background:#00413d;color:#7ef6ec;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">New</span>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Pathum Wan, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.79</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(143)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Pool Condo Ratchadamri</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">1 bed · 1 bath · 42m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿4,200</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿12,600 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#c8f0e8 0%,#007a6a 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Watthana, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.91</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(88)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">3BR Family Suite Ekkamai</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">3 beds · 2 baths · 95m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿5,800</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿17,400 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 7 — Sale -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#d9e2ff 0%,#375ca8 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+        <span style="position:absolute;top:10px;left:10px;background:#ba1a1a;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">Sale -15%</span>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Lat Phrao, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.65</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(201)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Budget Studio Lat Phrao</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">Studio · 1 bath · 25m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <span style="font-family:Inter;font-size:12px;color:#747782;text-decoration:line-through;margin-right:4px;">฿1,400</span>
+            <span style="font-family:Manrope;font-size:17px;font-weight:700;color:#ba1a1a;">฿1,200</span>
+            <span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span>
+          </div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿3,600 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 8 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#7ef6ec 0%,#003028 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Bang Rak, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.88</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(176)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Designer Loft Silom</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">1 bed · 1 bath · 50m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿3,600</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿10,800 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 9 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#ffdcbf 0%,#8c5000 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Thonburi, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.93</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(89)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Riverside Condo Charoennakorn</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">2 beds · 2 baths · 70m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿3,900</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿11,700 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 10 — Superhost -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#d9e2ff 0%,#002155 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+        <span style="position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:3px;background:#2f3036;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">
+          <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>Superhost
+        </span>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Khlong Toei Nuea</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.85</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(134)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Sky Residences Asok</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">1 bed · 1 bath · 48m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿4,500</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿13,500 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 11 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#c8f0e8 0%,#004d44 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Phra Khanong, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.76</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(223)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Minimalist 1BR On Nut</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">1 bed · 1 bath · 38m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿2,100</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿6,300 total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 12 -->
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="height:180px;background:linear-gradient(135deg,#e8d5ff 0%,#5a3080 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.35);">apartment</span>
+        <button style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;color:#434651;">favorite</span>
+        </button>
+      </div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Khlong Toei, Bangkok</p>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+            <span style="font-family:Inter;font-size:12px;font-weight:600;">4.80</span>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">(156)</span>
+          </div>
+        </div>
+        <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 5px;line-height:1.3;">Garden View Phrom Phong</h3>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 10px;">1 bed · 1 bath · 40m²</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿2,800</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+          <span style="font-family:Inter;font-size:11px;color:#747782;">฿8,400 total</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid -->
+
+  <!-- LOAD MORE -->
+  <div style="text-align:center;margin-top:36px;">
+    <p style="font-family:Inter;font-size:14px;color:#747782;margin:0 0 12px;">Showing 12 of 1,284 condos</p>
+    <button style="display:inline-flex;align-items:center;gap:8px;padding:14px 40px;border:2px solid #002155;border-radius:9999px;font-family:Manrope;font-size:15px;font-weight:700;color:#002155;background:#fff;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:20px;">expand_more</span>Load 12 more condos
+    </button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ALSO EXPLORE NEARBY
+═══════════════════════════════════════════ -->
+<section style="background:#fff;border-top:1px solid #e8e7ee;padding:24px 0;margin-top:24px;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;">
+    <p style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0 0 12px;">Also explore nearby</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/en/category/condos?city=nonthaburi" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;text-decoration:none;"><span class="material-symbols-outlined" style="font-size:15px;color:#747782;">location_on</span>Nonthaburi</a>
+      <a href="/en/category/condos?city=samutprakan" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;text-decoration:none;"><span class="material-symbols-outlined" style="font-size:15px;color:#747782;">location_on</span>Samut Prakan</a>
+      <a href="/en/category/condos?city=pathumthani" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;text-decoration:none;"><span class="material-symbols-outlined" style="font-size:15px;color:#747782;">location_on</span>Pathum Thani</a>
+      <a href="/en/category/condos?city=nakhonpathom" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;text-decoration:none;"><span class="material-symbols-outlined" style="font-size:15px;color:#747782;">location_on</span>Nakhon Pathom</a>
+      <a href="/en/category/condos?city=ayutthaya" style="display:inline-flex;align-items:center;gap:4px;padding:8px 16px;background:#f4f3fa;border-radius:9999px;font-family:Inter;font-size:13px;font-weight:500;color:#434651;text-decoration:none;"><span class="material-symbols-outlined" style="font-size:15px;color:#747782;">location_on</span>Ayutthaya</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SEO CONTENT
+═══════════════════════════════════════════ -->
+<section style="background:#f4f3fa;padding:40px 0;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;">
+    <h2 style="font-family:Manrope;font-size:22px;font-weight:700;color:#1a1b20;margin:0 0 12px;">About Condos in Bangkok</h2>
+    <p style="font-family:Inter;font-size:15px;color:#434651;line-height:1.7;margin:0 0 24px;max-width:760px;">Bangkok is home to thousands of modern condominiums perfect for both short stays and long-term living. From sleek studios near Sukhumvit BTS stations to spacious family suites in Thonglor, RoomDee connects you with verified hosts offering the best condo stays across the city. Whether you're visiting for business or leisure, Bangkok condos offer all the comforts of home with easy access to world-class dining, shopping, and transportation.</p>
+    <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;margin:0 0 12px;">Popular districts for condos:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Sukhumvit</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Sathorn</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Silom</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Ratchada</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Ari</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Thonglor</span>
+      <span style="padding:6px 14px;background:#fff;border:1px solid #c4c6d3;border-radius:9999px;font-family:Inter;font-size:13px;color:#434651;">Ekkamai</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#1a1b20;padding:20px 0;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;">
+    <span style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.4);">© 2026 RoomDee Co., Ltd.</span>
+    <span style="color:rgba(255,255,255,0.2);">·</span>
+    <a href="/en/about" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;">About</a>
+    <span style="color:rgba(255,255,255,0.2);">·</span>
+    <a href="/en/privacy" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;">Privacy</a>
+    <span style="color:rgba(255,255,255,0.2);">·</span>
+    <a href="/en/terms" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;">Terms</a>
+    <span style="color:rgba(255,255,255,0.2);">·</span>
+    <a href="/en/help" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;">Help</a>
+  </div>
+</footer>
+
+</body>
+</html>

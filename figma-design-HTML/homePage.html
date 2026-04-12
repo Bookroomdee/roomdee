@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RoomDee — Thailand's Trusted Property Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2", "primary-fixed": "#d9e2ff", "primary-fixed-dim": "#b0c6ff",
+        "on-primary-fixed": "#001945", "on-primary-fixed-variant": "#1a438e",
+        "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "on-secondary-container": "#633700", "secondary-fixed": "#ffdcbf", "secondary-fixed-dim": "#ffb874",
+        "on-secondary-fixed": "#2d1600", "on-secondary-fixed-variant": "#6a3b00",
+        "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+        "on-tertiary-container": "#31b5ac", "tertiary-fixed": "#7ef6ec", "tertiary-fixed-dim": "#5fd9d0",
+        "on-tertiary-fixed": "#00201e", "on-tertiary-fixed-variant": "#00504c",
+        "error": "#ba1a1a", "error-container": "#ffdad6", "on-error": "#ffffff", "on-error-container": "#93000a",
+        "surface": "#faf8ff", "surface-dim": "#dad9e0", "surface-bright": "#faf8ff",
+        "surface-container-lowest": "#ffffff", "surface-container-low": "#f4f3fa",
+        "surface-container": "#eeedf4", "surface-container-high": "#e8e7ee",
+        "surface-container-highest": "#e2e2e9", "surface-variant": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "inverse-surface": "#2f3036", "inverse-on-surface": "#f1f0f7",
+        "inverse-primary": "#b0c6ff", "surface-tint": "#375ca8",
+        "background": "#faf8ff", "on-background": "#1a1b20"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "DEFAULT":"0.25rem","sm":"0.25rem","md":"0.375rem","lg":"0.5rem","xl":"0.75rem","2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#faf8ff; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR — Guest State
+═══════════════════════════════════════════════════════ -->
+<nav style="background:#fff;border-bottom:1px solid #e8e7ee;height:72px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:26px;font-weight:800;color:#002155;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="/en/become-host" style="font-family:Inter;font-size:14px;font-weight:500;color:#002155;text-decoration:none;padding:8px 16px;">Become a Host</a>
+      <div style="width:1px;height:20px;background:#c4c6d3;"></div>
+      <a href="/en/login" style="display:inline-flex;align-items:center;padding:9px 22px;border:1.5px solid #002155;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:#002155;text-decoration:none;">Log in</a>
+      <a href="/en/register" style="display:inline-flex;align-items:center;padding:9px 22px;background:#fe9400;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#fff;text-decoration:none;">Sign up</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════════════════ -->
+<section style="background:linear-gradient(135deg,#001633 0%,#002155 58%,#003a36 100%);padding:72px 32px 80px;">
+  <div style="max-width:900px;margin:0 auto;text-align:center;">
+    <!-- Eyebrow -->
+    <p style="font-family:Inter;font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 20px;">ห้องดี · Find Your Perfect Stay</p>
+    <!-- H1 -->
+    <h1 style="font-family:Manrope;font-size:54px;font-weight:800;color:#fff;line-height:1.15;margin:0 0 16px;letter-spacing:-1.5px;">Where would you like to stay?</h1>
+    <!-- Subtitle -->
+    <p style="font-family:Inter;font-size:18px;color:rgba(255,255,255,0.65);margin:0 0 36px;line-height:1.5;">Hotels · Condos · Resorts · Long-term Rentals across Thailand</p>
+
+    <!-- Stay Type Toggle -->
+    <div style="display:flex;justify-content:center;margin-bottom:16px;">
+      <div style="display:inline-flex;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9999px;padding:4px;gap:4px;">
+        <button style="display:flex;align-items:center;gap:6px;padding:9px 24px;background:#fff;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;color:#002155;border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">bed</span>Short Stay
+        </button>
+        <button style="display:flex;align-items:center;gap:6px;padding:9px 24px;background:transparent;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:600;color:rgba(255,255,255,0.7);border:none;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;">calendar_month</span>Long Stay
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div style="background:#fff;border-radius:20px;padding:6px 6px 6px 0;display:flex;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,0.22);">
+      <!-- Location -->
+      <div style="flex:1.4;padding:12px 20px;border-right:1px solid #e8e7ee;min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.07em;">Location</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">location_on</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;margin:0;">Where are you going?</p>
+        </div>
+      </div>
+      <!-- Check-in -->
+      <div style="flex:1;padding:12px 20px;border-right:1px solid #e8e7ee;min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.07em;">Check-in</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;margin:0;">Add date</p>
+        </div>
+      </div>
+      <!-- Check-out -->
+      <div style="flex:1;padding:12px 20px;border-right:1px solid #e8e7ee;min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.07em;">Check-out</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">calendar_today</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;margin:0;">Add date</p>
+        </div>
+      </div>
+      <!-- Guests -->
+      <div style="flex:1;padding:12px 20px;min-width:0;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.07em;">Guests</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;flex-shrink:0;">group</span>
+          <p style="font-family:Inter;font-size:15px;color:#c4c6d3;margin:0;">Add guests</p>
+        </div>
+      </div>
+      <!-- Search Button -->
+      <div style="padding:4px 4px 4px 12px;flex-shrink:0;">
+        <button style="display:flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:15px 32px;border-radius:14px;font-family:Manrope;font-size:15px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:20px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;">search</span>Search
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     TRUST STATS BAR
+═══════════════════════════════════════════════════════ -->
+<div style="background:#fff;border-bottom:1px solid #e8e7ee;padding:18px 32px;">
+  <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:0;">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 48px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#002155;">home_work</span>
+      <div>
+        <p style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0;">10,000+</p>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Properties across Thailand</p>
+      </div>
+    </div>
+    <div style="width:1px;height:40px;background:#e8e7ee;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:0 48px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#fe9400;">star</span>
+      <div>
+        <p style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0;">4.8 avg rating</p>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">From 50,000+ verified guests</p>
+      </div>
+    </div>
+    <div style="width:1px;height:40px;background:#e8e7ee;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:0 48px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#00413d;">verified</span>
+      <div>
+        <p style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0;">100% Verified Hosts</p>
+        <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">ID-checked & reviewed</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     BROWSE BY CATEGORY
+═══════════════════════════════════════════════════════ -->
+<section style="padding:56px 32px;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <h2 style="font-family:Manrope;font-size:30px;font-weight:700;color:#1a1b20;margin:0 0 6px;">Browse by Category</h2>
+    <p style="font-family:Inter;font-size:15px;color:#747782;margin:0 0 28px;">Find exactly the type of stay you're looking for</p>
+    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:12px;">
+
+      <!-- Hotels -->
+      <a href="/en/category/hotels" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#eef1fb;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#002155;">hotel</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Hotels</span>
+      </a>
+
+      <!-- Condos -->
+      <a href="/en/category/condos" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#e6faf9;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#00413d;">apartment</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Condos</span>
+      </a>
+
+      <!-- Resorts -->
+      <a href="/en/category/resorts" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#fff5e8;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#8c5000;">beach_access</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Resorts</span>
+      </a>
+
+      <!-- Villas -->
+      <a href="/en/category/villas" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#eef1fb;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#002155;">villa</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Villas</span>
+      </a>
+
+      <!-- Rental Homes -->
+      <a href="/en/category/homes" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#fff5e8;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#8c5000;">home</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Rental Homes</span>
+      </a>
+
+      <!-- Serviced Apts -->
+      <a href="/en/category/serviced" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#e6faf9;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#00413d;">corporate_fare</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Serviced Apts</span>
+      </a>
+
+      <!-- Long-term -->
+      <a href="/en/category/longterm" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#eef1fb;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#002155;">calendar_month</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Long-term</span>
+      </a>
+
+      <!-- Business -->
+      <a href="/en/category/business" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:16px;padding:20px 8px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1px solid #f0f0f7;">
+        <div style="width:48px;height:48px;background:#fff5e8;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:26px;color:#8c5000;">business_center</span>
+        </div>
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#1a1b20;text-align:center;">Business Travel</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     POPULAR RIGHT NOW
+═══════════════════════════════════════════════════════ -->
+<section style="padding:0 32px 64px;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;">
+      <div>
+        <h2 style="font-family:Manrope;font-size:30px;font-weight:700;color:#1a1b20;margin:0 0 6px;">Popular Right Now</h2>
+        <p style="font-family:Inter;font-size:15px;color:#747782;margin:0;">Top-rated stays across Thailand</p>
+      </div>
+      <a href="/en/search" style="font-family:Inter;font-size:14px;font-weight:600;color:#002155;text-decoration:none;padding-bottom:2px;border-bottom:1.5px solid #002155;">View all →</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+
+      <!-- Card 1: Bangkok -->
+      <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+        <div style="height:200px;background:linear-gradient(135deg,#d9e2ff 0%,#375ca8 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.35);">apartment</span>
+          <button style="position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+        </div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px;">
+            <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Sukhumvit, Bangkok</p>
+            <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.87</span>
+              <span style="font-family:Inter;font-size:11px;color:#747782;">(248)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin:0 0 6px;">Luxury Condo near BTS Asok</h3>
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 12px;">Studio · 1 bath · 35m²</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿2,500</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">฿75,000 / mo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Hua Hin -->
+      <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+        <div style="height:200px;background:linear-gradient(135deg,#7ef6ec 0%,#005952 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.35);">beach_access</span>
+          <button style="position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+          <div style="position:absolute;top:12px;left:12px;background:#fe9400;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">Popular</div>
+        </div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px;">
+            <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Hua Hin, Prachuap</p>
+            <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.92</span>
+              <span style="font-family:Inter;font-size:11px;color:#747782;">(186)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin:0 0 6px;">Beachfront Resort Hua Hin</h3>
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 12px;">Deluxe Room · Ocean view</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿4,200</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">฿126,000 / mo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Chiang Mai -->
+      <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+        <div style="height:200px;background:linear-gradient(135deg,#ffdcbf 0%,#8c5000 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.35);">villa</span>
+          <button style="position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined filled" style="font-size:18px;color:#ba1a1a;">favorite</span>
+          </button>
+        </div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px;">
+            <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Nimman, Chiang Mai</p>
+            <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.95</span>
+              <span style="font-family:Inter;font-size:11px;color:#747782;">(312)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin:0 0 6px;">Boutique Villa Chiang Mai</h3>
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 12px;">2 beds · 2 baths · Private pool</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿3,800</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">฿114,000 / mo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Phuket -->
+      <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+        <div style="height:200px;background:linear-gradient(135deg,#e8d5ff 0%,#6b3fa0 100%);position:relative;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.35);">pool</span>
+          <button style="position:absolute;top:12px;right:12px;width:34px;height:34px;background:rgba(255,255,255,0.88);border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#434651;">favorite</span>
+          </button>
+          <div style="position:absolute;top:12px;left:12px;background:#002155;color:#fff;padding:3px 10px;border-radius:9999px;font-family:Inter;font-size:11px;font-weight:700;">Featured</div>
+        </div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px;">
+            <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">Patong, Phuket</p>
+            <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#fe9400;">star</span>
+              <span style="font-family:Inter;font-size:12px;font-weight:600;color:#1a1b20;">4.89</span>
+              <span style="font-family:Inter;font-size:11px;color:#747782;">(421)</span>
+            </div>
+          </div>
+          <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;line-height:1.3;margin:0 0 6px;">Sunset Pool Villa Phuket</h3>
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0 0 12px;">3 beds · 3 baths · Infinity pool</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div><span style="font-family:Manrope;font-size:17px;font-weight:700;color:#002155;">฿6,500</span><span style="font-family:Inter;font-size:12px;color:#747782;"> / night</span></div>
+            <span style="font-family:Inter;font-size:11px;color:#747782;">฿195,000 / mo</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     TRENDING DESTINATIONS
+═══════════════════════════════════════════════════════ -->
+<section style="padding:0 32px 64px;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <h2 style="font-family:Manrope;font-size:30px;font-weight:700;color:#1a1b20;margin:0 0 6px;">Explore Popular Destinations</h2>
+    <p style="font-family:Inter;font-size:15px;color:#747782;margin:0 0 28px;">Top cities for your next Thai adventure</p>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;">
+
+      <!-- Bangkok -->
+      <a href="/en/search?city=bangkok" style="text-decoration:none;position:relative;border-radius:16px;overflow:hidden;height:240px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,33,85,0.15) 0%,rgba(0,33,85,0.75) 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#d9e2ff 0%,#002155 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">location_city</span>
+        </div>
+        <div style="position:relative;padding:16px;">
+          <p style="font-family:Manrope;font-size:18px;font-weight:700;color:#fff;margin:0 0 2px;">Bangkok</p>
+          <p style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.75);margin:0;">2,840 properties</p>
+        </div>
+      </a>
+
+      <!-- Phuket -->
+      <a href="/en/search?city=phuket" style="text-decoration:none;position:relative;border-radius:16px;overflow:hidden;height:240px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#7ef6ec 0%,#004d44 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">beach_access</span>
+        </div>
+        <div style="position:relative;padding:16px;">
+          <p style="font-family:Manrope;font-size:18px;font-weight:700;color:#fff;margin:0 0 2px;">Phuket</p>
+          <p style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.75);margin:0;">1,520 properties</p>
+        </div>
+      </a>
+
+      <!-- Chiang Mai -->
+      <a href="/en/search?city=chiangmai" style="text-decoration:none;position:relative;border-radius:16px;overflow:hidden;height:240px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#ffdcbf 0%,#6a3b00 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">temple_buddhist</span>
+        </div>
+        <div style="position:relative;padding:16px;">
+          <p style="font-family:Manrope;font-size:18px;font-weight:700;color:#fff;margin:0 0 2px;">Chiang Mai</p>
+          <p style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.75);margin:0;">890 properties</p>
+        </div>
+      </a>
+
+      <!-- Pattaya -->
+      <a href="/en/search?city=pattaya" style="text-decoration:none;position:relative;border-radius:16px;overflow:hidden;height:240px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#e8d5ff 0%,#4a2080 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">sailing</span>
+        </div>
+        <div style="position:relative;padding:16px;">
+          <p style="font-family:Manrope;font-size:18px;font-weight:700;color:#fff;margin:0 0 2px;">Pattaya</p>
+          <p style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.75);margin:0;">640 properties</p>
+        </div>
+      </a>
+
+      <!-- Hua Hin -->
+      <a href="/en/search?city=huahin" style="text-decoration:none;position:relative;border-radius:16px;overflow:hidden;height:240px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#c8f0e8 0%,#003a2e 100%);"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">pool</span>
+        </div>
+        <div style="position:relative;padding:16px;">
+          <p style="font-family:Manrope;font-size:18px;font-weight:700;color:#fff;margin:0 0 2px;">Hua Hin</p>
+          <p style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.75);margin:0;">420 properties</p>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     HOW IT WORKS
+═══════════════════════════════════════════════════════ -->
+<section style="background:#f4f3fa;padding:64px 32px;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:48px;">
+      <h2 style="font-family:Manrope;font-size:32px;font-weight:700;color:#1a1b20;margin:0 0 8px;">Book in 3 Simple Steps</h2>
+      <p style="font-family:Inter;font-size:16px;color:#747782;margin:0;">From search to check-in — seamless and secure</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px;">
+
+      <!-- Step 1 -->
+      <div style="text-align:center;">
+        <div style="width:64px;height:64px;background:#fe9400;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+          <span class="material-symbols-outlined" style="font-size:30px;color:#fff;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;">search</span>
+        </div>
+        <div style="width:28px;height:28px;background:#002155;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:-50px auto 0;position:relative;top:-16px;left:28px;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#fff;">1</span>
+        </div>
+        <h3 style="font-family:Manrope;font-size:20px;font-weight:700;color:#1a1b20;margin:8px 0 10px;">Search</h3>
+        <p style="font-family:Inter;font-size:15px;color:#747782;line-height:1.6;margin:0;">Tell us where you want to go and when you're arriving — we'll show you the best options.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div style="text-align:center;">
+        <div style="width:64px;height:64px;background:#fe9400;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+          <span class="material-symbols-outlined" style="font-size:30px;color:#fff;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;">favorite</span>
+        </div>
+        <div style="width:28px;height:28px;background:#002155;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:-50px auto 0;position:relative;top:-16px;left:28px;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#fff;">2</span>
+        </div>
+        <h3 style="font-family:Manrope;font-size:20px;font-weight:700;color:#1a1b20;margin:8px 0 10px;">Choose</h3>
+        <p style="font-family:Inter;font-size:15px;color:#747782;line-height:1.6;margin:0;">Browse verified properties, read real reviews, and pick your perfect stay with confidence.</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div style="text-align:center;">
+        <div style="width:64px;height:64px;background:#fe9400;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+          <span class="material-symbols-outlined" style="font-size:30px;color:#fff;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;">verified</span>
+        </div>
+        <div style="width:28px;height:28px;background:#002155;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:-50px auto 0;position:relative;top:-16px;left:28px;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#fff;">3</span>
+        </div>
+        <h3 style="font-family:Manrope;font-size:20px;font-weight:700;color:#1a1b20;margin:8px 0 10px;">Book &amp; Stay</h3>
+        <p style="font-family:Inter;font-size:15px;color:#747782;line-height:1.6;margin:0;">Secure booking, instant confirmation, and 24/7 support throughout your stay.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     BECOME A HOST CTA
+═══════════════════════════════════════════════════════ -->
+<section style="background:#002155;padding:64px 32px;">
+  <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:48px;">
+    <div style="flex:1;">
+      <p style="font-family:Inter;font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 12px;">For Property Owners</p>
+      <h2 style="font-family:Manrope;font-size:38px;font-weight:800;color:#fff;margin:0 0 12px;line-height:1.2;">Got a property to rent?</h2>
+      <p style="font-family:Inter;font-size:17px;color:rgba(255,255,255,0.7);margin:0 0 28px;line-height:1.6;">Join 5,000+ Thai hosts already earning extra income on RoomDee. Easy listing, secure payments, full support.</p>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <a href="/en/become-host" style="display:inline-flex;align-items:center;gap:8px;background:#fe9400;color:#fff;padding:14px 32px;border-radius:12px;font-family:Manrope;font-size:15px;font-weight:700;text-decoration:none;">
+          Start Hosting
+          <span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span>
+        </a>
+        <a href="/en/become-host#learn" style="font-family:Inter;font-size:14px;font-weight:500;color:rgba(255,255,255,0.65);text-decoration:none;">Learn more →</a>
+      </div>
+    </div>
+    <!-- Visual side -->
+    <div style="flex:0 0 340px;">
+      <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:16px;text-align:center;">
+          <p style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;margin:0;">฿28k</p>
+          <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.55);margin:4px 0 0;">avg monthly earnings</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:16px;text-align:center;">
+          <p style="font-family:Manrope;font-size:24px;font-weight:800;color:#7ef6ec;margin:0;">5,000+</p>
+          <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.55);margin:4px 0 0;">active hosts</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:16px;text-align:center;">
+          <p style="font-family:Manrope;font-size:24px;font-weight:800;color:#7ef6ec;margin:0;">4.8★</p>
+          <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.55);margin:4px 0 0;">avg host rating</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:16px;text-align:center;">
+          <p style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;margin:0;">24/7</p>
+          <p style="font-family:Inter;font-size:11px;color:rgba(255,255,255,0.55);margin:4px 0 0;">host support</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════ -->
+<footer style="background:#1a1b20;padding:56px 32px 32px;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px;">
+
+      <!-- Brand -->
+      <div>
+        <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:12px;">
+          <span style="font-family:Manrope;font-size:22px;font-weight:800;color:#fff;">RoomDee</span>
+          <span style="width:6px;height:6px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:8px;"></span>
+        </div>
+        <p style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0 0 20px;">Thailand's trusted property booking marketplace for hotels, condos, resorts, and long-term rentals.</p>
+        <div style="display:flex;gap:12px;">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.08);border-radius:9999px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:rgba(255,255,255,0.5);">facebook</span>
+          </div>
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.08);border-radius:9999px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:rgba(255,255,255,0.5);">photo_camera</span>
+          </div>
+          <div style="width:36px;height:36px;background:rgba(255,255,255,0.08);border-radius:9999px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:rgba(255,255,255,0.5);">chat</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- For Guests -->
+      <div>
+        <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;margin:0 0 16px;">For Guests</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="/en/search" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Search Properties</a>
+          <a href="/en/how-it-works" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">How It Works</a>
+          <a href="/en/reviews" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Reviews</a>
+          <a href="/en/safety" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Safety Center</a>
+          <a href="/en/gift-cards" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Gift Cards</a>
+        </div>
+      </div>
+
+      <!-- For Hosts -->
+      <div>
+        <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;margin:0 0 16px;">For Hosts</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="/en/become-host" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Become a Host</a>
+          <a href="/en/host-resources" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Host Resources</a>
+          <a href="/en/host-pricing" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Pricing Tools</a>
+          <a href="/en/host-community" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Community Forum</a>
+          <a href="/en/host-terms" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Host Terms</a>
+        </div>
+      </div>
+
+      <!-- Support -->
+      <div>
+        <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;margin:0 0 16px;">Support</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="/en/help" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Help Center</a>
+          <a href="/en/contact" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Contact Us</a>
+          <a href="/en/terms" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Terms of Service</a>
+          <a href="/en/privacy" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Privacy Policy</a>
+          <a href="/en/sitemap" style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;">Sitemap</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.35);">© 2026 RoomDee Co., Ltd. All rights reserved.</span>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.4);cursor:pointer;">🇹🇭 EN | TH</span>
+        <span style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.4);cursor:pointer;">฿ THB</span>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+</body>
+</html>
