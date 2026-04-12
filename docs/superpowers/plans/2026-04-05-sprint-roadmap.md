@@ -1119,3 +1119,91 @@ main
 ```
 
 All feature branches branch from and PR into `feat/sub-project-3`. After all Sprint 3 tasks merge, one final PR merges `feat/sub-project-3` into `main`.
+
+---
+
+## Design Gap Analysis & Deferred Decisions
+
+> Findings from comparing this roadmap against `docs/superpowers/specs/2026-03-26-hotel-booking-platform-design.md` (reviewed 2026-04-12).
+> Three gaps were identified: one schema fix applied immediately, two features deferred with rationale below.
+
+---
+
+### FIX-01 — `availability.status`: Remove `'booked'` value ✅ Fixed
+
+**Status:** Schema fixed on 2026-04-12. Run `pnpm db:generate && pnpm db:push` (dev) or `pnpm db:migrate` (prod) to apply.
+
+**What was wrong:**
+The implementation schema had `status enum(['available', 'blocked', 'booked'])`, but the design spec only defines `'available'` and `'blocked'`. The `'booked'` value was added incorrectly.
+
+**Why `'booked'` is wrong:**
+RoomDee uses a count-based availability model — `available_count` tracks how many units are free. When a Guest books a room, the system decrements `available_count`, not flips a status. This means:
+
+- A room type with 50 units stays `status = 'available'` even after 49 bookings — until `available_count = 0`
+- `status = 'blocked'` is only used when a Host manually blocks dates (e.g. maintenance, personal use)
+- A `'booked'` status only works correctly for single-unit properties (condos) and breaks hotel logic entirely
+
+**Fix applied:**
+`src/shared/db/schema/availability.ts` — enum changed from `["available", "blocked", "booked"]` to `["available", "blocked"]`.
+
+**Impact on Task 12 (Availability Calendar):**
+Calendar must display `available_count` to determine if a date is "full" — do NOT check `status === 'booked'`. A date is considered fully booked when `available_count === 0`, regardless of status.
+
+---
+
+### DEFERRED-01 — `(host)/bookings` → Deferred to SP5
+
+**Decision:** Host booking management page is NOT in scope for SP3/SP4. Deferred to SP5 (Booking System).
+
+**What this page does:**
+Hosts need a dedicated page to view and respond to booking requests for their properties — especially critical for properties with `booking_mode = 'request'` where the Host must approve or reject before payment is collected.
+
+Without this page, a Host has no way to:
+
+- See incoming booking requests
+- Approve or reject `request`-mode bookings
+- View the booking status timeline (pending → confirmed → checked_in → completed)
+
+**Why deferred:**
+This page reads from the `bookings` table, which requires the full Booking System (SP5) to be built first. There is nothing to display until booking creation flows exist. Building the UI shell now with no data would deliver zero user value.
+
+**Dependency chain:**
+
+```
+SP3/SP4: Property setup (create property, room types, pricing, availability)
+  → SP5: Booking System (create-booking action, booking state machine, approval flow)
+    → SP5: (host)/bookings/page.tsx  ← unblocked here
+```
+
+**Note for SP5 scope:** When implementing host bookings, include:
+
+- Booking list with filter by status (pending_approval / confirmed / completed / cancelled)
+- Approve / Reject actions for `booking_mode = 'request'` properties
+- Booking detail drawer/modal with guest info and dates
+
+---
+
+### DEFERRED-02 — `(host)/payouts` → Deferred to SP5/SP6
+
+**Decision:** Host payout history page is NOT in scope for SP3/SP4. Deferred to SP5 or SP6 depending on when the Payment System is implemented.
+
+**What this page does:**
+Hosts need visibility into how much money they have earned, which bookings have been paid out, and the status of each payout transfer (pending / processing / completed / failed).
+
+**Why deferred:**
+This page reads from the `payouts` and `transactions` tables, which only have data after the Payment System is operational. No payment flow exists yet — building the UI now would show an empty shell with no value.
+
+**Dependency chain:**
+
+```
+SP5: Booking System (confirmed bookings trigger payment collection)
+  → SP6: Payment System (Opn / Stripe charge, payout scheduling)
+    → SP6: (host)/payouts/page.tsx  ← unblocked here
+```
+
+**Note for SP5/SP6 scope:** When implementing host payouts, include:
+
+- Payout list with date range filter
+- Per-payout breakdown: which bookings are included, gross amount, commission deducted, net amount
+- Payout status badge (pending / processing / completed / failed)
+- Link to Opn Connect or Stripe Connect dashboard for banking details
