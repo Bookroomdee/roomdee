@@ -21,7 +21,7 @@
 | Sprint 1 | SP2         | Register, Settings, Auth Middleware                                                                    | 3     | ✅ Done        |
 | Sprint 2 | SP2         | Login, Forgot Password, OAuth, Become Host, Bookings History                                           | 5     | 🔄 In Progress |
 | Sprint 3 | SP3         | Dashboard Shell, Property List, Create Property, Room Type List, Create Room Type, Base Pricing        | 6     | 📋 Planned     |
-| Sprint 4 | SP3         | Edit Property, Room Type Photos, Edit Room Type, Seasonal Pricing, Availability Calendar, RLS Policies | 6     | 📋 Planned     |
+| Sprint 4 | SP3         | Edit Property, Room Type Photos, Edit Room Type, Seasonal Pricing, Availability Calendar, RLS Policies | 7     | 📋 Planned     |
 
 ---
 
@@ -307,6 +307,16 @@ Create the `src/modules/host/` module scaffold, update the host layout, and buil
 - [ ] All visible strings use `useTranslations("host")` — no hardcoded text
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🚫 **NR-02 BLOCKER:** `useTranslations()` is a Client Component hook — use `await getTranslations("host")` and make `dashboard/page.tsx` async (Server Component). Current code will crash in production.
+- 🔴 **V-46:** `get-host-stats.ts` query must explicitly scope to `WHERE host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())` — naive `COUNT(*)` leaks platform-wide stats to every host.
+- 🔴 **QA-33:** Define exact stats shape in `types.ts`: `{ totalProperties: number; activeProperties: number; pendingBookings: number }` — "can be 0" is not a testable acceptance criterion.
+- 🟡 **QA-03:** Add `src/modules/host/queries/` directory and `src/modules/host/types.ts` to the file list — neither exists yet.
+- 🟡 **QA-22:** `get-host-stats.ts` belongs in `src/modules/host/queries/`, not `actions/` — it is a read operation.
+- 🟡 **NR-20/QA-18:** Define the full `host.*` i18n namespace structure before coding starts (e.g., `host.dashboard.*`, `host.sidebar.*`). Update both `messages/en.json` and `messages/th.json`.
+- 🟡 **QA-31:** Verify all new host route segments are covered by `getRequiredRole()` in `src/shared/middleware/auth.ts`.
+
 ---
 
 #### Task 2: Property List Page
@@ -320,7 +330,7 @@ Page listing all properties owned by the logged-in host.
 **Scope:**
 
 - Drizzle query: fetch properties with translations (preferred locale) scoped to `host_profiles.user_id = user.id`
-- Display: property name, type, status badge (draft / pending_review / active / suspended)
+- Display: property name, type, status badge (draft / pending_review / active / suspended / archived)
 - "Create property" button → `/properties/new`
 - Click card → `/properties/[id]/edit`
 - Empty state when host has no properties yet
@@ -344,6 +354,15 @@ Page listing all properties owned by the logged-in host.
 - [ ] "Create property" button navigates to `/properties/new`
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🔴 **A-07/V-38:** Use a single `JOIN` query (properties + translations + first photo) — never loop-query per property (N+1). Add cursor-based pagination — unbounded query will full-scan for hosts with many properties (DB-06).
+- 🔴 **NR-17:** `PropertyCard` must guard against null photo URL from `LEFT JOIN` — copy `getSafeThumbnailUrl()` pattern from `BookingCard.tsx`. Render a placeholder `<div>` when photo is null, not `<Image>`.
+- 🔴 **QA-27:** Ownership chain in query: verify `properties → host_profiles.user_id = user.id` — never query by `host_id` alone.
+- 🟡 **NR-21:** Use `Link` from `@/shared/lib/i18n/routing`, NOT from `"next/link"` — raw `next/link` strips locale prefix.
+- 🟡 **QA-17:** Add AC: `PropertyCard` displays fallback string (e.g., "Untitled Property") when `property_translations` row is missing.
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json` (status badges, empty state, button labels).
+
 ---
 
 #### Task 3: Create Property Form
@@ -366,15 +385,27 @@ Full property creation form — the most complex form in SP3. Covers basic info,
   3. Client uploads directly to Supabase Storage bucket `property-photos/{userId}/{propertyId}/{filename}` (bypass server, no size limit on server side)
   4. Client receives public URL after successful upload
   5. Client submits form with `storage_path` array (relative paths within bucket)
-  6. Server action validates paths, stores metadata in `property_photos` table with public URLs
+  6. Server action validates paths, stores metadata in `property_photos` table with `url`, `storage_path`, `thumbnail_url` (use same URL as `url` initially — thumbnail generation is out of scope for SP3), and `sort_order`
 - Multi-step or single scrollable form (team's UI choice)
 - Server action: auth check → Zod validate → DB transaction (insert property + 2 translations + amenities) → return propertyId + signed URL endpoint for client photo upload
+
+**Zod validation rules:**
+
+- `type`: enum `PROPERTY_TYPES` (`hotel | resort | condo | rental_house`)
+- `booking_mode`: enum `BOOKING_MODES` (`instant | request`)
+- `payment_policy`: enum `PAYMENT_POLICIES` (`full_upfront | deposit | monthly`)
+- `cancellation_policy`: enum `CANCELLATION_POLICIES` (`flexible | moderate | strict | non_refundable`)
+- `slug`: string, lowercase, hyphens and letters/numbers only — regex `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`
+- `pet_friendly`: boolean
+- `latitude`, `longitude`: number (from map picker)
+- `name`, `address`, `city`, `province`: non-empty string (both locales)
+- `description`: non-empty string (both locales)
 
 **Files:**
 
 - Create: `src/modules/host/validators/property.ts`
 - Create: `src/modules/host/actions/create-property.ts`
-- Create: `src/modules/host/actions/upload-property-photo.ts`
+- Create: `src/modules/host/actions/get-property-photo-signed-url.ts`
 - Create: `src/modules/host/queries/get-amenities.ts`
 - Create: `src/modules/host/components/PropertyForm.tsx`
 - Create: `src/modules/host/components/LocationPicker.tsx`
@@ -407,6 +438,23 @@ Full property creation form — the most complex form in SP3. Covers basic info,
 - [ ] Slug unique constraint handled — show error if slug taken
 - [ ] All visible strings use i18n keys
 - [ ] `pnpm build` passes
+
+**⚠️ Review Notes**
+
+- 🚫 **NR-03 BLOCKER:** Leaflet accesses `window` at import → crashes SSR. Wrap `LocationPicker` with `dynamic(() => import('./LocationPicker'), { ssr: false })` inside a Client Component. Must fix before the page will build.
+- 🚫 **V-30 BLOCKER:** Signed URL issued before `property_id` exists — client can forge signed URL path for another host's property. **Fix:** Create the property record (as draft) in a first DB write, then issue the signed URL using the returned `propertyId`.
+- 🚫 **V-31 BLOCKER:** Client-submitted `storage_path` array is trusted for DB insert. **Fix:** Verify each path starts with `property-photos/{userId}/{propertyId}/` server-side before inserting into `property_photos`.
+- 🚫 **DB-07 BLOCKER:** PostGIS `ST_MakePoint` UPDATE must be inside the same `db.transaction()` block — if it runs after the transaction commits and fails, the property row permanently has `location = NULL`.
+- 🔴 **QA-02:** Add `actions/save-property-photo.ts` to the file list — needed to persist `url`, `storage_path`, `thumbnail_url`, `sort_order` to `property_photos` after client upload. This action is not named anywhere.
+- 🔴 **NR-05:** Use `.safeParse()` + return `{ success: false; fieldErrors: Record<string, string[]> }` — `.parse()` throws unhandled `ZodError` → 500 on any validation failure.
+- 🔴 **NR-06:** Use `z.coerce.number()` for `latitude`/`longitude` — `formData.get()` returns string, `z.number()` fails silently.
+- 🔴 **NR-10/QA-07:** `host_id` on `properties` is `host_profiles.id` — NOT `user.id`. Add a `getHostProfileOrThrow(userId)` helper in `src/modules/host/queries/`. Using `user.id` as `host_id` causes FK constraint failure at runtime.
+- 🔴 **V-37:** Verify amenity IDs exist in `amenities` table before the transaction — `SELECT COUNT(*) WHERE id IN (amenityIds)` and compare. Unhandled FK error leaks a timing oracle.
+- 🔴 **NR-12:** Photo `storage_path` array cannot be sent as typed array through `FormData`. Serialize: `photos.forEach((p, i) => formData.append(\`photo\_${i}\_path\`, p.storagePath))` and deserialize on server.
+- 🔴 **V-40/DB-17:** Slug must be generated server-side as `${slugify(name)}-${nanoid(6)}` — never trust client-supplied slug as-is. Note: catching `23505` to retry aborts the outer transaction without a savepoint — use `nanoid(6)` suffix to make collision negligible instead.
+- 🟡 **V-43/QA-29:** Define Supabase Storage bucket (`property-photos`) visibility policy: recommend private + signed read URLs. Draft property photos are guessable by UUID path if bucket is public.
+- 🟡 **NR-14:** Create `src/shared/components/BilingualInput.tsx` for consistent bilingual field handling. Distinguish host-authored content (th/en name, description) from UI translation strings (labels, buttons via `useTranslations`).
+- 🟡 **NR-22:** Per-photo upload progress state required: model `UploadedPhoto[]` with `status: "uploading" | "done" | "error"` per item. Single spinner is insufficient for multi-file upload.
 
 ---
 
@@ -444,6 +492,14 @@ Page listing all room types for a given property, scoped to the logged-in host.
 - [ ] Empty state rendered when no room types exist
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🔴 **NR-16/A-07:** `get-room-types.ts` must use a single `LEFT JOIN` on `room_type_pricing` for `nightly_rate` — never issue a separate query per room type (N+1).
+- 🔴 **QA-27:** Ownership chain: verify `room_types → properties → host_profiles.user_id = user.id` before returning data. URL param `[id]` alone is not sufficient.
+- 🔴 **NR-17:** Guard null photo URL from `LEFT JOIN` — use `getSafeThumbnailUrl()` pattern. Render placeholder `<div>` when photo is null.
+- 🔴 **DB-06:** Add cursor-based pagination — unbounded query can full-scan for properties with many room types.
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json` (room type list labels, empty state, nightly rate placeholder).
+
 ---
 
 #### Task 5: Create Room Type Form
@@ -456,7 +512,7 @@ Form to create a new room type under a property.
 
 **Scope:**
 
-- Bilingual: `name` and `description` in `th` and `en` (inserts 2 rows in `room_type_translations`)
+- Bilingual: `name` (required) and `description` (optional) in `th` and `en` (inserts 2 rows in `room_type_translations`)
 - Room specs: `max_guests`, `bedrooms`, `bathrooms`, `total_units`
 - Stay limits: `min_stay_nights`, `max_stay_nights` (optional — null = no limit)
 - Display order: `sort_order`
@@ -472,10 +528,15 @@ Form to create a new room type under a property.
 
 **Zod validation rules:**
 
+- `name`: non-empty string (both locales)
+- `description`: optional string, nullable (both locales)
+- `max_guests`: int, min 1
+- `bedrooms`: int, min 0
+- `bathrooms`: int, min 0
+- `total_units`: int, min 1
 - `min_stay_nights`: int, min 1
 - `max_stay_nights`: int, min 1, nullable — if provided must be ≥ `min_stay_nights`
-- `total_units`: int, min 1
-- `max_guests`: int, min 1
+- `sort_order`: int, min 0, default 0
 
 **Security:**
 
@@ -489,6 +550,16 @@ Form to create a new room type under a property.
 - [ ] `total_units` and `max_guests` must be ≥ 1
 - [ ] Server action scoped to authenticated host (IDOR safe)
 - [ ] `pnpm build` passes
+
+**⚠️ Review Notes**
+
+- 🔴 **NR-05:** Use `.safeParse()` + return `fieldErrors` — `.parse()` throws unhandled `ZodError` → 500.
+- 🔴 **NR-10:** `host_id` for property ownership is `host_profiles.id` — NOT `user.id`. Use `getHostProfileOrThrow(userId)` helper.
+- 🔴 **QA-27:** Ownership chain in server action: `property_id → properties.host_id → host_profiles.user_id = user.id` — validate before insert.
+- 🔴 **DB-10:** Add DB CHECK constraint: `CHECK (max_stay_nights IS NULL OR max_stay_nights >= min_stay_nights)`. Mirror in Zod `.refine()`.
+- 🟡 **DB-21:** Add `updatedAt` timestamp + `set_updated_at` trigger to `room_types` schema.
+- 🟡 **QA-10:** Add AC: "Submitting with no max stay is valid and stores NULL in database."
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json`.
 
 ---
 
@@ -519,7 +590,7 @@ Form to set base pricing for a room type. Uses upsert (INSERT ... ON CONFLICT DO
 **Zod validation rules:**
 
 - `nightly_rate`: number, min 1
-- `weekly_discount`, `monthly_discount`, `deposit_percentage`: number, min 0, max 1 (stored as decimal: 0.10 = 10%)
+- `weekly_discount`, `monthly_discount`, `deposit_percentage`: number, min 0, max 100 (stored as percentage: 10.00 = 10%)
 - `currency`: enum `['THB', 'USD']`
 
 **Security:**
@@ -531,62 +602,22 @@ Form to set base pricing for a room type. Uses upsert (INSERT ... ON CONFLICT DO
 
 - [ ] Form prefills existing pricing if row exists
 - [ ] Upsert creates row on first save, updates on subsequent saves
-- [ ] Discount fields validated between 0–100%
+- [ ] Discount fields validated between 0–100 (percentage, e.g. 10.00 = 10%)
 - [ ] `parseFloat()` used before any arithmetic on money values
 - [ ] Currency defaults to `THB`
 - [ ] `pnpm build` passes
 
----
+**⚠️ Review Notes**
 
-#### Task 7: RLS Policies for Host Tables
-
-**Difficulty:** 🟡 Medium
-**GitHub Label:** sp3, backend
-
-**Description:**
-Write Row Level Security policies for all tables touched in SP3. RLS is the last line of defence — even if application code has a bug, the DB refuses unauthorized access.
-
-**Scope:**
-Write RLS policies for:
-
-- `properties` — host can CRUD their own, guests can SELECT active only
-- `property_translations` — same ownership as properties
-- `property_photos` — same ownership as properties
-- `property_amenities` — same ownership as properties
-- `room_types` — same ownership chain via properties
-- `room_type_translations` — same
-- `room_type_photos` — same
-- `room_type_pricing` — same
-- `seasonal_pricing` — same
-- `availability` — host can UPDATE their own; guests can SELECT available dates
-
-**Files:**
-
-- Create: `src/shared/db/migrations/0002_host_rls_policies.sql`
-
-**Key RLS pattern for host-owned tables:**
-
-```sql
--- Host owns property
-CREATE POLICY "host_owns_property" ON properties
-  FOR ALL USING (
-    host_id IN (
-      SELECT id FROM host_profiles WHERE user_id = auth.uid()
-    )
-  );
-
--- Guests can read active properties
-CREATE POLICY "public_read_active_properties" ON properties
-  FOR SELECT USING (status = 'active');
-```
-
-**Acceptance Criteria:**
-
-- [ ] Host can only CRUD their own properties/room types/pricing/availability
-- [ ] Guests can SELECT active properties and available room types
-- [ ] A host cannot read or modify another host's data (verified manually)
-- [ ] Policies applied and enabled on all 10 tables listed above
-- [ ] Migration file committed to `src/shared/db/migrations/`
+- 🚫 **DB-03 BLOCKER:** Upsert conflict target must explicitly be `roomTypePricing.roomTypeId`: `.onConflictDoUpdate({ target: roomTypePricing.roomTypeId, set: { nightlyRate: ..., weeklyDiscount: ..., ... } })`. Using the wrong target causes a silent no-op — data lost without error.
+- 🔴 **NR-07:** Use `z.coerce.number()` for all pricing fields — `formData.get()` returns strings and `z.number()` fails.
+- 🔴 **QA-27:** Ownership chain: `room_type_id → room_types → properties → host_profiles.user_id = user.id`. Never trust `room_type_id` from form body — read from URL param and verify ownership.
+- 🔴 **DB-09:** Add DB CHECK constraints: `CHECK (nightly_rate > 0)`, `CHECK (weekly_discount BETWEEN 0 AND 100)`, `CHECK (monthly_discount BETWEEN 0 AND 100)`, `CHECK (deposit_percentage BETWEEN 0 AND 100)`.
+- 🔴 **V-41:** Define discount computation model explicitly in `pricing.ts` as a code comment (multiplicative vs additive). Add cross-field Zod `.refine()` to prevent combined discounts creating zero/negative rate.
+- 🟡 **DB-16:** Add `updatedAt` timestamp to `roomTypePricing` — pricing changes must be auditable for financial compliance and dispute resolution.
+- 🟡 **QA-11:** Add AC: "Save twice → only one row in `room_type_pricing`. Second save updates the existing row."
+- 🟡 **QA-12:** Add AC: "Computed nightly rate after applying discounts cannot be zero or negative."
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json`.
 
 ---
 
@@ -628,6 +659,17 @@ Edit existing property details, change status, and delete with confirmation.
 - [ ] Delete requires typing property name to confirm
 - [ ] Cannot edit or delete another host's property (IDOR safe)
 - [ ] `pnpm build` passes
+
+**⚠️ Review Notes**
+
+- 🔴 **NR-10:** `host_id` is `host_profiles.id` — NOT `user.id`. Use `getHostProfileOrThrow(userId)` helper in both `update-property.ts` and `delete-property.ts`.
+- 🔴 **NR-11/DB-15/QA-14:** Status transitions must be validated server-side. Host-accessible: `draft → pending_review` only. `active`/`suspended` are admin-only. Never apply a status from client input without checking current DB status first. Add AC: "Host cannot set `active`/`suspended` — returns validation error."
+- 🔴 **V-45:** `delete-property.ts` must query all `storagePath` values from `property_photos` + `room_type_photos` and call `supabase.storage.remove([...paths])` BEFORE DB delete — otherwise Storage files are orphaned forever with ongoing costs.
+- 🔴 **DB-08:** Hard delete is permanently blocked by completed bookings (FK restrict). Implement soft delete: `status = 'archived'` + `deletedAt = NOW()` for host-initiated deletion. Hard delete is admin-only.
+- 🔴 **QA-05:** Add `actions/delete-property-photo.ts` to file list — needed to remove individual photos from a property listing.
+- 🔴 **V-35:** Delete name-match confirmation is UX only — it provides no IDOR protection. Real authorization is `property.host_id = host_profiles.id WHERE user_id = auth.uid()`. Document this distinction clearly.
+- 🟡 **QA-24:** Document `update-property.ts` validator strategy: create separate `validators/update-property.ts` using `.partial()` on the create schema, OR require all fields (full form reuse). Decide explicitly.
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json`.
 
 ---
 
@@ -677,6 +719,15 @@ Upload photos for a room type to Supabase Storage bucket `room-type-photos`.
 - [ ] Rate limit enforced on signed URL requests
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🔴 **V-31/QA-30:** Client-submitted `storage_path` must NOT be trusted. Verify each path starts with `room-type-photos/{userId}/{roomTypeId}/` server-side before inserting into `room_type_photos`.
+- 🔴 **QA-27:** Full ownership chain check: `room_type_id → room_types → properties → host_profiles.user_id = user.id` — both for signed URL issuance and photo deletion.
+- 🔴 **V-43/QA-29:** Define `room-type-photos` bucket visibility policy. Recommend private bucket + signed read URLs.
+- 🔴 **QA-25:** Add validator to `delete-room-type-photo.ts`: validate `photoId` as UUID + verify ownership chain before deletion.
+- 🟡 **QA-20:** Move `get-room-type-photo-signed-url.ts` to `src/modules/host/queries/` — it is a read operation, not a mutation.
+- 🟡 **V-39:** At signed URL issuance time, check `existing_photos + in_flight_urls (Redis counter) >= MAX_PHOTOS` to prevent rate-limit bypass accumulation.
+
 ---
 
 #### Task 10: Edit + Delete Room Type
@@ -709,6 +760,13 @@ Edit room type details and delete with confirmation.
 - [ ] Delete removes room type and cascades (translations, photos, pricing)
 - [ ] Cannot edit or delete another host's room type (IDOR safe)
 - [ ] `pnpm build` passes
+
+**⚠️ Review Notes**
+
+- 🔴 **QA-27:** Full ownership chain for both update and delete: `room_type_id → room_types → properties → host_profiles.user_id = user.id`.
+- 🔴 **NR-10:** Use `getHostProfileOrThrow(userId)` helper — never use `user.id` as `host_id`.
+- 🟡 **DB-21:** Add `updatedAt` timestamp + `set_updated_at` trigger to `room_types` if not already done in Task 5.
+- 🟡 **QA-18:** Add i18n keys to `messages/en.json` + `messages/th.json`.
 
 ---
 
@@ -755,6 +813,17 @@ Create and manage seasonal pricing overrides for a room type. The DB has an `EXC
 - [ ] `end_date` must be after `start_date` (Zod validation)
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🚫 **DB-04 BLOCKER:** EXCLUDE constraint uses inclusive bounds `'[]'` — change to `'[)'` (inclusive start, exclusive end) to match hospitality night-counting convention. Otherwise a season ending Dec 26 will not cover the night of Dec 26 for a check-out on Dec 27 (silent wrong-rate bug).
+- 🔴 **V-36:** `delete-seasonal-pricing.ts` must verify full ownership chain: `seasonal_pricing → room_types → properties → host_profiles.user_id = user.id`. Plan only mentions ownership for create.
+- 🔴 **NR-07:** Use `z.coerce.number()` for `nightly_rate` — FormData returns string.
+- 🔴 **NR-19:** Catch `23P01` specifically: `import { DatabaseError } from "pg"`. Check `err instanceof DatabaseError && err.code === "23P01"`. Re-throw all other DB errors — do not silently swallow them as "date overlap".
+- 🔴 **DB-09:** Add DB CHECK: `CHECK (nightly_rate > 0)` on `seasonal_pricing`.
+- 🔴 **DB-04:** Add Zod: `endDate - startDate >= 1 day` to prevent same-day (zero-night) ranges.
+- 🟡 **QA-15:** Add AC: "Only error code `23P01` returns overlap message. Other DB errors bubble up as generic server errors."
+- 🟡 **NR-19:** Add i18n key `host.seasonalPricing.errors.overlappingDates` to both locale files.
+
 ---
 
 #### Task 12: Availability Calendar + Block Dates
@@ -794,6 +863,80 @@ Calendar UI for host to view and manage availability of a room type. Hosts can b
 - [ ] Only `source = 'platform'` rows are modified
 - [ ] `pnpm build` passes
 
+**⚠️ Review Notes**
+
+- 🚫 **QA-04 BLOCKER:** Route `/properties/[id]/calendar` conflicts with the data model — `availability` is keyed on `room_type_id`, not `property_id`. A property with multiple room types has no way to resolve which room type the calendar shows. Change route to `/properties/[id]/room-types/[roomTypeId]/calendar` OR add a room-type selector component and document the decision.
+- 🚫 **NR-03 BLOCKER:** Calendar library likely accesses `window` at import → SSR crash. Wrap with `dynamic(() => import('./AvailabilityCalendar'), { ssr: false })` inside a Client Component.
+- 🔴 **NR-18:** NEVER use `new Date("2026-04-15")` for Postgres `date` strings — parsed as UTC midnight, Thai timezone (UTC+7) shifts the date back 1 day, causing the host to block the wrong date. Use `new Date(dateString + "T00:00:00")` (local time) instead.
+- 🔴 **DB-01:** `availableCount` and `status` must be updated together. Define decrement logic: `availableCount = totalUnits - COUNT(active bookings for that date)`. Add DB CHECK: `CHECK (NOT (status = 'booked' AND available_count > 0))`.
+- 🔴 **V-34:** Batch update has no max date-range size — add Zod: `endDate - startDate <= 365 days`. Without this, a host can submit a 10-year range (thousands of DB writes in one action).
+- 🔴 **QA-23:** Add `validators/availability.ts` to file list: validate `roomTypeId` (UUID), date(s) (ISO string), `status` (enum: available | blocked), batch size limit.
+- 🔴 **QA-27:** Full ownership chain: `room_type_id → room_types → properties → host_profiles.user_id = user.id`.
+- 🔴 **V-47:** `get-availability.ts` must require `startDate`/`endDate` params with Zod-enforced max 90-day window — do not return years of historical data in one query.
+- 🟡 **QA-16:** Add AC: "Clarify which condition marks a date read-only: `status = 'booked'` vs `available_count = 0`. Document rule in a code comment."
+- 🟡 **QA-21:** Move `get-availability.ts` to `src/modules/host/queries/` — it is a read operation.
+
+---
+
+#### Task 7: RLS Policies for Host Tables
+
+**Difficulty:** 🟡 Medium
+**GitHub Label:** sp3, backend
+
+**Description:**
+Write Row Level Security policies for all tables touched in SP3. RLS is the last line of defence — even if application code has a bug, the DB refuses unauthorized access. Moved to Sprint 4 to reduce SP3 scope and because all SP3 tables are stable by this point.
+
+**Scope:**
+Write RLS policies for:
+
+- `properties` — host can CRUD their own, guests can SELECT active only
+- `property_translations` — same ownership as properties
+- `property_photos` — same ownership as properties
+- `property_amenities` — same ownership as properties
+- `room_types` — same ownership chain via properties
+- `room_type_translations` — same
+- `room_type_photos` — same
+- `room_type_pricing` — same
+- `seasonal_pricing` — same
+- `availability` — host can UPDATE their own; guests can SELECT available dates
+
+**Files:**
+
+- Create: `src/shared/db/migrations/0002_host_rls_policies.sql`
+
+**Key RLS pattern for host-owned tables:**
+
+```sql
+-- Host owns property
+CREATE POLICY "host_owns_property" ON properties
+  FOR ALL USING (
+    host_id IN (
+      SELECT id FROM host_profiles WHERE user_id = auth.uid()
+    )
+  );
+
+-- Guests can read active properties
+CREATE POLICY "public_read_active_properties" ON properties
+  FOR SELECT USING (status = 'active');
+```
+
+**Acceptance Criteria:**
+
+- [ ] Host can only CRUD their own properties/room types/pricing/availability
+- [ ] Guests can SELECT active properties and available room types
+- [ ] A host cannot read or modify another host's data (verified manually)
+- [ ] Policies applied and enabled on all 10 tables listed above
+- [ ] Migration file committed to `src/shared/db/migrations/`
+- [ ] Must be completed before any production deploy
+
+**⚠️ Review Notes**
+
+- 🚫 **QA-01 BLOCKER:** Migration file `0002_host_rls_policies.sql` may collide with Drizzle auto-generated `0002_*` since `0001_custom_constraints.sql` is NOT in the Drizzle journal. Use `0003_host_rls_policies.sql` OR register hand-written files in `_journal.json` before creating this file.
+- 🔴 **V-32:** Do NOT use `FOR ALL` policy — it blocks guest SELECT entirely (guests see zero rows on the public site). Write explicit per-operation policies: `FOR INSERT WITH CHECK (...)`, `FOR UPDATE USING (...)`, `FOR DELETE USING (...)`, `FOR SELECT USING (host_id IN (...) OR status = 'active')`.
+- 🔴 **V-42:** Availability `FOR UPDATE` policy must include `WITH CHECK (status != 'booked' AND source = 'platform')` — without this, a host can directly write `status = 'booked'`, bypassing the booking flow and faking occupancy.
+- 🔴 **DB-18:** `propertyAmenities` RLS needs multi-hop ownership: `EXISTS (SELECT 1 FROM properties p JOIN host_profiles hp ON hp.id = p.host_id WHERE p.id = property_amenities.property_id AND hp.user_id = auth.uid())`. This pattern is also needed for `room_type_photos`, `room_type_pricing`, `seasonal_pricing`.
+- 🟡 **QA-13:** Replace "verified manually" AC with: commit `scripts/test-rls.sql` that uses `SET LOCAL ROLE authenticated; SET LOCAL "request.jwt.claims" '{"sub":"<userId>"}';` to verify Host A cannot SELECT/UPDATE/DELETE Host B's rows.
+
 ---
 
 ## SP3 Review Findings (2026-04-05)
@@ -804,17 +947,16 @@ Calendar UI for host to view and manage availability of a room type. Hosts can b
 
 ### Revised Sprint Split
 
-RLS Policies (Task 7) already in Sprint 3 — pure SQL with zero TypeScript dependencies, runs in parallel from Day 1. Earlier RLS = stronger defense-in-depth.
+Task 7 (RLS Policies) moved to Sprint 4 — SP3 scope was too heavy. DB schema is fully stable by Sprint 4, and this is still dev environment only. Must complete before any production deploy.
 
-| Sprint 3 (7 tasks)  | Sprint 4 (5 tasks)        |
+| Sprint 3 (6 tasks)  | Sprint 4 (6 tasks)        |
 | ------------------- | ------------------------- |
 | 1. Dashboard Shell  | 8. Edit Property          |
 | 2. Property List    | 9. Room Type Photos       |
 | 3. Create Property  | 10. Edit Room Type        |
 | 4. Room Type List   | 11. Seasonal Pricing      |
 | 5. Create Room Type | 12. Availability Calendar |
-| 6. Base Pricing     |                           |
-| 7. RLS Policies     |                           |
+| 6. Base Pricing     | 7. RLS Policies           |
 
 ---
 
