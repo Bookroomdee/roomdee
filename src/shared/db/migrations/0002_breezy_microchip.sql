@@ -1,0 +1,1 @@
+ALTER TABLE "room_type_pricing" ADD COLUMN "updated_at" timestamp with time zone DEFAULT now() NOT NULL;
