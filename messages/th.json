@@ -127,6 +127,54 @@
       "generic": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
     }
   },
+  "roomType": {
+    "pageTitle": "เพิ่มประเภทห้องพัก",
+    "sectionTranslations": "ชื่อและคำอธิบายห้องพัก",
+    "sectionSpecs": "ข้อมูลห้องพัก",
+    "sectionStayLimits": "จำนวนคืนเข้าพัก",
+    "sectionDisplay": "การตั้งค่าการแสดงผล",
+    "fields": {
+      "nameTh": "ชื่อห้องพัก (ภาษาไทย)",
+      "nameThPlaceholder": "เช่น ห้องดีลักซ์",
+      "nameEn": "ชื่อห้องพัก (ภาษาอังกฤษ)",
+      "nameEnPlaceholder": "เช่น Deluxe Room",
+      "descriptionTh": "คำอธิบาย (ภาษาไทย)",
+      "descriptionThPlaceholder": "คำอธิบายภาษาไทย (ไม่บังคับ)",
+      "descriptionEn": "คำอธิบาย (ภาษาอังกฤษ)",
+      "descriptionEnPlaceholder": "คำอธิบายภาษาอังกฤษ (ไม่บังคับ)",
+      "maxGuests": "จำนวนผู้เข้าพักสูงสุด",
+      "bedrooms": "ห้องนอน",
+      "bathrooms": "ห้องน้ำ",
+      "totalUnits": "จำนวนห้องทั้งหมด",
+      "minStayNights": "จำนวนคืนขั้นต่ำ",
+      "maxStayNights": "จำนวนคืนสูงสุด",
+      "maxStayNightsPlaceholder": "เว้นว่างหากไม่จำกัด",
+      "sortOrder": "ลำดับการแสดงผล"
+    },
+    "buttons": {
+      "submit": "สร้างประเภทห้องพัก",
+      "submitting": "กำลังสร้าง..."
+    },
+    "validation": {
+      "nameThRequired": "กรุณากรอกชื่อห้องพักภาษาไทย",
+      "nameEnRequired": "กรุณากรอกชื่อห้องพักภาษาอังกฤษ",
+      "maxGuestsMin": "ต้องมีผู้เข้าพักอย่างน้อย 1 คน",
+      "bedroomsMin": "จำนวนห้องนอนต้องไม่ติดลบ",
+      "bathroomsMin": "จำนวนห้องน้ำต้องไม่ติดลบ",
+      "totalUnitsMin": "ต้องมีห้องอย่างน้อย 1 ห้อง",
+      "minStayMin": "จำนวนคืนขั้นต่ำต้องอย่างน้อย 1 คืน",
+      "sortOrderMin": "ลำดับการแสดงผลต้องไม่ติดลบ",
+      "maxStayLessThanMin": "จำนวนคืนสูงสุดต้องมากกว่าหรือเท่ากับจำนวนคืนขั้นต่ำ",
+      "invalidPropertyId": "ที่พักไม่ถูกต้อง"
+    },
+    "errors": {
+      "unauthenticated": "กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ",
+      "forbidden": "คุณไม่มีสิทธิ์เพิ่มประเภทห้องพักในที่พักนี้",
+      "validationError": "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง",
+      "serverError": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+    },
+    "success": "สร้างประเภทห้องพักสำเร็จ!"
+  },
   "admin": {
     "dashboard": "แดชบอร์ดผู้ดูแล",
     "users": "ผู้ใช้",

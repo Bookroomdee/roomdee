@@ -127,6 +127,54 @@
       "generic": "Something went wrong. Please try again."
     }
   },
+  "roomType": {
+    "pageTitle": "Add Room Type",
+    "sectionTranslations": "Room Name & Description",
+    "sectionSpecs": "Room Specifications",
+    "sectionStayLimits": "Stay Limits",
+    "sectionDisplay": "Display Settings",
+    "fields": {
+      "nameTh": "Room Name (Thai)",
+      "nameThPlaceholder": "e.g. ห้องดีลักซ์",
+      "nameEn": "Room Name (English)",
+      "nameEnPlaceholder": "e.g. Deluxe Room",
+      "descriptionTh": "Description (Thai)",
+      "descriptionThPlaceholder": "Optional description in Thai",
+      "descriptionEn": "Description (English)",
+      "descriptionEnPlaceholder": "Optional description in English",
+      "maxGuests": "Max Guests",
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms",
+      "totalUnits": "Total Units",
+      "minStayNights": "Minimum Stay (nights)",
+      "maxStayNights": "Maximum Stay (nights)",
+      "maxStayNightsPlaceholder": "Leave empty for no limit",
+      "sortOrder": "Display Order"
+    },
+    "buttons": {
+      "submit": "Create Room Type",
+      "submitting": "Creating..."
+    },
+    "validation": {
+      "nameThRequired": "Thai room name is required",
+      "nameEnRequired": "English room name is required",
+      "maxGuestsMin": "At least 1 guest required",
+      "bedroomsMin": "Bedrooms cannot be negative",
+      "bathroomsMin": "Bathrooms cannot be negative",
+      "totalUnitsMin": "At least 1 unit required",
+      "minStayMin": "Minimum stay must be at least 1 night",
+      "sortOrderMin": "Display order cannot be negative",
+      "maxStayLessThanMin": "Maximum stay must be greater than or equal to minimum stay",
+      "invalidPropertyId": "Invalid property"
+    },
+    "errors": {
+      "unauthenticated": "Please log in to continue.",
+      "forbidden": "You do not have permission to add room types to this property.",
+      "validationError": "Please check your input and try again.",
+      "serverError": "Something went wrong. Please try again."
+    },
+    "success": "Room type created successfully!"
+  },
   "admin": {
     "dashboard": "Admin Dashboard",
     "users": "Users",
