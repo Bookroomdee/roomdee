@@ -228,5 +228,38 @@
       "confirmDelete": "ลบบัญชีของฉัน",
       "deleteError": "ไม่สามารถลบบัญชีได้"
     }
+  },
+  "pricing": {
+    "pageTitle": "ราคาพื้นฐาน",
+    "nightlyRate": "ราคาต่อคืน",
+    "nightlyRatePlaceholder": "เช่น 1500",
+    "weeklyDiscount": "ส่วนลดรายสัปดาห์ (7+ คืน)",
+    "weeklyDiscountPlaceholder": "เช่น 10",
+    "monthlyDiscount": "ส่วนลดรายเดือน (30+ คืน)",
+    "monthlyDiscountPlaceholder": "เช่น 20",
+    "depositPercentage": "เงินมัดจำ",
+    "depositPercentagePlaceholder": "เช่น 30",
+    "currency": "สกุลเงิน",
+    "currencyTHB": "บาท (THB)",
+    "currencyUSD": "ดอลลาร์สหรัฐ (USD)",
+    "discountNote": "ส่วนลดใช้แบบเลือกอย่างเดียว — แต่ละการจองจะได้ส่วนลดเดียวตามจำนวนคืนที่เข้าพัก",
+    "save": "บันทึกราคา",
+    "saving": "กำลังบันทึก...",
+    "success": "บันทึกราคาเรียบร้อยแล้ว!",
+    "validation": {
+      "nightlyRateMin": "ราคาต่อคืนต้องมากกว่า 0",
+      "discountMin": "ส่วนลดต้องไม่ติดลบ",
+      "discountMax": "ส่วนลดต้องไม่เกิน 100%",
+      "discountTooHigh": "ส่วนลดไม่สามารถเป็น 100% ได้ — จะทำให้ราคาเป็น 0",
+      "depositMin": "เงินมัดจำต้องไม่ติดลบ",
+      "depositMax": "เงินมัดจำต้องไม่เกิน 100%",
+      "currencyInvalid": "กรุณาเลือกสกุลเงิน"
+    },
+    "errors": {
+      "unauthenticated": "กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ",
+      "forbidden": "คุณไม่มีสิทธิ์ตั้งราคาสำหรับห้องพักนี้",
+      "validationError": "กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง",
+      "serverError": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง"
+    }
   }
 }

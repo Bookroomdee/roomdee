@@ -228,5 +228,38 @@
       "confirmDelete": "Delete my account",
       "deleteError": "Failed to delete account"
     }
+  },
+  "pricing": {
+    "pageTitle": "Base Pricing",
+    "nightlyRate": "Nightly Rate",
+    "nightlyRatePlaceholder": "e.g. 1500",
+    "weeklyDiscount": "Weekly Discount (7+ nights)",
+    "weeklyDiscountPlaceholder": "e.g. 10",
+    "monthlyDiscount": "Monthly Discount (30+ nights)",
+    "monthlyDiscountPlaceholder": "e.g. 20",
+    "depositPercentage": "Deposit",
+    "depositPercentagePlaceholder": "e.g. 30",
+    "currency": "Currency",
+    "currencyTHB": "Thai Baht (THB)",
+    "currencyUSD": "US Dollar (USD)",
+    "discountNote": "Discounts are exclusive — only one applies per booking based on stay length.",
+    "save": "Save Pricing",
+    "saving": "Saving...",
+    "success": "Pricing saved successfully!",
+    "validation": {
+      "nightlyRateMin": "Nightly rate must be at least 1",
+      "discountMin": "Discount cannot be negative",
+      "discountMax": "Discount cannot exceed 100%",
+      "discountTooHigh": "Discount cannot be 100% — this would make the rate zero",
+      "depositMin": "Deposit cannot be negative",
+      "depositMax": "Deposit cannot exceed 100%",
+      "currencyInvalid": "Please select a currency"
+    },
+    "errors": {
+      "unauthenticated": "Please log in to continue.",
+      "forbidden": "You do not have permission to set pricing for this room type.",
+      "validationError": "Please check your input and try again.",
+      "serverError": "Something went wrong. Please try again."
+    }
   }
 }
