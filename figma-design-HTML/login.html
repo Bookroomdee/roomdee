@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Log in | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2",
+        "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "on-secondary-container": "#633700",
+        "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+        "on-tertiary-container": "#31b5ac", "tertiary-fixed": "#7ef6ec",
+        "error": "#ba1a1a", "error-container": "#ffdad6", "on-error": "#ffffff",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "background": "#faf8ff", "on-background": "#1a1b20"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#faf8ff; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+
+<!-- ═══════════════════════════════════════════════════════
+     SPLIT-SCREEN LAYOUT: Left (decorative) + Right (form)
+═══════════════════════════════════════════════════════ -->
+<div style="display:flex;min-height:100vh;">
+
+  <!-- ═══ LEFT PANEL — Navy decorative ═══ -->
+  <div style="width:50%;background:linear-gradient(135deg,#001633 0%,#002155 55%,#003a36 100%);display:flex;flex-direction:column;padding:48px;position:relative;overflow:hidden;">
+
+    <!-- Background teal blob -->
+    <div style="position:absolute;right:-80px;bottom:-80px;width:320px;height:320px;background:rgba(126,246,236,0.07);border-radius:9999px;"></div>
+    <div style="position:absolute;left:-60px;top:200px;width:200px;height:200px;background:rgba(254,148,0,0.06);border-radius:9999px;"></div>
+
+    <!-- Logo -->
+    <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:64px;">
+      <span style="font-family:Manrope;font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:12px;"></span>
+    </div>
+
+    <!-- Hero Text -->
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <p style="font-family:Inter;font-size:12px;font-weight:600;color:rgba(126,246,236,0.7);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 16px;">Thailand's #1 Property Marketplace</p>
+      <h1 style="font-family:Manrope;font-size:40px;font-weight:800;color:#fff;line-height:1.15;margin:0 0 20px;letter-spacing:-0.5px;">Find your perfect<br/>stay in Thailand</h1>
+      <p style="font-family:Inter;font-size:16px;color:rgba(255,255,255,0.65);line-height:1.6;margin:0 0 40px;max-width:380px;">From Bangkok condos to Phuket villas — discover and book the best properties across Thailand.</p>
+
+      <!-- Trust stats -->
+      <div style="display:flex;gap:24px;margin-bottom:40px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;">12K+</div>
+          <div style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.55);">Properties</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;">4.8★</div>
+          <div style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.55);">Avg. Rating</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;">50K+</div>
+          <div style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.55);">Happy Guests</div>
+        </div>
+      </div>
+
+      <!-- Property photo placeholder -->
+      <div style="border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
+        <div style="background:linear-gradient(135deg,#1a3a6b 0%,#2d5a9e 40%,#1a4a44 100%);height:200px;position:relative;display:flex;align-items:flex-end;padding:20px;">
+          <!-- Fake window highlights -->
+          <div style="position:absolute;top:24px;left:24px;right:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div style="height:60px;background:rgba(255,230,150,0.15);border-radius:4px;"></div>
+            <div style="height:80px;background:rgba(255,230,150,0.2);border-radius:4px;"></div>
+            <div style="height:50px;background:rgba(255,230,150,0.12);border-radius:4px;"></div>
+          </div>
+          <div style="position:relative;z-index:1;">
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;">Sukhumvit Sky Residences</div>
+            <div style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.6);">Bangkok · ฿2,200/night</div>
+          </div>
+          <div style="position:absolute;top:12px;right:12px;background:#fe9400;border-radius:20px;padding:4px 10px;font-family:Manrope;font-size:11px;font-weight:700;color:#fff;">4.9★ Superhost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom link -->
+    <div style="margin-top:40px;">
+      <a href="/en/register" style="font-family:Inter;font-size:14px;color:#7ef6ec;text-decoration:none;font-weight:500;">New to RoomDee? Sign up free →</a>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT PANEL — White form ═══ -->
+  <div style="width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;background:#fff;">
+    <div style="width:100%;max-width:420px;">
+
+      <!-- Header -->
+      <div style="margin-bottom:32px;">
+        <h2 style="font-family:Manrope;font-size:32px;font-weight:800;color:#002155;margin:0 0 8px;">Welcome back</h2>
+        <p style="font-family:Inter;font-size:15px;color:#434651;margin:0;">Sign in to your RoomDee account</p>
+      </div>
+
+      <!-- Google OAuth button -->
+      <button style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 24px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:14px;font-weight:600;color:#1a1b20;margin-bottom:20px;cursor:pointer;">
+        <!-- Google G icon (4-color) -->
+        <span style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#4285f4 0%,#34a853 33%,#fbbc05 66%,#ea4335 100%);display:inline-flex;align-items:center;justify-content:center;">
+          <span style="font-family:Inter;font-size:11px;font-weight:800;color:#fff;">G</span>
+        </span>
+        Continue with Google
+      </button>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+        <div style="flex:1;height:1px;background:#e8e7ee;"></div>
+        <span style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;white-space:nowrap;">or sign in with email</span>
+        <div style="flex:1;height:1px;background:#e8e7ee;"></div>
+      </div>
+
+      <!-- ─── STATE 1: Default / Empty form ─── -->
+      <div style="background:#f8f9ff;border:1px solid #e8e7ee;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 16px;">State 1 — Default (empty)</p>
+
+        <!-- Email field -->
+        <div style="margin-bottom:16px;">
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Email Address</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:48px;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">mail</span>
+            <span style="font-family:Inter;font-size:14px;color:#c4c6d3;">you@example.com</span>
+          </div>
+        </div>
+
+        <!-- Password field -->
+        <div style="margin-bottom:8px;">
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Password</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:48px;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">lock</span>
+            <span style="flex:1;font-family:Inter;font-size:14px;color:#c4c6d3;">••••••••</span>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">visibility</span>
+          </div>
+        </div>
+
+        <!-- Forgot password -->
+        <div style="text-align:right;margin-bottom:20px;">
+          <a href="#" style="font-family:Inter;font-size:13px;color:#fe9400;font-weight:500;text-decoration:none;">Forgot password?</a>
+        </div>
+
+        <!-- Sign in button -->
+        <button style="width:100%;height:48px;background:#002155;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:15px;font-weight:700;cursor:pointer;">Sign in</button>
+      </div>
+
+      <!-- ─── STATE 2: Filled / Active ─── -->
+      <div style="background:#f8f9ff;border:1px solid #e8e7ee;border-radius:16px;padding:24px;margin-bottom:24px;">
+        <p style="font-family:Inter;font-size:11px;font-weight:700;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 16px;">State 2 — Filled (active)</p>
+
+        <!-- Email field filled -->
+        <div style="margin-bottom:16px;">
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Email Address</label>
+          <div style="display:flex;align-items:center;border:2px solid #002155;border-radius:10px;background:#fff;padding:0 14px;height:48px;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">mail</span>
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">poom@example.com</span>
+          </div>
+        </div>
+
+        <!-- Password field filled -->
+        <div style="margin-bottom:8px;">
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Password</label>
+          <div style="display:flex;align-items:center;border:2px solid #002155;border-radius:10px;background:#fff;padding:0 14px;height:48px;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">lock</span>
+            <span style="flex:1;font-family:Inter;font-size:16px;color:#1a1b20;letter-spacing:0.15em;">••••••••••</span>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">visibility_off</span>
+          </div>
+        </div>
+
+        <!-- Forgot password -->
+        <div style="text-align:right;margin-bottom:20px;">
+          <a href="#" style="font-family:Inter;font-size:13px;color:#fe9400;font-weight:500;text-decoration:none;">Forgot password?</a>
+        </div>
+
+        <!-- Sign in button active -->
+        <button style="width:100%;height:48px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:15px;font-weight:700;cursor:pointer;">Sign in →</button>
+      </div>
+
+      <!-- ─── STATE 3: Error state ─── -->
+      <div style="background:#fff5f5;border:1px solid #ffdad6;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:24px;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#ba1a1a;margin-top:1px;">error</span>
+        <div>
+          <p style="font-family:Inter;font-size:13px;font-weight:600;color:#ba1a1a;margin:0 0 2px;">Invalid email or password</p>
+          <p style="font-family:Inter;font-size:12px;color:#93000a;margin:0;">Please check your credentials and try again.</p>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <p style="font-family:Inter;font-size:12px;color:#747782;text-align:center;line-height:1.5;margin-bottom:24px;">
+        By signing in, you agree to our <a href="#" style="color:#002155;font-weight:500;">Terms of Service</a> and <a href="#" style="color:#002155;font-weight:500;">Privacy Policy</a>
+      </p>
+
+      <!-- Sign up link -->
+      <p style="font-family:Inter;font-size:14px;color:#434651;text-align:center;margin:0;">
+        Don't have an account? <a href="/en/register" style="color:#002155;font-weight:700;text-decoration:none;">Sign up</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     COMPONENT REFERENCE — Input States
+═══════════════════════════════════════════════════════ -->
+<section style="background:#f4f3fa;padding:48px 32px;">
+  <div style="max-width:800px;margin:0 auto;">
+    <h2 style="font-family:Manrope;font-size:20px;font-weight:700;color:#002155;margin:0 0 24px;">Component Reference — Form Field States</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+
+      <!-- Default -->
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;">Default</p>
+        <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 12px;height:44px;gap:8px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#747782;">mail</span>
+          <span style="font-family:Inter;font-size:13px;color:#c4c6d3;">Placeholder</span>
+        </div>
+      </div>
+
+      <!-- Focused -->
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;">Focused</p>
+        <div style="display:flex;align-items:center;border:2px solid #002155;border-radius:10px;background:#fff;padding:0 12px;height:44px;gap:8px;box-shadow:0 0 0 3px rgba(0,33,85,0.08);">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">mail</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">poom@example.com</span>
+        </div>
+      </div>
+
+      <!-- Filled Valid -->
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#00796b;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;">Valid</p>
+        <div style="display:flex;align-items:center;border:1.5px solid #00796b;border-radius:10px;background:#f0faf8;padding:0 12px;height:44px;gap:8px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">poom@example.com</span>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div>
+        <p style="font-family:Inter;font-size:11px;font-weight:600;color:#ba1a1a;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 8px;">Error</p>
+        <div style="display:flex;align-items:center;border:2px solid #ba1a1a;border-radius:10px;background:#fff5f5;padding:0 12px;height:44px;gap:8px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#ba1a1a;">error</span>
+          <span style="font-family:Inter;font-size:13px;color:#ba1a1a;">invalid-email</span>
+        </div>
+        <p style="font-family:Inter;font-size:11px;color:#ba1a1a;margin:4px 0 0 4px;">Invalid email format</p>
+      </div>
+    </div>
+
+    <!-- Button states -->
+    <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:32px 0 16px;">Button States</h3>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+      <button style="padding:12px 32px;background:#002155;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;">Default Navy</button>
+      <button style="padding:12px 32px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;">Amber CTA</button>
+      <button style="padding:12px 32px;background:#fff;color:#002155;border:1.5px solid #002155;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;">Outlined</button>
+      <button style="padding:12px 32px;background:#e8e7ee;color:#747782;border:none;border-radius:9999px;font-family:Manrope;font-size:14px;font-weight:700;">Disabled</button>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

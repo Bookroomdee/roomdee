@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Dashboard | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580",
+        "secondary-container": "#fe9400", "tertiary-fixed": "#7ef6ec",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "error": "#ba1a1a", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#f4f3fa; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR — Logged-in (navy)
+═══════════════════════════════════════════════════════ -->
+<nav style="background:#002155;height:72px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <!-- Logo white -->
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+    </div>
+    <!-- Right side -->
+    <div style="display:flex;align-items:center;gap:16px;">
+      <a href="/en/become-host" style="font-family:Inter;font-size:14px;font-weight:500;color:rgba(255,255,255,0.75);text-decoration:none;">Become a Host</a>
+      <!-- Bell with badge -->
+      <div style="position:relative;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:24px;color:rgba(255,255,255,0.85);">notifications</span>
+        <div style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;background:#ba1a1a;border-radius:50%;border:2px solid #002155;"></div>
+      </div>
+      <!-- Avatar -->
+      <div style="width:40px;height:40px;background:#fe9400;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <span style="font-family:Manrope;font-size:15px;font-weight:800;color:#fff;">PT</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN LAYOUT: Sidebar + Content
+═══════════════════════════════════════════════════════ -->
+<div style="max-width:1280px;margin:0 auto;padding:32px;display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start;">
+
+  <!-- ═══ LEFT SIDEBAR ═══ -->
+  <div style="background:#fff;border-radius:20px;padding:28px;box-shadow:0px 2px 6px rgba(0,0,0,0.06);">
+
+    <!-- Avatar + name -->
+    <div style="text-align:center;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e8e7ee;">
+      <div style="width:64px;height:64px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+        <span style="font-family:Manrope;font-size:22px;font-weight:800;color:#fff;">PT</span>
+      </div>
+      <div style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin-bottom:3px;">Poom Thanakrit</div>
+      <div style="font-family:Inter;font-size:12px;color:#747782;margin-bottom:12px;">@poom.thanakrit</div>
+      <!-- Verification badges -->
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:4px;padding:3px 10px;background:#e6f9f0;border-radius:9999px;">
+          <span class="material-symbols-outlined filled" style="font-size:12px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:11px;font-weight:600;color:#00796b;">Email</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;padding:3px 10px;background:#e6f9f0;border-radius:9999px;">
+          <span class="material-symbols-outlined filled" style="font-size:12px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:11px;font-weight:600;color:#00796b;">Phone</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Member since + stats -->
+    <div style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e8e7ee;">
+      <div style="font-family:Inter;font-size:12px;color:#747782;margin-bottom:12px;">Member since January 2025</div>
+      <div style="display:flex;justify-content:space-around;text-align:center;">
+        <div>
+          <div style="font-family:Manrope;font-size:20px;font-weight:800;color:#002155;">8</div>
+          <div style="font-family:Inter;font-size:11px;color:#747782;">Bookings</div>
+        </div>
+        <div style="width:1px;background:#e8e7ee;"></div>
+        <div>
+          <div style="font-family:Manrope;font-size:20px;font-weight:800;color:#002155;">3</div>
+          <div style="font-family:Inter;font-size:11px;color:#747782;">Reviews</div>
+        </div>
+        <div style="width:1px;background:#e8e7ee;"></div>
+        <div>
+          <div style="font-family:Manrope;font-size:20px;font-weight:800;color:#002155;">12</div>
+          <div style="font-family:Inter;font-size:11px;color:#747782;">Saved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation links -->
+    <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e8e7ee;">
+
+      <!-- My Bookings — ACTIVE -->
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#eef1fb;border-left:3px solid #002155;cursor:pointer;">
+        <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">calendar_month</span>
+        <span style="font-family:Inter;font-size:14px;font-weight:600;color:#002155;">My Bookings</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">favorite</span>
+        <span style="font-family:Inter;font-size:14px;color:#434651;">Saved Properties</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">star</span>
+        <span style="font-family:Inter;font-size:14px;color:#434651;">My Reviews</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">manage_accounts</span>
+        <span style="font-family:Inter;font-size:14px;color:#434651;">Profile Settings</span>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">notifications</span>
+          <span style="font-family:Inter;font-size:14px;color:#434651;">Notifications</span>
+        </div>
+        <div style="background:#ba1a1a;border-radius:9999px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 5px;">
+          <span style="font-family:Manrope;font-size:11px;font-weight:700;color:#fff;">3</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">local_offer</span>
+        <span style="font-family:Inter;font-size:14px;color:#434651;">Promotions & Vouchers</span>
+      </div>
+    </div>
+
+    <!-- Log out -->
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;margin-bottom:20px;">
+      <span class="material-symbols-outlined" style="font-size:18px;color:#ba1a1a;">logout</span>
+      <span style="font-family:Inter;font-size:14px;color:#ba1a1a;font-weight:500;">Log out</span>
+    </div>
+
+    <!-- Become a Host CTA card -->
+    <div style="background:#002155;border-radius:14px;padding:18px;text-align:center;">
+      <span class="material-symbols-outlined filled" style="font-size:28px;color:#fe9400;margin-bottom:8px;display:block;">home</span>
+      <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">List Your Property</div>
+      <div style="font-family:Inter;font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:14px;line-height:1.4;">Earn ฿45,000+/month as a host</div>
+      <button style="width:100%;padding:9px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:13px;font-weight:700;cursor:pointer;">Start Earning</button>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- Page header -->
+    <div>
+      <h1 style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;margin:0 0 4px;">My Bookings</h1>
+      <p style="font-family:Inter;font-size:14px;color:#747782;margin:0;">Manage your reservations</p>
+    </div>
+
+    <!-- RoomDee Rewards banner -->
+    <div style="background:linear-gradient(135deg,#002155,#003580);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">stars</span>
+        <div>
+          <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#fff;">RoomDee Rewards</div>
+          <div style="font-family:Inter;font-size:13px;color:rgba(255,255,255,0.7);">You have <strong style="color:#fe9400;">2,450 pts</strong> · Redeem for ฿245 off your next booking</div>
+        </div>
+      </div>
+      <button style="padding:8px 18px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Redeem Points</button>
+    </div>
+
+    <!-- Status tabs -->
+    <div style="display:flex;gap:8px;background:#fff;border-radius:12px;padding:6px;box-shadow:0px 1px 3px rgba(0,0,0,0.06);width:fit-content;">
+      <div style="padding:8px 20px;background:#002155;border-radius:8px;cursor:pointer;">
+        <span style="font-family:Inter;font-size:13px;font-weight:600;color:#fff;">All (8)</span>
+      </div>
+      <div style="padding:8px 20px;background:#fe9400;border-radius:8px;cursor:pointer;">
+        <span style="font-family:Inter;font-size:13px;font-weight:700;color:#fff;">Upcoming (3)</span>
+      </div>
+      <div style="padding:8px 20px;cursor:pointer;">
+        <span style="font-family:Inter;font-size:13px;color:#434651;">Completed (4)</span>
+      </div>
+      <div style="padding:8px 20px;cursor:pointer;">
+        <span style="font-family:Inter;font-size:13px;color:#434651;">Cancelled (1)</span>
+      </div>
+    </div>
+
+    <!-- ─── Upcoming Bookings ─── -->
+
+    <!-- Booking 1: Sukhumvit Sky — Confirmed -->
+    <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);display:flex;gap:20px;align-items:flex-start;">
+      <div style="width:120px;height:120px;border-radius:14px;background:linear-gradient(135deg,#1a3a6b,#2d5a9e);flex-shrink:0;display:flex;align-items:flex-end;padding:10px;">
+        <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.7);font-weight:500;">Bangkok</span>
+      </div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:4px;">Sukhumvit Sky Residences</h3>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">location_on</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">Sukhumvit, Bangkok</span>
+            </div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:4px;">Deluxe Studio · 1 bed, 1 bath</div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:6px;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#002155;">calendar_month</span>
+              15 Apr 2025 — 18 Apr 2025 · 3 nights
+            </div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;">Booking #RD-2025-04156</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="display:inline-block;padding:4px 12px;background:#e6f9f0;border-radius:9999px;margin-bottom:8px;">
+              <span style="font-family:Inter;font-size:11px;font-weight:700;color:#00796b;letter-spacing:0.06em;">CONFIRMED</span>
+            </div>
+            <div style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;">฿8,400</div>
+            <div style="font-family:Inter;font-size:12px;color:#747782;">฿2,800/night</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button style="padding:8px 20px;border:1.5px solid #002155;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:600;color:#002155;cursor:pointer;">View Details</button>
+          <button style="padding:8px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">Contact Host</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking 2: Chiang Mai — Confirmed -->
+    <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);display:flex;gap:20px;align-items:flex-start;">
+      <div style="width:120px;height:120px;border-radius:14px;background:linear-gradient(135deg,#1a4a2d,#2d7a4f);flex-shrink:0;display:flex;align-items:flex-end;padding:10px;">
+        <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.7);font-weight:500;">Chiang Mai</span>
+      </div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:4px;">Chiang Mai Hilltop Retreat</h3>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">location_on</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">Nimman, Chiang Mai</span>
+            </div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:4px;">Superior Room · 1 bed, 1 bath</div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:4px;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#002155;">calendar_month</span>
+              22 Apr 2025 — 26 Apr 2025 · 4 nights
+            </div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:6px;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#747782;">group</span>
+              2 Adults, 2 Children
+            </div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;">Booking #RD-2025-04287</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="display:inline-block;padding:4px 12px;background:#e6f9f0;border-radius:9999px;margin-bottom:8px;">
+              <span style="font-family:Inter;font-size:11px;font-weight:700;color:#00796b;letter-spacing:0.06em;">CONFIRMED</span>
+            </div>
+            <div style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;">฿12,600</div>
+            <div style="font-family:Inter;font-size:12px;color:#747782;">฿3,150/night</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button style="padding:8px 20px;border:1.5px solid #002155;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:600;color:#002155;cursor:pointer;">View Details</button>
+          <button style="padding:8px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">Contact Host</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking 3: Phuket Villa — Pending Payment -->
+    <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);display:flex;gap:20px;align-items:flex-start;border:2px solid #fff3cd;">
+      <div style="width:120px;height:120px;border-radius:14px;background:linear-gradient(135deg,#3a2d1a,#6b5a2d);flex-shrink:0;display:flex;align-items:flex-end;padding:10px;">
+        <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.7);font-weight:500;">Phuket</span>
+      </div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:4px;">Phuket Beachfront Villa</h3>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">location_on</span>
+              <span style="font-family:Inter;font-size:12px;color:#747782;">Patong, Phuket</span>
+            </div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:4px;">3 Bedroom Villa · Private Pool</div>
+            <div style="font-family:Inter;font-size:12px;color:#434651;margin-bottom:6px;">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#002155;">calendar_month</span>
+              5 May 2025 — 10 May 2025 · 5 nights
+            </div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;">Booking #RD-2025-05098 · Reserved 15 min ago</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="display:inline-block;padding:4px 12px;background:#fff3cd;border-radius:9999px;margin-bottom:8px;">
+              <span style="font-family:Inter;font-size:11px;font-weight:700;color:#b78000;letter-spacing:0.06em;">PENDING PAYMENT</span>
+            </div>
+            <div style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;">฿45,000</div>
+            <div style="font-family:Inter;font-size:12px;color:#747782;">฿9,000/night</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button style="padding:8px 20px;border:none;border-radius:9999px;background:#fe9400;font-family:Manrope;font-size:13px;font-weight:700;color:#fff;cursor:pointer;">Pay Now →</button>
+          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff8e8;border-radius:9999px;">
+            <span class="material-symbols-outlined" style="font-size:14px;color:#b78000;">timer</span>
+            <span style="font-family:Manrope;font-size:12px;font-weight:700;color:#b78000;">14:32 remaining</span>
+          </div>
+          <button style="padding:8px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:500;color:#434651;cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Completed Bookings (collapsed-style) ─── -->
+    <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0px 2px 6px rgba(0,0,0,0.06);">
+      <!-- Collapsible header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #e8e7ee;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#747782;">check_circle</span>
+          <span style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;">Completed Bookings</span>
+          <div style="padding:2px 10px;background:#e8e7ee;border-radius:9999px;">
+            <span style="font-family:Inter;font-size:12px;font-weight:600;color:#434651;">4</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">expand_more</span>
+      </div>
+
+      <!-- One completed booking shown -->
+      <div style="padding:24px;display:flex;gap:20px;align-items:flex-start;">
+        <div style="width:100px;height:100px;border-radius:12px;background:linear-gradient(135deg,#2a3a6b,#4a6b9e);flex-shrink:0;display:flex;align-items:flex-end;padding:8px;opacity:0.75;">
+          <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.7);font-weight:500;">Pattaya</span>
+        </div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <h3 style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin-bottom:4px;">Pattaya Seaview Condo</h3>
+              <div style="font-family:Inter;font-size:12px;color:#747782;margin-bottom:2px;">1 Mar 2025 — 5 Mar 2025 · 4 nights</div>
+              <div style="font-family:Inter;font-size:11px;color:#c4c6d3;">Booking #RD-2025-03021</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="display:inline-block;padding:3px 10px;background:#e8e7ee;border-radius:9999px;margin-bottom:6px;">
+                <span style="font-family:Inter;font-size:11px;font-weight:600;color:#747782;letter-spacing:0.05em;">COMPLETED</span>
+              </div>
+              <div style="font-family:Manrope;font-size:18px;font-weight:700;color:#434651;">฿9,600</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button style="padding:8px 20px;border:none;border-radius:9999px;background:#fe9400;font-family:Manrope;font-size:13px;font-weight:700;color:#fff;cursor:pointer;">Write Review</button>
+            <button style="padding:8px 20px;border:1.5px solid #002155;border-radius:9999px;background:#fff;font-family:Inter;font-size:13px;font-weight:600;color:#002155;cursor:pointer;">Book Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Profile Completion Card ─── -->
+    <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0px 2px 6px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:3px;">Complete your profile</h3>
+          <p style="font-family:Inter;font-size:12px;color:#747782;margin:0;">For a better booking experience</p>
+        </div>
+        <div style="font-family:Manrope;font-size:24px;font-weight:800;color:#fe9400;">75%</div>
+      </div>
+      <!-- Progress bar -->
+      <div style="height:8px;background:#e8e7ee;border-radius:9999px;margin-bottom:16px;">
+        <div style="height:100%;width:75%;background:linear-gradient(90deg,#fe9400,#ffc46b);border-radius:9999px;"></div>
+      </div>
+      <!-- Checklist -->
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:12px;color:#434651;">Email verified</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:12px;color:#434651;">Phone added</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#00796b;">check_circle</span>
+          <span style="font-family:Inter;font-size:12px;color:#434651;">Profile photo</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#c4c6d3;">radio_button_unchecked</span>
+          <span style="font-family:Inter;font-size:12px;color:#c4c6d3;">ID verification</span>
+        </div>
+      </div>
+      <button style="padding:9px 24px;border:1.5px solid #002155;border-radius:9999px;background:#fff;font-family:Manrope;font-size:13px;font-weight:700;color:#002155;cursor:pointer;">Complete Profile →</button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

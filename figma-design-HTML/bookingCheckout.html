@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Booking Checkout | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580",
+        "secondary-container": "#fe9400", "tertiary-fixed": "#7ef6ec",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "error": "#ba1a1a", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#f4f3fa; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR — Compact booking flow
+═══════════════════════════════════════════════════════ -->
+<nav style="background:#fff;border-bottom:1px solid #e8e7ee;height:64px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <!-- Logo -->
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:24px;font-weight:800;color:#002155;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:6px;height:6px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:9px;"></span>
+    </div>
+    <!-- Booking progress -->
+    <div style="display:flex;align-items:center;gap:0;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:24px;height:24px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:14px;color:#747782;">check</span>
+        </div>
+        <span style="font-family:Inter;font-size:12px;color:#747782;">Review</span>
+      </div>
+      <div style="width:32px;height:1px;background:#e8e7ee;margin:0 4px;"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:24px;height:24px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:11px;font-weight:700;color:#fff;">2</span>
+        </div>
+        <span style="font-family:Inter;font-size:12px;font-weight:600;color:#002155;">Details</span>
+      </div>
+      <div style="width:32px;height:1px;background:#e8e7ee;margin:0 4px;"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:24px;height:24px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:11px;font-weight:700;color:#747782;">3</span>
+        </div>
+        <span style="font-family:Inter;font-size:12px;color:#747782;">Payment</span>
+      </div>
+      <div style="width:32px;height:1px;background:#e8e7ee;margin:0 4px;"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:24px;height:24px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:11px;font-weight:700;color:#747782;">4</span>
+        </div>
+        <span style="font-family:Inter;font-size:12px;color:#747782;">Confirm</span>
+      </div>
+    </div>
+    <!-- Secure badge -->
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="material-symbols-outlined filled" style="font-size:16px;color:#00796b;">lock</span>
+      <span style="font-family:Inter;font-size:12px;font-weight:600;color:#00796b;">Secure Checkout</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN LAYOUT: 2-column
+═══════════════════════════════════════════════════════ -->
+<div style="max-width:1280px;margin:0 auto;padding:40px 32px;display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:start;">
+
+  <!-- ═══ LEFT COLUMN ═══ -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- ─── Card 1: Trip Summary ─── -->
+    <div style="background:#fff;border-radius:20px;padding:28px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2 style="font-family:Manrope;font-size:20px;font-weight:700;color:#002155;">Your Trip</h2>
+        <a href="#" style="font-family:Inter;font-size:13px;color:#fe9400;font-weight:600;text-decoration:none;">Edit</a>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f4f3fa;border-radius:10px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#002155;">event</span>
+          <div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Check-in</div>
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">Tue, 15 April 2025</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f4f3fa;border-radius:10px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#002155;">event</span>
+          <div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Check-out</div>
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">Fri, 18 April 2025</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f4f3fa;border-radius:10px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#002155;">bedtime</span>
+          <div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Duration</div>
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">3 nights</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f4f3fa;border-radius:10px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#002155;">group</span>
+          <div>
+            <div style="font-family:Inter;font-size:11px;color:#747782;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Guests</div>
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">2 Adults</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:12px;background:#f4f3fa;border-radius:10px;display:flex;align-items:center;gap:10px;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">bed</span>
+        <span style="font-family:Inter;font-size:13px;color:#1a1b20;font-weight:500;">Deluxe Studio · Sukhumvit Sky Residences</span>
+      </div>
+    </div>
+
+    <!-- ─── Card 2: Guest Details ─── -->
+    <div style="background:#fff;border-radius:20px;padding:28px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);">
+      <h2 style="font-family:Manrope;font-size:20px;font-weight:700;color:#002155;margin-bottom:20px;">Guest Information</h2>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Full Name</label>
+          <div style="border:1px solid #e8e7ee;border-radius:10px;background:#f4f3fa;padding:0 14px;height:44px;display:flex;align-items:center;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">Poom Thanakrit</span>
+          </div>
+        </div>
+        <div>
+          <label style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Email</label>
+          <div style="border:1px solid #e8e7ee;border-radius:10px;background:#f4f3fa;padding:0 14px;height:44px;display:flex;align-items:center;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">poom@example.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Phone Number</label>
+        <div style="border:1.5px solid #002155;border-radius:10px;background:#fff;padding:0 14px;height:44px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:14px;">🇹🇭</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;">+66 81 234 5678</span>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Special Requests <span style="color:#c4c6d3;font-weight:400;text-transform:none;">(optional)</span></label>
+        <div style="border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:14px;min-height:80px;">
+          <p style="font-family:Inter;font-size:13px;color:#1a1b20;margin:0;line-height:1.5;">Late check-in please, arriving around 10 PM. Non-smoking room preferred.</p>
+          <div style="text-align:right;margin-top:8px;">
+            <span style="font-family:Inter;font-size:11px;color:#747782;">78 / 300</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Card 3: Add-on Services ─── -->
+    <div style="background:#fff;border-radius:20px;padding:28px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);">
+      <h2 style="font-family:Manrope;font-size:20px;font-weight:700;color:#002155;margin-bottom:4px;">Enhance Your Stay</h2>
+      <p style="font-family:Inter;font-size:13px;color:#747782;margin:0 0 20px;">Optional add-ons for a better experience</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <!-- Airport transfer — unchecked -->
+        <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #e8e7ee;border-radius:12px;background:#fff;">
+          <div style="width:22px;height:22px;border:1.5px solid #c4c6d3;border-radius:5px;flex-shrink:0;"></div>
+          <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">airport_shuttle</span>
+          <div style="flex:1;">
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">Airport Transfer</div>
+            <div style="font-family:Inter;font-size:12px;color:#747782;">Suvarnabhumi or Don Mueang</div>
+          </div>
+          <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">฿800</div>
+        </div>
+
+        <!-- Welcome package — CHECKED -->
+        <div style="display:flex;align-items:center;gap:14px;padding:16px;border:2px solid #002155;border-radius:12px;background:#eef1fb;">
+          <div style="width:22px;height:22px;background:#002155;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:15px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined filled" style="font-size:24px;color:#002155;">local_florist</span>
+          <div style="flex:1;">
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#002155;">Welcome Package</div>
+            <div style="font-family:Inter;font-size:12px;color:#003580;">Flowers, fruit basket & welcome note</div>
+          </div>
+          <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">฿350</div>
+        </div>
+
+        <!-- Breakfast — unchecked -->
+        <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #e8e7ee;border-radius:12px;background:#fff;">
+          <div style="width:22px;height:22px;border:1.5px solid #c4c6d3;border-radius:5px;flex-shrink:0;"></div>
+          <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">free_breakfast</span>
+          <div style="flex:1;">
+            <div style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;">Breakfast Package</div>
+            <div style="font-family:Inter;font-size:12px;color:#747782;">Thai & international breakfast daily</div>
+          </div>
+          <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">฿450/person</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Card 4: Cancellation Policy ─── -->
+    <div style="background:#fff;border-radius:20px;padding:28px;box-shadow:0px 2px 6px rgba(0,0,0,0.07);">
+      <h2 style="font-family:Manrope;font-size:20px;font-weight:700;color:#002155;margin-bottom:4px;">Cancellation Policy</h2>
+      <div style="display:inline-block;padding:4px 12px;background:#e6f9f0;border-radius:9999px;margin-bottom:16px;">
+        <span style="font-family:Inter;font-size:12px;font-weight:600;color:#00796b;">Moderate · Flexible</span>
+      </div>
+      <p style="font-family:Inter;font-size:14px;color:#434651;line-height:1.5;margin:0 0 20px;">
+        <strong>Free cancellation</strong> until 48 hours before check-in (13 April 2025, 14:00). After that, 50% refund.
+      </p>
+      <!-- Timeline -->
+      <div style="position:relative;padding:0 0 0 0;">
+        <div style="display:flex;align-items:center;margin-bottom:8px;">
+          <div style="flex:3;height:8px;background:#d4edda;border-radius:8px 0 0 8px;"></div>
+          <div style="flex:2;height:8px;background:#fff3cd;"></div>
+          <div style="flex:1;height:8px;background:#ffdad6;border-radius:0 8px 8px 0;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <div style="text-align:left;">
+            <div style="font-family:Inter;font-size:11px;font-weight:600;color:#00796b;">Free cancel</div>
+            <div style="font-family:Inter;font-size:10px;color:#747782;">Now → 13 Apr</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:Inter;font-size:11px;font-weight:600;color:#b78000;">50% refund</div>
+            <div style="font-family:Inter;font-size:10px;color:#747782;">13 → 15 Apr</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:Inter;font-size:11px;font-weight:600;color:#ba1a1a;">No refund</div>
+            <div style="font-family:Inter;font-size:10px;color:#747782;">After check-in</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT COLUMN: Sticky summary ═══ -->
+  <div style="background:#fff;border-radius:24px;padding:28px;box-shadow:0px 4px 16px rgba(0,0,0,0.10);">
+
+    <!-- Property mini-card -->
+    <div style="display:flex;gap:14px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e8e7ee;">
+      <div style="width:80px;height:80px;border-radius:12px;background:linear-gradient(135deg,#1a3a6b,#2d5a9e);flex-shrink:0;"></div>
+      <div>
+        <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin-bottom:4px;">Sukhumvit Sky Residences</div>
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:14px;color:#fe9400;">star</span>
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#1a1b20;">4.9</span>
+          <span style="font-family:Inter;font-size:12px;color:#747782;">(128 reviews)</span>
+        </div>
+        <div style="display:inline-block;padding:3px 10px;background:#eef1fb;border-radius:9999px;">
+          <span style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;">Superhost</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price breakdown -->
+    <div style="margin-bottom:20px;">
+      <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0 0 14px;">Price Breakdown</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-family:Inter;font-size:14px;color:#434651;">฿2,800 × 3 nights</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">฿8,400</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-family:Inter;font-size:14px;color:#434651;">Welcome Package</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">฿350</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-family:Inter;font-size:14px;color:#434651;">Service fee (10%)</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">฿875</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-family:Inter;font-size:14px;color:#434651;">Tourism tax (7%)</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">฿612</span>
+        </div>
+        <!-- Total -->
+        <div style="height:1px;background:#e8e7ee;margin:4px 0;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;">Total (THB)</span>
+          <span style="font-family:Manrope;font-size:24px;font-weight:800;color:#002155;">฿10,237</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promo code -->
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <div style="flex:1;border:1.5px solid #c4c6d3;border-radius:10px;padding:0 14px;height:44px;display:flex;align-items:center;">
+        <span style="font-family:Inter;font-size:13px;color:#c4c6d3;">Enter promo code</span>
+      </div>
+      <button style="padding:0 20px;background:#002155;color:#fff;border:none;border-radius:10px;font-family:Manrope;font-size:13px;font-weight:700;cursor:pointer;height:44px;white-space:nowrap;">Apply</button>
+    </div>
+    <p style="font-family:Inter;font-size:11px;color:#747782;margin:0 0 20px;">Have a RoomDee voucher? Apply it above.</p>
+
+    <!-- CTA -->
+    <button style="width:100%;height:52px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:16px;">Proceed to Payment →</button>
+
+    <!-- Trust badges -->
+    <div style="display:flex;justify-content:center;gap:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:4px;">
+        <span class="material-symbols-outlined filled" style="font-size:14px;color:#00796b;">lock</span>
+        <span style="font-family:Inter;font-size:11px;color:#747782;">SSL Secured</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <span class="material-symbols-outlined filled" style="font-size:14px;color:#00796b;">credit_card</span>
+        <span style="font-family:Inter;font-size:11px;color:#747782;">Safe Payment</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <span class="material-symbols-outlined filled" style="font-size:14px;color:#00796b;">verified_user</span>
+        <span style="font-family:Inter;font-size:11px;color:#747782;">Protection</span>
+      </div>
+    </div>
+
+    <!-- Price lock timer -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:#edfffe;border-radius:10px;">
+      <span class="material-symbols-outlined" style="font-size:16px;color:#00413d;">timer</span>
+      <span style="font-family:Inter;font-size:12px;color:#002927;font-weight:600;">Price locked · </span>
+      <span style="font-family:Manrope;font-size:14px;font-weight:800;color:#002155;">14:32</span>
+      <span style="font-family:Inter;font-size:12px;color:#002927;font-weight:500;">remaining</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

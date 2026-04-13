@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Create Account | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "secondary-container": "#fe9400", "tertiary-fixed": "#7ef6ec",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "error": "#ba1a1a", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: { "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)" }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#faf8ff; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+
+<!-- ═══════════════════════════════════════════════════════
+     SPLIT-SCREEN LAYOUT
+═══════════════════════════════════════════════════════ -->
+<div style="display:flex;min-height:100vh;">
+
+  <!-- ═══ LEFT PANEL ═══ -->
+  <div style="width:46%;background:linear-gradient(140deg,#001633 0%,#002155 50%,#003a36 100%);display:flex;flex-direction:column;padding:48px;position:relative;overflow:hidden;">
+
+    <!-- Decorative circles -->
+    <div style="position:absolute;right:-60px;top:-60px;width:280px;height:280px;background:rgba(126,246,236,0.06);border-radius:9999px;"></div>
+    <div style="position:absolute;left:-40px;bottom:100px;width:180px;height:180px;background:rgba(254,148,0,0.07);border-radius:9999px;"></div>
+
+    <!-- Logo -->
+    <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:56px;">
+      <span style="font-family:Manrope;font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:12px;"></span>
+    </div>
+
+    <!-- Hero content -->
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <h1 style="font-family:Manrope;font-size:36px;font-weight:800;color:#fff;line-height:1.2;margin:0 0 16px;">Join 50,000+<br/>travelers discovering<br/>Thailand's best properties</h1>
+      <p style="font-family:Inter;font-size:15px;color:rgba(255,255,255,0.6);line-height:1.6;margin:0 0 32px;">Free forever for guests. Book in minutes. Cancel flexibly.</p>
+
+      <!-- Benefit chips -->
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:40px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:24px;height:24px;background:#fe9400;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#fff;">check</span>
+          </div>
+          <span style="font-family:Inter;font-size:14px;color:rgba(255,255,255,0.85);font-weight:500;">Free to join — no hidden fees</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:24px;height:24px;background:#fe9400;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#fff;">check</span>
+          </div>
+          <span style="font-family:Inter;font-size:14px;color:rgba(255,255,255,0.85);font-weight:500;">Instant booking confirmation</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:24px;height:24px;background:#fe9400;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#fff;">check</span>
+          </div>
+          <span style="font-family:Inter;font-size:14px;color:rgba(255,255,255,0.85);font-weight:500;">24/7 Thai & English support</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:24px;height:24px;background:#fe9400;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#fff;">check</span>
+          </div>
+          <span style="font-family:Inter;font-size:14px;color:rgba(255,255,255,0.85);font-weight:500;">Best price guarantee</span>
+        </div>
+      </div>
+
+      <!-- Mini property showcase (3 gradient cards) -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div style="background:linear-gradient(135deg,#1a3a6b,#2d5a9e);border-radius:10px;height:72px;display:flex;align-items:flex-end;padding:8px;">
+          <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.8);font-weight:500;">Bangkok</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#0d3b35,#1a6b60);border-radius:10px;height:72px;display:flex;align-items:flex-end;padding:8px;">
+          <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.8);font-weight:500;">Phuket</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#3b2a1a,#6b4a2d);border-radius:10px;height:72px;display:flex;align-items:flex-end;padding:8px;">
+          <span style="font-family:Inter;font-size:10px;color:rgba(255,255,255,0.8);font-weight:500;">Chiang Mai</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom link -->
+    <div style="margin-top:32px;">
+      <a href="/en/login" style="font-family:Inter;font-size:14px;color:#7ef6ec;text-decoration:none;font-weight:500;">Already have an account? Log in →</a>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT PANEL — Registration form ═══ -->
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px;background:#fff;overflow-y:auto;">
+    <div style="width:100%;max-width:460px;">
+
+      <!-- Header -->
+      <div style="margin-bottom:28px;">
+        <h2 style="font-family:Manrope;font-size:30px;font-weight:800;color:#002155;margin:0 0 8px;">Create your account</h2>
+        <p style="font-family:Inter;font-size:14px;color:#434651;margin:0;">Start exploring Thailand's best properties</p>
+      </div>
+
+      <!-- Google OAuth -->
+      <button style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 24px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:14px;font-weight:600;color:#1a1b20;margin-bottom:20px;cursor:pointer;">
+        <span style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#4285f4 0%,#34a853 33%,#fbbc05 66%,#ea4335 100%);display:inline-flex;align-items:center;justify-content:center;">
+          <span style="font-family:Inter;font-size:11px;font-weight:800;color:#fff;">G</span>
+        </span>
+        Continue with Google
+      </button>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+        <div style="flex:1;height:1px;background:#e8e7ee;"></div>
+        <span style="font-family:Inter;font-size:12px;color:#747782;font-weight:500;white-space:nowrap;">or register with email</span>
+        <div style="flex:1;height:1px;background:#e8e7ee;"></div>
+      </div>
+
+      <!-- ── Form (filled state) ── -->
+
+      <!-- Name row — 2 columns -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">First Name</label>
+          <div style="border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:46px;display:flex;align-items:center;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">Poom</span>
+          </div>
+        </div>
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Last Name</label>
+          <div style="border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:46px;display:flex;align-items:center;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">Thanakrit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div style="margin-bottom:16px;">
+        <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Email Address</label>
+        <div style="display:flex;align-items:center;border:1.5px solid #00796b;border-radius:10px;background:#f0faf8;padding:0 14px;height:46px;gap:10px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#00796b;">mail</span>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;flex:1;">poom@example.com</span>
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#00796b;">check_circle</span>
+        </div>
+      </div>
+
+      <!-- Password with strength -->
+      <div style="margin-bottom:16px;">
+        <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Password</label>
+        <div style="display:flex;align-items:center;border:1.5px solid #002155;border-radius:10px;background:#fff;padding:0 14px;height:46px;gap:10px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#002155;">lock</span>
+          <span style="flex:1;font-family:Inter;font-size:16px;color:#1a1b20;letter-spacing:0.15em;">••••••••••••</span>
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">visibility_off</span>
+        </div>
+        <!-- Password strength bar -->
+        <div style="display:flex;gap:4px;margin-top:8px;align-items:center;">
+          <div style="flex:1;height:4px;background:#fe9400;border-radius:9999px;"></div>
+          <div style="flex:1;height:4px;background:#fe9400;border-radius:9999px;"></div>
+          <div style="flex:1;height:4px;background:#fe9400;border-radius:9999px;"></div>
+          <span style="font-family:Inter;font-size:11px;font-weight:600;color:#fe9400;margin-left:8px;white-space:nowrap;">Strong</span>
+        </div>
+      </div>
+
+      <!-- Confirm password -->
+      <div style="margin-bottom:20px;">
+        <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Confirm Password</label>
+        <div style="display:flex;align-items:center;border:1.5px solid #00796b;border-radius:10px;background:#f0faf8;padding:0 14px;height:46px;gap:10px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#00796b;">lock</span>
+          <span style="flex:1;font-family:Inter;font-size:16px;color:#1a1b20;letter-spacing:0.15em;">••••••••••••</span>
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#00796b;">check_circle</span>
+        </div>
+      </div>
+
+      <!-- Role selector -->
+      <div style="margin-bottom:20px;">
+        <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:10px;">I want to:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <!-- Book properties — SELECTED -->
+          <div style="border:2px solid #002155;border-radius:12px;background:#eef1fb;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;">
+            <span class="material-symbols-outlined filled" style="font-size:28px;color:#002155;">hotel</span>
+            <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;text-align:center;">Book properties</span>
+            <div style="width:18px;height:18px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+              <span class="material-symbols-outlined" style="font-size:12px;color:#fff;">check</span>
+            </div>
+          </div>
+          <!-- List property — unselected -->
+          <div style="border:1.5px solid #c4c6d3;border-radius:12px;background:#fff;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:28px;color:#747782;">home</span>
+            <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;text-align:center;">List my property</span>
+            <div style="width:18px;height:18px;background:#e8e7ee;border-radius:50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone (optional) -->
+      <div style="margin-bottom:20px;">
+        <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:6px;">Phone Number <span style="color:#747782;font-weight:400;">(optional)</span></label>
+        <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;overflow:hidden;height:46px;">
+          <div style="padding:0 12px;border-right:1px solid #e8e7ee;display:flex;align-items:center;gap:6px;height:100%;">
+            <span style="font-size:16px;">🇹🇭</span>
+            <span style="font-family:Inter;font-size:13px;color:#434651;font-weight:500;">+66</span>
+          </div>
+          <span style="font-family:Inter;font-size:14px;color:#1a1b20;padding:0 14px;">81 234 5678</span>
+        </div>
+      </div>
+
+      <!-- Checkboxes -->
+      <div style="margin-bottom:24px;display:flex;flex-direction:column;gap:12px;">
+        <!-- Marketing -->
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:18px;height:18px;border:1.5px solid #c4c6d3;border-radius:4px;background:#fff;flex-shrink:0;margin-top:1px;"></div>
+          <span style="font-family:Inter;font-size:13px;color:#434651;line-height:1.4;">Send me deals, travel tips, and promotions from RoomDee</span>
+        </div>
+        <!-- Terms — pre-checked -->
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:18px;height:18px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span style="font-family:Inter;font-size:13px;color:#434651;line-height:1.4;">I agree to the <a href="#" style="color:#002155;font-weight:600;">Terms of Service</a> and <a href="#" style="color:#002155;font-weight:600;">Privacy Policy</a></span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button style="width:100%;height:52px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:16px;">Create Account →</button>
+
+      <!-- Login link -->
+      <p style="font-family:Inter;font-size:14px;color:#434651;text-align:center;margin:0;">
+        Already have an account? <a href="/en/login" style="color:#002155;font-weight:700;text-decoration:none;">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
