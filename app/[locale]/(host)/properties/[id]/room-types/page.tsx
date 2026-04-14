@@ -8,12 +8,12 @@ import { LOCALES, type Locale } from "@/shared/types";
 
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ cursor?: string; prev?: string }>;
+  searchParams: Promise<{ cursor?: string }>;
 };
 
 export default async function RoomTypeListPage({ params, searchParams }: PageProps) {
   const { locale: rawLocale, id: propertyId } = await params;
-  const { cursor, prev } = await searchParams;
+  const { cursor } = await searchParams;
 
   // next-intl routing already guarantees only valid locales reach here,
   // but we narrow the type explicitly so Drizzle's typed column is satisfied.
@@ -40,11 +40,11 @@ export default async function RoomTypeListPage({ params, searchParams }: PagePro
     cursor,
   });
 
-  const prevHref = prev ? `/${locale}/properties/${propertyId}/room-types?cursor=${prev}` : null;
-
+  // Prev navigation removed — use browser Back. A full cursor stack would be
+  // needed for reliable multi-page backward nav (tracked as future improvement).
   const nextHref =
     hasNextPage && nextCursor
-      ? `/${locale}/properties/${propertyId}/room-types?cursor=${nextCursor}&prev=${cursor ?? ""}`
+      ? `/${locale}/properties/${propertyId}/room-types?cursor=${nextCursor}`
       : null;
 
   const addRoomTypeHref = `/${locale}/properties/${propertyId}/room-types/new`;
@@ -85,33 +85,14 @@ export default async function RoomTypeListPage({ params, searchParams }: PagePro
             ))}
           </div>
 
-          {(prevHref || nextHref) && (
-            <div className="flex items-center justify-center gap-4 mt-8">
-              {prevHref ? (
-                <Link
-                  href={prevHref}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  ← {t("pagination.previous")}
-                </Link>
-              ) : (
-                <span className="px-4 py-2 text-sm font-medium text-gray-300 border border-gray-200 rounded-lg cursor-not-allowed">
-                  ← {t("pagination.previous")}
-                </span>
-              )}
-
-              {nextHref ? (
-                <Link
-                  href={nextHref}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  {t("pagination.next")} →
-                </Link>
-              ) : (
-                <span className="px-4 py-2 text-sm font-medium text-gray-300 border border-gray-200 rounded-lg cursor-not-allowed">
-                  {t("pagination.next")} →
-                </span>
-              )}
+          {nextHref && (
+            <div className="flex items-center justify-center mt-8">
+              <Link
+                href={nextHref}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                {t("pagination.next")} →
+              </Link>
             </div>
           )}
         </>

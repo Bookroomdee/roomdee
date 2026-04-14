@@ -23,7 +23,8 @@ export type GetRoomTypesResult = {
   items: RoomTypeListItem[];
   hasNextPage: boolean;
   nextCursor: string | null;
-  prevCursor: string | null;
+  // Prev navigation is intentionally omitted — use browser Back.
+  // A full cursor stack would be needed for reliable multi-page backward nav.
 };
 
 export function encodeCursor(sortOrder: number, id: string): string {
@@ -98,14 +99,13 @@ export async function getRoomTypes(input: {
     .limit(limit);
 
   const hasNextPage = rows.length > pageSize;
-  const items = (hasNextPage ? rows.slice(0, -1) : rows) as RoomTypeListItem[];
+  // Explicit annotation instead of `as` cast — TypeScript verifies the shape.
+  const items: RoomTypeListItem[] = hasNextPage ? rows.slice(0, -1) : rows;
   const lastItem = items[items.length - 1];
-  const firstItem = items[0];
 
   return {
     items,
     hasNextPage,
     nextCursor: hasNextPage && lastItem ? encodeCursor(lastItem.sortOrder, lastItem.id) : null,
-    prevCursor: firstItem ? encodeCursor(firstItem.sortOrder, firstItem.id) : null,
   };
 }
