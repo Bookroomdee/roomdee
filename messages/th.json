@@ -231,7 +231,7 @@
   },
   "roomTypes": {
     "title": "ประเภทห้อง",
-    "addRoomType": "เพิ่มประเภทห้อง",
+    "addRoomType": "+ เพิ่มประเภทห้อง",
     "edit": "แก้ไข",
     "maxGuests": "{count} คน",
     "nightlyRate": "฿{rate} / คืน",

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -5,6 +6,11 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { getRoomTypes } from "@/modules/host/queries/get-room-types";
 import { RoomTypeCard } from "@/modules/host/components/RoomTypeCard";
 import { LOCALES, type Locale } from "@/shared/types";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("roomTypes");
+  return { title: t("title") };
+}
 
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
@@ -57,7 +63,7 @@ export default async function RoomTypeListPage({ params, searchParams }: PagePro
           href={addRoomTypeHref}
           className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
         >
-          + {t("addRoomType")}
+          {t("addRoomType")}
         </Link>
       </div>
 
@@ -72,7 +78,7 @@ export default async function RoomTypeListPage({ params, searchParams }: PagePro
             href={addRoomTypeHref}
             className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
           >
-            + {t("addRoomType")}
+            {t("addRoomType")}
           </Link>
         </div>
       )}

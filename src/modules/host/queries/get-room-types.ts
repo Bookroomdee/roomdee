@@ -39,7 +39,7 @@ export function decodeCursor(cursor: string): { sortOrder: number; id: string } 
     const sortOrderStr = decoded.slice(0, colonIdx);
     const id = decoded.slice(colonIdx + 1);
     const sortOrder = parseInt(sortOrderStr, 10);
-    if (isNaN(sortOrder) || !id) return null;
+    if (isNaN(sortOrder) || !id.trim()) return null;
     return { sortOrder, id };
   } catch {
     return null;
