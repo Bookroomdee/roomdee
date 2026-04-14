@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/lib/supabase/server";
 import { getRoomTypes } from "@/modules/host/queries/get-room-types";
 import { RoomTypeCard } from "@/modules/host/components/RoomTypeCard";
+import { LOCALES, type Locale } from "@/shared/types";
 
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
@@ -11,8 +12,15 @@ type PageProps = {
 };
 
 export default async function RoomTypeListPage({ params, searchParams }: PageProps) {
-  const { locale, id: propertyId } = await params;
+  const { locale: rawLocale, id: propertyId } = await params;
   const { cursor, prev } = await searchParams;
+
+  // next-intl routing already guarantees only valid locales reach here,
+  // but we narrow the type explicitly so Drizzle's typed column is satisfied.
+  if (!(LOCALES as readonly string[]).includes(rawLocale)) {
+    redirect("/");
+  }
+  const locale = rawLocale as Locale;
 
   const supabase = await createClient();
   const {

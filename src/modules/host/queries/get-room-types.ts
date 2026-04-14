@@ -4,6 +4,7 @@ import { roomTypes, roomTypeTranslations, roomTypePhotos } from "@/shared/db/sch
 import { roomTypePricing } from "@/shared/db/schema/pricing";
 import { properties } from "@/shared/db/schema/property";
 import { hostProfiles } from "@/shared/db/schema/user";
+import type { Locale } from "@/shared/types";
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -47,7 +48,7 @@ export function decodeCursor(cursor: string): { sortOrder: number; id: string } 
 export async function getRoomTypes(input: {
   propertyId: string;
   userId: string;
-  locale: string;
+  locale: Locale;
   cursor?: string;
   pageSize?: number;
 }): Promise<GetRoomTypesResult> {
