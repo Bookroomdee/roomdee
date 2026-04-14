@@ -13,7 +13,7 @@ export async function RoomTypeCard({ item, propertyId, locale }: RoomTypeCardPro
   const t = await getTranslations("roomTypes");
 
   const nightlyRateLabel = item.nightlyRate
-    ? t("nightlyRate", { rate: parseFloat(item.nightlyRate).toLocaleString("en-US") })
+    ? t("nightlyRate", { rate: parseFloat(item.nightlyRate).toLocaleString(locale) })
     : t("priceNotSet");
 
   return (

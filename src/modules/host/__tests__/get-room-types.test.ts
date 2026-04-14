@@ -107,4 +107,30 @@ describe("getRoomTypes", () => {
     const result = await getRoomTypes({ propertyId: "prop-1", userId: "user-1", locale: "en" });
     expect(result.items[0]?.nightlyRate).toBeNull();
   });
+
+  it("treats an invalid cursor as no cursor (falls back to first page)", async () => {
+    // decodeCursor("INVALID!!") returns null → cursorCondition = undefined → full scan from start
+    const fakeRows = Array.from({ length: 3 }, (_, i) => ({
+      id: `rt-${i}`,
+      name: `Room ${i}`,
+      maxGuests: 2,
+      totalUnits: 1,
+      sortOrder: i,
+      thumbnailUrl: null,
+      nightlyRate: null,
+      currency: null,
+    }));
+    mockLimit.mockResolvedValue(fakeRows);
+
+    const result = await getRoomTypes({
+      propertyId: "prop-1",
+      userId: "user-1",
+      locale: "en",
+      cursor: "INVALID!!",
+    });
+
+    expect(result.items).toHaveLength(3);
+    expect(result.hasNextPage).toBe(false);
+    expect(result.nextCursor).toBeNull();
+  });
 });
