@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import type { RoomTypeListItem } from "@/modules/host/queries/get-room-types";
+import type { RoomTypeListItem } from "@/modules/host";
 
 type RoomTypeCardProps = {
   item: RoomTypeListItem;
@@ -13,7 +13,9 @@ export async function RoomTypeCard({ item, propertyId, locale }: RoomTypeCardPro
   const t = await getTranslations("roomTypes");
 
   const nightlyRateLabel = item.nightlyRate
-    ? t("nightlyRate", { rate: parseFloat(item.nightlyRate).toLocaleString(locale) })
+    ? t("nightlyRate", {
+        rate: parseFloat(item.nightlyRate).toLocaleString(locale, { numberingSystem: "latn" }),
+      })
     : t("priceNotSet");
 
   return (

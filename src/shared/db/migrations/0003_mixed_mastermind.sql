@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "room_type_photos_room_type_id_sort_order_idx" ON "room_type_photos" USING btree ("room_type_id","sort_order");

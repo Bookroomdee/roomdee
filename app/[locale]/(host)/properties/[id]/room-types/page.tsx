@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/shared/lib/supabase/server";
-import { getRoomTypes } from "@/modules/host/queries/get-room-types";
-import { RoomTypeCard } from "@/modules/host/components/RoomTypeCard";
+import { getRoomTypes, RoomTypeCard } from "@/modules/host";
 import { LOCALES, type Locale } from "@/shared/types";
-
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("roomTypes");
-  return { title: t("title") };
-}
 
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
   searchParams: Promise<{ cursor?: string }>;
 };
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "roomTypes" });
+  return { title: t("title") };
+}
+
 export default async function RoomTypeListPage({ params, searchParams }: PageProps) {
   const { locale: rawLocale, id: propertyId } = await params;
   const { cursor } = await searchParams;
 
+  const idResult = z.uuid().safeParse(propertyId);
+  if (!idResult.success) notFound();
+
   // next-intl routing already guarantees only valid locales reach here,
   // but we narrow the type explicitly so Drizzle's typed column is satisfied.
-  if (!(LOCALES as readonly string[]).includes(rawLocale)) {
-    redirect("/");
-  }
-  const locale = rawLocale as Locale;
+  const localeResult = z.enum(LOCALES).safeParse(rawLocale);
+  if (!localeResult.success) redirect("/");
+  const locale = localeResult.data;
 
   const supabase = await createClient();
   const {

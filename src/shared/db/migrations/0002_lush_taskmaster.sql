@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "room_type_translations_room_type_id_locale_idx" ON "room_type_translations" USING btree ("room_type_id","locale");
