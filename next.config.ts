@@ -51,8 +51,8 @@ const nextConfig: NextConfig = {
               // In dev: loose CSP for Next.js dev server and RSC inline scripts
               `script-src ${scriptSrc}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://lh3.googleusercontent.com",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in https://*.upstash.io",
+              "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://lh3.googleusercontent.com https://*.tile.openstreetmap.org",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in https://*.upstash.io https://*.tile.openstreetmap.org",
               "font-src 'self'",
               // Cloudflare Turnstile renders in an iframe
               "frame-src 'self' https://challenges.cloudflare.com",
