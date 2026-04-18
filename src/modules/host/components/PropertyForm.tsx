@@ -65,29 +65,34 @@ type Props = { amenities: AmenityWithTranslation[]; locale: Locale };
 export function PropertyForm({ amenities, locale }: Props) {
   const t = useTranslations("host.createProperty");
   const [step, setStep] = useState(1);
-  // Lazy initializer reads localStorage once on mount — avoids calling setState inside a useEffect
-  // which triggers cascading renders. typeof window guard handles SSR/hydration.
-  const [formData, setFormData] = useState<PropertyFormData>(() => {
-    if (typeof window === "undefined") return DEFAULT_FORM;
+  // Always start with DEFAULT_FORM so server and client render the same HTML (no hydration mismatch).
+  // The lazy-initializer pattern with typeof window guard causes hydration mismatch because
+  // server renders DEFAULT_FORM but client sees localStorage data on first render.
+  const [formData, setFormData] = useState<PropertyFormData>(DEFAULT_FORM);
+  const [propertyId, setPropertyId] = useState<string | null>(null);
+
+  // Restore from localStorage after hydration — runs client-only, after first render completes.
+  // Must be useEffect (not lazy initializer) so SSR and first client render both use DEFAULT_FORM.
+  useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return DEFAULT_FORM;
+      if (!saved) return;
       const parsed = JSON.parse(saved);
       if (parsed.__version !== DRAFT_VERSION) {
         localStorage.removeItem(STORAGE_KEY);
-        return DEFAULT_FORM;
+        return;
       }
       if (typeof parsed.type !== "undefined" && typeof parsed.bookingMode !== "undefined") {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { __version, ...formFields } = parsed;
-        return formFields as PropertyFormData;
+        const { __version: _, ...formFields } = parsed;
+        // Safe: single-run effect (deps=[]), client-only localStorage restore after hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFormData(formFields as PropertyFormData);
       }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
-    return DEFAULT_FORM;
-  });
-  const [propertyId, setPropertyId] = useState<string | null>(null);
+  }, []);
 
   // Persist on every change (include version tag for future migrations)
   useEffect(() => {

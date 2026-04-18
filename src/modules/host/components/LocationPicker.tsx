@@ -3,19 +3,19 @@
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-// Import marker images from the leaflet package itself — avoids CDN dependency and CSP issues
-// (unpkg.com would need to be in img-src CSP and leaks user IP to a third party)
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-// Fix Leaflet default marker icons (broken in webpack/Turbopack bundlers)
+// Turbopack does not return StaticImageData from node_modules PNG imports at runtime.
+// Copy marker PNGs to public/leaflet/ and reference as static URL strings instead.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon.src,
-  iconRetinaUrl: markerIcon2x.src,
-  shadowUrl: markerShadow.src,
+  iconUrl: "/leaflet/marker-icon.png",
+  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
+  shadowUrl: "/leaflet/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
 });
 
 type Props = {
