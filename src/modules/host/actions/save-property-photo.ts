@@ -1,0 +1,64 @@
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+import { savePropertyPhotoSchema } from "@/modules/host/validators/property";
+
+type Result = { success: true } | { success: false; error: string };
+
+export async function savePropertyPhoto(input: {
+  propertyId: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+}): Promise<Result> {
+  // 1. Auth
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // 2. Validate
+  const parsed = savePropertyPhotoSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "INVALID_INPUT" };
+  const data = parsed.data;
+
+  // 3. Verify property belongs to this host (IDOR prevention)
+  const owned = await db
+    .select({ propertyId: properties.id })
+    .from(properties)
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(properties.id, data.propertyId));
+
+  if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
+
+  // 4. Verify storage path prefix — prevents IDOR via crafted storagePath
+  const expectedPrefix = `property-photos/${user.id}/${data.propertyId}/`;
+  if (!data.storagePath.startsWith(expectedPrefix)) {
+    logger.warn(
+      { userId: user.id, storagePath: data.storagePath },
+      "Storage path prefix mismatch — possible IDOR attempt"
+    );
+    return { success: false, error: "INVALID_STORAGE_PATH" };
+  }
+
+  // 5. Insert photo metadata
+  await db.insert(propertyPhotos).values({
+    propertyId: data.propertyId,
+    storagePath: data.storagePath,
+    url: data.url,
+    thumbnailUrl: data.url, // thumbnail generation deferred to SP4
+    sortOrder: data.sortOrder,
+  });
+
+  return { success: true };
+}

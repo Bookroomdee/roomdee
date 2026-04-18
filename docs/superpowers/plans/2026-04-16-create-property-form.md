@@ -2481,7 +2481,8 @@ export async function getPropertyPhotoSignedUrl(
   if (authError || !user) return { success: false, error: "UNAUTHORIZED" };
 
   // 1b. Rate limit: max 20 signed URL requests per 5 min per user (B-03)
-  const { success: notLimited } = await rateLimit(`upload:${user.id}`);
+  // rateLimit(identifier, limitKey) — 'upload' key = 20 req / 5min (defined in rate-limit.ts)
+  const { success: notLimited } = await rateLimit(user.id, "upload");
   if (!notLimited) return { success: false, error: "RATE_LIMITED" };
 
   // 2. Validate MIME
@@ -2517,10 +2518,11 @@ export async function getPropertyPhotoSignedUrl(
   const ext = MIME_EXT[mimeType as AllowedMime];
   const storagePath = `property-photos/${user.id}/${propertyId}/${randomUUID()}.${ext}`;
 
-  // 7. Create signed upload URL (1hr TTL)
+  // 7. Create signed upload URL
+  // NOTE: createSignedUploadUrl only accepts { upsert } — TTL is configured in Supabase Dashboard bucket settings
   const { data, error } = await supabase.storage
     .from("property-photos")
-    .createSignedUploadUrl(storagePath, { expiresIn: 3600 });
+    .createSignedUploadUrl(storagePath);
 
   if (error || !data) {
     logger.error({ error, userId: user.id, propertyId }, "Failed to create signed upload URL");

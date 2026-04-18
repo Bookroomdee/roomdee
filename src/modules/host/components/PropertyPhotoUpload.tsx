@@ -1,0 +1,235 @@
+"use client";
+
+import { useRef, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import imageCompression from "browser-image-compression";
+import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
+import { savePropertyPhoto } from "@/modules/host/actions/save-property-photo";
+import { clientEnv } from "@/config/env.client";
+
+export type UploadedPhoto = {
+  id: string;
+  file: File;
+  preview: string;
+  status: "pending" | "uploading" | "done" | "error";
+  storagePath?: string;
+  url?: string;
+  error?: string;
+  sortOrder: number;
+};
+
+type PhotosUpdater = (prev: UploadedPhoto[]) => UploadedPhoto[];
+
+type Props = {
+  propertyId: string;
+  photos: UploadedPhoto[];
+  // Accepts a functional updater to avoid stale-closure race conditions during parallel uploads
+  onPhotosChange: (updater: PhotosUpdater) => void;
+};
+
+const MAX_PHOTOS = 20;
+const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp"];
+
+export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Props) {
+  const t = useTranslations("host.createProperty");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Functional update pattern: each parallel upload reads the *latest* photos state,
+  // not the snapshot captured at the time uploadSinglePhoto was called
+  const updatePhoto = useCallback(
+    (id: string, patch: Partial<UploadedPhoto>) => {
+      onPhotosChange((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    },
+    [onPhotosChange]
+  );
+
+  async function uploadSinglePhoto(photo: UploadedPhoto): Promise<void> {
+    updatePhoto(photo.id, { status: "uploading" });
+    try {
+      if (!ALLOWED_MIMES.includes(photo.file.type)) {
+        updatePhoto(photo.id, { status: "error", error: "Invalid file type" });
+        return;
+      }
+      if (photo.file.size > 10 * 1024 * 1024) {
+        updatePhoto(photo.id, { status: "error", error: "File too large (max 10MB)" });
+        return;
+      }
+
+      // EXIF strip + compress
+      const compressed = await imageCompression(photo.file, {
+        maxSizeMB: 8,
+        maxWidthOrHeight: 2000,
+        useWebWorker: true,
+        fileType: photo.file.type as "image/jpeg" | "image/png" | "image/webp",
+      });
+
+      const urlResult = await getPropertyPhotoSignedUrl(
+        propertyId,
+        compressed.type,
+        compressed.size
+      );
+      if (!urlResult.success) {
+        updatePhoto(photo.id, { status: "error", error: urlResult.error });
+        return;
+      }
+      const { signedUrl, storagePath } = urlResult;
+
+      const uploadRes = await fetch(signedUrl, {
+        method: "PUT",
+        body: compressed,
+        headers: { "Content-Type": compressed.type },
+      });
+      if (!uploadRes.ok) {
+        updatePhoto(photo.id, { status: "error", error: "Upload failed" });
+        return;
+      }
+
+      // PRIVATE bucket — store canonical path for signed read URL generation in SP4
+      const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${storagePath}`;
+
+      const saveResult = await savePropertyPhoto({
+        propertyId,
+        storagePath,
+        url: storedUrl,
+        sortOrder: photo.sortOrder,
+      });
+      if (!saveResult.success) {
+        updatePhoto(photo.id, { status: "error", error: "Failed to save photo" });
+        return;
+      }
+
+      updatePhoto(photo.id, { status: "done", storagePath, url: storedUrl });
+    } catch (err) {
+      console.error("[PropertyPhotoUpload] uploadSinglePhoto failed", err);
+      updatePhoto(photo.id, { status: "error", error: "Unexpected error" });
+    }
+  }
+
+  async function handleFilesSelected(files: FileList | null) {
+    if (!files) return;
+    const allFiles = Array.from(files);
+    let photosToUpload: UploadedPhoto[] = [];
+
+    // Compute sortOrder inside functional updater to read latest state, not stale prop
+    onPhotosChange((prev) => {
+      const remaining = MAX_PHOTOS - prev.length;
+      const newFiles = allFiles.slice(0, remaining);
+      if (newFiles.length === 0) return prev;
+      photosToUpload = newFiles.map((file, i) => ({
+        id: crypto.randomUUID(),
+        file,
+        preview: URL.createObjectURL(file),
+        status: "pending" as const,
+        sortOrder: prev.length + i,
+      }));
+      return [...prev, ...photosToUpload];
+    });
+
+    if (photosToUpload.length > 0) {
+      await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
+    }
+  }
+
+  function removePhoto(id: string) {
+    const photo = photos.find((p) => p.id === id);
+    if (photo) URL.revokeObjectURL(photo.preview);
+    onPhotosChange((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  return (
+    <div className="space-y-4">
+      <div
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          handleFilesSelected(e.dataTransfer.files);
+        }}
+        className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-8 text-center hover:border-blue-400"
+      >
+        <p className="text-sm text-gray-500">{t("photos.dragHint")}</p>
+        <p className="text-xs text-gray-400 mt-1">{t("photos.hint")}</p>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => handleFilesSelected(e.target.files)}
+        />
+      </div>
+
+      {photos.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          {photos.map((photo) => (
+            <div
+              key={photo.id}
+              className="relative aspect-square rounded-md overflow-hidden border"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- blob: URLs not supported by next/image */}
+              <img
+                src={photo.preview}
+                alt={`Property photo ${photo.sortOrder + 1}`}
+                className="h-full w-full object-cover"
+              />
+
+              {photo.status === "uploading" && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                </div>
+              )}
+              {photo.status === "error" && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/80 p-2">
+                  <p className="text-xs text-white text-center">{photo.error}</p>
+                  <button
+                    type="button"
+                    onClick={() => uploadSinglePhoto(photo)}
+                    className="mt-1 text-xs text-white underline"
+                  >
+                    {t("photos.retry")}
+                  </button>
+                </div>
+              )}
+              {photo.status === "done" && (
+                <div className="absolute top-1 right-1 rounded-full bg-green-500 p-0.5">
+                  <svg
+                    className="h-3 w-3 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={3}
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => removePhoto(photo.id)}
+                className="absolute bottom-1 right-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              >
+                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="text-xs text-gray-400">
+        {photos.length} / {MAX_PHOTOS} photos
+      </p>
+    </div>
+  );
+}
