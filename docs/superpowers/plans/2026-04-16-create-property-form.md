@@ -14,34 +14,37 @@
 
 ## File Map
 
-| File                                                         | Status         | Responsibility                                                           |
-| ------------------------------------------------------------ | -------------- | ------------------------------------------------------------------------ |
-| `src/modules/host/validators/property.ts`                    | Create         | Zod schemas: draft, signedUrl, savePhoto                                 |
-| `src/modules/host/queries/get-host-profile-or-throw.ts`      | Create         | userId → host_profiles.id (throws if missing)                            |
-| `src/modules/host/queries/get-amenities.ts`                  | Create         | Fetch amenities + translations                                           |
-| `src/modules/host/actions/create-property-draft.ts`          | Create         | Main tx: INSERT property + translations + amenities + PostGIS            |
-| `src/modules/host/actions/get-property-photo-signed-url.ts`  | Create         | Auth + validate + issue Supabase signed URL                              |
-| `src/modules/host/actions/save-property-photo.ts`            | Create         | Verify storage path + INSERT property_photos                             |
-| `src/shared/components/BilingualInput.tsx`                   | Create         | TH/EN tab switcher input                                                 |
-| `src/modules/host/components/PropertyForm.tsx`               | Create         | Wizard shell: step state + localStorage                                  |
-| `src/modules/host/components/steps/BasicInfoStep.tsx`        | Create         | Step 1                                                                   |
-| `src/modules/host/components/steps/BilingualContentStep.tsx` | Create         | Step 2                                                                   |
-| `src/modules/host/components/steps/LocationStep.tsx`         | Create         | Step 3                                                                   |
-| `src/modules/host/components/steps/AmenitiesStep.tsx`        | Create         | Step 4                                                                   |
-| `src/modules/host/components/steps/PhotoStep.tsx`            | Create         | Step 5 — triggers draft creation                                         |
-| `src/modules/host/components/steps/ReviewStep.tsx`           | Create         | Step 6 — summary + submit                                                |
-| `src/modules/host/components/LocationPicker.tsx`             | Create         | Leaflet map (dynamic, ssr:false)                                         |
-| `src/modules/host/components/AmenitiesPicker.tsx`            | Create         | Amenity checkbox grid                                                    |
-| `src/modules/host/components/PropertyPhotoUpload.tsx`        | Create         | Parallel upload + per-photo progress                                     |
-| `app/[locale]/(host)/properties/new/page.tsx`                | Create         | Server Component: auth + amenities                                       |
-| `src/modules/host/__tests__/property-validators.test.ts`     | Create         | Validator unit tests                                                     |
-| `src/modules/host/__tests__/create-property-draft.test.ts`   | Create         | Action unit tests                                                        |
-| `src/modules/host/__tests__/photo-actions.test.ts`           | Create         | Photo action unit tests                                                  |
-| `src/modules/host/index.ts`                                  | Modify         | Add new exports                                                          |
-| `messages/en.json`                                           | Modify         | Add `host.createProperty.*` keys                                         |
-| `messages/th.json`                                           | Modify         | Add `host.createProperty.*` keys                                         |
-| `next.config.ts`                                             | Modify         | CSP: add OpenStreetMap domains                                           |
-| `src/types/images.d.ts`                                      | **Not needed** | Turbopack handles `.png` imports natively — no declaration file required |
+| File                                                         | Status         | Responsibility                                                                                 |
+| ------------------------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------- |
+| `src/modules/host/validators/property.ts`                    | Create         | Zod schemas: draft, signedUrl, savePhoto                                                       |
+| `src/modules/host/queries/get-host-profile-or-throw.ts`      | Create         | userId → host_profiles.id (throws if missing)                                                  |
+| `src/modules/host/queries/get-amenities.ts`                  | Create         | Fetch amenities + translations                                                                 |
+| `src/modules/host/actions/create-property-draft.ts`          | Create         | Main tx: INSERT property + translations + amenities + PostGIS                                  |
+| `src/modules/host/actions/get-property-photo-signed-url.ts`  | Create         | Auth + validate + issue Supabase signed URL                                                    |
+| `src/modules/host/actions/save-property-photo.ts`            | Create         | Verify storage path + INSERT property_photos                                                   |
+| `src/shared/components/BilingualInput.tsx`                   | Create         | TH/EN tab switcher input                                                                       |
+| `src/modules/host/components/PropertyForm.tsx`               | Create         | Wizard shell: step state + localStorage                                                        |
+| `src/modules/host/components/steps/BasicInfoStep.tsx`        | Create         | Step 1                                                                                         |
+| `src/modules/host/components/steps/BilingualContentStep.tsx` | Create         | Step 2                                                                                         |
+| `src/modules/host/components/steps/LocationStep.tsx`         | Create         | Step 3                                                                                         |
+| `src/modules/host/components/steps/AmenitiesStep.tsx`        | Create         | Step 4                                                                                         |
+| `src/modules/host/components/steps/PhotoStep.tsx`            | Create         | Step 5 — triggers draft creation                                                               |
+| `src/modules/host/components/steps/ReviewStep.tsx`           | Create         | Step 6 — summary + submit                                                                      |
+| `src/modules/host/components/LocationPicker.tsx`             | Create         | Leaflet map (dynamic, ssr:false)                                                               |
+| `src/modules/host/components/AmenitiesPicker.tsx`            | Create         | Amenity checkbox grid                                                                          |
+| `src/modules/host/components/PropertyPhotoUpload.tsx`        | Create         | Parallel upload + per-photo progress                                                           |
+| `app/[locale]/(host)/properties/new/page.tsx`                | Create         | Server Component: auth + amenities                                                             |
+| `src/modules/host/__tests__/property-validators.test.ts`     | Create         | Validator unit tests                                                                           |
+| `src/modules/host/__tests__/create-property-draft.test.ts`   | Create         | Action unit tests                                                                              |
+| `src/modules/host/__tests__/photo-actions.test.ts`           | Create         | Photo action unit tests                                                                        |
+| `src/modules/host/index.ts`                                  | Modify         | Add new exports                                                                                |
+| `messages/en.json`                                           | Modify         | Add `host.createProperty.*` keys                                                               |
+| `messages/th.json`                                           | Modify         | Add `host.createProperty.*` keys                                                               |
+| `next.config.ts`                                             | Modify         | CSP: add OpenStreetMap domains                                                                 |
+| `src/types/images.d.ts`                                      | **Not needed** | Turbopack handles `.png` imports natively — no declaration file required                       |
+| `public/leaflet/marker-icon.png`                             | Create         | Copied from node_modules/leaflet/dist/images/ — Turbopack can't use .src on PNG module imports |
+| `public/leaflet/marker-icon-2x.png`                          | Create         | Same as above                                                                                  |
+| `public/leaflet/marker-shadow.png`                           | Create         | Same as above                                                                                  |
 
 ---
 
@@ -927,31 +930,35 @@ type Props = { amenities: AmenityWithTranslation[]; locale: Locale };
 export function PropertyForm({ amenities, locale }: Props) {
   const t = useTranslations("host.createProperty");
   const [step, setStep] = useState(1);
-  // ⚠️ IMPLEMENTATION NOTE: Plan originally used useEffect to restore from localStorage.
-  // Changed to lazy useState initializer to satisfy ESLint react-hooks/set-state-in-effect.
-  // Calling setState inside useEffect triggers a cascading re-render cycle.
-  // Lazy initializer runs once at mount time — no re-render. typeof window guard handles SSR.
-  const [formData, setFormData] = useState<PropertyFormData>(() => {
-    if (typeof window === "undefined") return DEFAULT_FORM;
+  // Always start with DEFAULT_FORM so server and client render the same HTML (no hydration mismatch).
+  // ⚠️ HYDRATION BUG: lazy-initializer with typeof window guard caused hydration mismatch —
+  // server renders DEFAULT_FORM but client sees localStorage data on first render, React detects
+  // the diff and logs "A tree hydrated but some attributes didn't match".
+  // FIX: use DEFAULT_FORM always, restore from localStorage in a useEffect (runs after hydration).
+  const [formData, setFormData] = useState<PropertyFormData>(DEFAULT_FORM);
+  const [propertyId, setPropertyId] = useState<string | null>(null);
+
+  // Restore from localStorage after hydration — runs client-only, after first render completes.
+  useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return DEFAULT_FORM;
+      if (!saved) return;
       const parsed = JSON.parse(saved);
       if (parsed.__version !== DRAFT_VERSION) {
         localStorage.removeItem(STORAGE_KEY);
-        return DEFAULT_FORM;
+        return;
       }
       if (typeof parsed.type !== "undefined" && typeof parsed.bookingMode !== "undefined") {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { __version, ...formFields } = parsed;
-        return formFields as PropertyFormData;
+        const { __version: _, ...formFields } = parsed;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // Safe: single-run effect (deps=[]), client-only localStorage restore after hydration.
+        setFormData(formFields as PropertyFormData);
       }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
-    return DEFAULT_FORM;
-  });
-  const [propertyId, setPropertyId] = useState<string | null>(null);
+  }, []);
 
   // Persist on every change (include version tag for future migrations)
   useEffect(() => {
@@ -1840,18 +1847,25 @@ pnpm add -D @types/leaflet
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-// Import marker images from the leaflet package itself — avoids CDN dependency and CSP issues
-// (unpkg.com would need to be in img-src CSP and leaks user IP to a third party)
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
+// ⚠️ IMPLEMENTATION NOTE: Original plan imported PNGs from leaflet/dist/images/*.png
+// and used markerIcon.src to get the URL. This failed at runtime because Turbopack
+// returns PNG imports from node_modules as strings (not StaticImageData objects),
+// so .src was undefined → "iconUrl not set" error.
+// FIX: Copy PNGs to public/leaflet/ and reference as static URL strings.
+// Run once: cp node_modules/leaflet/dist/images/marker-*.png public/leaflet/
+//           cp node_modules/leaflet/dist/images/marker-shadow.png public/leaflet/
 
 // Fix Leaflet default marker icons (broken in webpack/Turbopack bundlers)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon.src,
-  iconRetinaUrl: markerIcon2x.src,
-  shadowUrl: markerShadow.src,
+  iconUrl: "/leaflet/marker-icon.png",
+  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
+  shadowUrl: "/leaflet/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
 });
 
 type Props = {
