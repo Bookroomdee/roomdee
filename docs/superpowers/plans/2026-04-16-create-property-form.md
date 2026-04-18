@@ -1,0 +1,3108 @@
+# Create Property Form — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build a 6-step wizard for hosts to create a property listing — bilingual content, PostGIS location, amenity selection, and parallel photo upload to Supabase Storage.
+
+**Architecture:** Multi-step wizard (React client) + localStorage persistence (steps 1–4) + Draft-first DB save at step 5 (createPropertyDraft returns propertyId before signed URLs are issued). Photos upload in parallel via signed URLs directly to Supabase Storage. All server actions use `.safeParse()` + return `fieldErrors` — never `.parse()`.
+
+**Tech Stack:** Next.js 16 App Router, Drizzle ORM, Supabase Auth + Storage, Zod, next-intl, Tailwind CSS, Leaflet (dynamic import ssr:false), browser-image-compression, nanoid
+
+**Design Spec:** `docs/superpowers/plans/2026-04-16-create-property-form-design.md`
+
+---
+
+## File Map
+
+| File                                                         | Status | Responsibility                                                   |
+| ------------------------------------------------------------ | ------ | ---------------------------------------------------------------- |
+| `src/modules/host/validators/property.ts`                    | Create | Zod schemas: draft, signedUrl, savePhoto                         |
+| `src/modules/host/queries/get-host-profile-or-throw.ts`      | Create | userId → host_profiles.id (throws if missing)                    |
+| `src/modules/host/queries/get-amenities.ts`                  | Create | Fetch amenities + translations                                   |
+| `src/modules/host/actions/create-property-draft.ts`          | Create | Main tx: INSERT property + translations + amenities + PostGIS    |
+| `src/modules/host/actions/get-property-photo-signed-url.ts`  | Create | Auth + validate + issue Supabase signed URL                      |
+| `src/modules/host/actions/save-property-photo.ts`            | Create | Verify storage path + INSERT property_photos                     |
+| `src/shared/components/BilingualInput.tsx`                   | Create | TH/EN tab switcher input                                         |
+| `src/modules/host/components/PropertyForm.tsx`               | Create | Wizard shell: step state + localStorage                          |
+| `src/modules/host/components/steps/BasicInfoStep.tsx`        | Create | Step 1                                                           |
+| `src/modules/host/components/steps/BilingualContentStep.tsx` | Create | Step 2                                                           |
+| `src/modules/host/components/steps/LocationStep.tsx`         | Create | Step 3                                                           |
+| `src/modules/host/components/steps/AmenitiesStep.tsx`        | Create | Step 4                                                           |
+| `src/modules/host/components/steps/PhotoStep.tsx`            | Create | Step 5 — triggers draft creation                                 |
+| `src/modules/host/components/steps/ReviewStep.tsx`           | Create | Step 6 — summary + submit                                        |
+| `src/modules/host/components/LocationPicker.tsx`             | Create | Leaflet map (dynamic, ssr:false)                                 |
+| `src/modules/host/components/AmenitiesPicker.tsx`            | Create | Amenity checkbox grid                                            |
+| `src/modules/host/components/PropertyPhotoUpload.tsx`        | Create | Parallel upload + per-photo progress                             |
+| `app/[locale]/(host)/properties/new/page.tsx`                | Create | Server Component: auth + amenities                               |
+| `src/modules/host/__tests__/property-validators.test.ts`     | Create | Validator unit tests                                             |
+| `src/modules/host/__tests__/create-property-draft.test.ts`   | Create | Action unit tests                                                |
+| `src/modules/host/__tests__/photo-actions.test.ts`           | Create | Photo action unit tests                                          |
+| `src/modules/host/index.ts`                                  | Modify | Add new exports                                                  |
+| `messages/en.json`                                           | Modify | Add `host.createProperty.*` keys                                 |
+| `messages/th.json`                                           | Modify | Add `host.createProperty.*` keys                                 |
+| `next.config.ts`                                             | Modify | CSP: add OpenStreetMap domains                                   |
+| `src/types/images.d.ts`                                      | Create | TypeScript declaration for `.png` imports (Leaflet marker icons) |
+
+---
+
+## Sub-PR 3a — Validators + Server Action + Form Shell + Basic Steps
+
+Branch: `feat/create-property-3a` from `feat/create-property`
+
+---
+
+### Task 1: Install Dependencies + Test Setup
+
+**Files:** `package.json`, `vitest.config.ts`, `src/test-setup.ts`
+
+- [ ] **Step 1: Install packages**
+
+```bash
+pnpm add nanoid browser-image-compression
+pnpm add -D vitest @vitejs/plugin-react @testing-library/react happy-dom
+```
+
+- [ ] **Step 2: Check if vitest is already configured**
+
+```bash
+ls vitest.config.ts 2>/dev/null && echo "EXISTS" || echo "MISSING"
+```
+
+If MISSING, create `vitest.config.ts`:
+
+```ts
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+import path from "path";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "happy-dom",
+    globals: true,
+    setupFiles: ["./src/test-setup.ts"],
+  },
+  resolve: {
+    alias: { "@": path.resolve(__dirname, "./src") },
+  },
+});
+```
+
+Create `src/test-setup.ts`:
+
+```ts
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
+afterEach(() => cleanup());
+```
+
+Add to `package.json` scripts section:
+
+```json
+"test": "vitest run",
+"test:watch": "vitest"
+```
+
+- [ ] **Step 3: Verify test runner**
+
+```bash
+pnpm test
+```
+
+Expected: "No test files found" or existing tests pass — exits 0.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add vitest.config.ts src/test-setup.ts package.json pnpm-lock.yaml
+git commit -m "chore: add Vitest + browser-image-compression + nanoid"
+```
+
+---
+
+### Task 2: Zod Validators
+
+**Files:**
+
+- Create: `src/modules/host/validators/property.ts`
+- Create: `src/modules/host/__tests__/property-validators.test.ts`
+
+- [ ] **Step 1: Write failing tests**
+
+`src/modules/host/__tests__/property-validators.test.ts`:
+
+```ts
+import { describe, it, expect } from "vitest";
+import {
+  createPropertyDraftSchema,
+  photoSignedUrlSchema,
+  savePropertyPhotoSchema,
+} from "../validators/property";
+
+const validDraft = {
+  type: "hotel" as const,
+  bookingMode: "instant" as const,
+  paymentPolicy: "full_upfront" as const,
+  cancellationPolicy: "flexible" as const,
+  petFriendly: false,
+  latitude: 13.7563,
+  longitude: 100.5018,
+  translations: {
+    th: {
+      name: "โรงแรมทดสอบ",
+      description: "คำอธิบาย",
+      address: "123 ถนน",
+      city: "กรุงเทพ",
+      province: "กรุงเทพมหานคร",
+    },
+    en: {
+      name: "Test Hotel",
+      description: "Desc",
+      address: "123 St",
+      city: "Bangkok",
+      province: "Bangkok",
+    },
+  },
+  amenityIds: [],
+};
+
+describe("createPropertyDraftSchema", () => {
+  it("accepts valid input", () => {
+    expect(createPropertyDraftSchema.safeParse(validDraft).success).toBe(true);
+  });
+
+  it("rejects invalid property type", () => {
+    expect(createPropertyDraftSchema.safeParse({ ...validDraft, type: "mansion" }).success).toBe(
+      false
+    );
+  });
+
+  it("rejects null latitude (must not coerce null → 0)", () => {
+    // z.number() (not z.coerce) — null must fail, not silently become 0 (Gulf of Guinea bug)
+    expect(createPropertyDraftSchema.safeParse({ ...validDraft, latitude: null }).success).toBe(
+      false
+    );
+  });
+
+  it("rejects string latitude (must be a number on the wire, not a string)", () => {
+    expect(
+      createPropertyDraftSchema.safeParse({ ...validDraft, latitude: "13.7563" }).success
+    ).toBe(false);
+  });
+
+  it("rejects latitude > 90", () => {
+    expect(createPropertyDraftSchema.safeParse({ ...validDraft, latitude: 91 }).success).toBe(
+      false
+    );
+  });
+
+  it("rejects longitude > 180", () => {
+    expect(createPropertyDraftSchema.safeParse({ ...validDraft, longitude: 181 }).success).toBe(
+      false
+    );
+  });
+
+  it("rejects empty translation name", () => {
+    const bad = {
+      ...validDraft,
+      translations: { ...validDraft.translations, en: { ...validDraft.translations.en, name: "" } },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("accepts empty amenityIds", () => {
+    expect(createPropertyDraftSchema.safeParse({ ...validDraft, amenityIds: [] }).success).toBe(
+      true
+    );
+  });
+
+  it("rejects non-uuid in amenityIds", () => {
+    expect(
+      createPropertyDraftSchema.safeParse({ ...validDraft, amenityIds: ["not-a-uuid"] }).success
+    ).toBe(false);
+  });
+});
+
+describe("photoSignedUrlSchema", () => {
+  const VALID_UUID = "550e8400-e29b-41d4-a716-446655440000";
+
+  it("accepts valid jpeg", () => {
+    expect(
+      photoSignedUrlSchema.safeParse({
+        propertyId: VALID_UUID,
+        mimeType: "image/jpeg",
+        fileSizeBytes: 1024,
+      }).success
+    ).toBe(true);
+  });
+
+  it("rejects file over 10MB", () => {
+    expect(
+      photoSignedUrlSchema.safeParse({
+        propertyId: VALID_UUID,
+        mimeType: "image/jpeg",
+        fileSizeBytes: 11 * 1024 * 1024,
+      }).success
+    ).toBe(false);
+  });
+
+  it("rejects gif MIME type", () => {
+    expect(
+      photoSignedUrlSchema.safeParse({
+        propertyId: VALID_UUID,
+        mimeType: "image/gif",
+        fileSizeBytes: 1024,
+      }).success
+    ).toBe(false);
+  });
+});
+
+describe("savePropertyPhotoSchema", () => {
+  const VALID_UUID = "550e8400-e29b-41d4-a716-446655440000";
+
+  it("accepts valid input", () => {
+    expect(
+      savePropertyPhotoSchema.safeParse({
+        propertyId: VALID_UUID,
+        storagePath: "property-photos/user/prop/abc.jpg",
+        url: "https://example.com/photo.jpg",
+        sortOrder: 0,
+      }).success
+    ).toBe(true);
+  });
+
+  it("rejects negative sortOrder", () => {
+    expect(
+      savePropertyPhotoSchema.safeParse({
+        propertyId: VALID_UUID,
+        storagePath: "path",
+        url: "https://example.com/photo.jpg",
+        sortOrder: -1,
+      }).success
+    ).toBe(false);
+  });
+});
+```
+
+- [ ] **Step 2: Run — expect FAIL**
+
+```bash
+pnpm test src/modules/host/__tests__/property-validators.test.ts
+```
+
+Expected: FAIL — module not found.
+
+- [ ] **Step 3: Create validator**
+
+`src/modules/host/validators/property.ts`:
+
+```ts
+import { z } from "zod";
+import {
+  PROPERTY_TYPES,
+  BOOKING_MODES,
+  PAYMENT_POLICIES,
+  CANCELLATION_POLICIES,
+} from "@/shared/types";
+
+const bilingualFieldSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
+  address: z.string().min(1),
+  city: z.string().min(1),
+  province: z.string().min(1),
+});
+
+export const createPropertyDraftSchema = z.object({
+  type: z.enum(PROPERTY_TYPES),
+  bookingMode: z.enum(BOOKING_MODES),
+  paymentPolicy: z.enum(PAYMENT_POLICIES),
+  cancellationPolicy: z.enum(CANCELLATION_POLICIES),
+  petFriendly: z.boolean(),
+  // z.number() NOT z.coerce.number() — coerce silently turns null → 0 (Gulf of Guinea bug).
+  // Server Action receives lat/lng as JSON numbers (never strings), so coercion adds no value.
+  // Null lat/lng must fail validation; the wizard enforces location before step 5.
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  translations: z.object({
+    th: bilingualFieldSchema,
+    en: bilingualFieldSchema,
+  }),
+  amenityIds: z.array(z.string().uuid()),
+});
+
+export const photoSignedUrlSchema = z.object({
+  propertyId: z.string().uuid(),
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  fileSizeBytes: z
+    .number()
+    .int()
+    .positive()
+    .max(10 * 1024 * 1024),
+});
+
+export const savePropertyPhotoSchema = z.object({
+  propertyId: z.string().uuid(),
+  storagePath: z.string().min(1),
+  url: z.string().url(),
+  sortOrder: z.number().int().min(0),
+});
+
+export type CreatePropertyDraftInput = z.infer<typeof createPropertyDraftSchema>;
+export type PhotoSignedUrlInput = z.infer<typeof photoSignedUrlSchema>;
+export type SavePropertyPhotoInput = z.infer<typeof savePropertyPhotoSchema>;
+```
+
+- [ ] **Step 4: Run — expect PASS**
+
+```bash
+pnpm test src/modules/host/__tests__/property-validators.test.ts
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/host/validators/property.ts src/modules/host/__tests__/property-validators.test.ts
+git commit -m "feat: add property Zod validators with tests"
+```
+
+---
+
+### Task 3: getHostProfileOrThrow
+
+**Files:**
+
+- Create: `src/modules/host/queries/get-host-profile-or-throw.ts`
+- Create: `src/modules/host/__tests__/create-property-draft.test.ts` (setup only)
+
+- [ ] **Step 1: Write failing test**
+
+`src/modules/host/__tests__/create-property-draft.test.ts`:
+
+```ts
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+vi.mock("@/shared/db", () => ({
+  db: { select: vi.fn(), transaction: vi.fn(), execute: vi.fn() },
+}));
+vi.mock("@/shared/lib/supabase/server", () => ({
+  createClient: vi.fn(),
+}));
+vi.mock("@/shared/lib/logger", () => ({
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+import { db } from "@/shared/db";
+import { getHostProfileOrThrow } from "../queries/get-host-profile-or-throw";
+
+describe("getHostProfileOrThrow", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("returns id when host profile exists", async () => {
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ id: "host-123" }]),
+      }),
+    } as any);
+
+    const result = await getHostProfileOrThrow("user-1");
+    expect(result.id).toBe("host-123");
+  });
+
+  it("throws HOST_PROFILE_NOT_FOUND when missing", async () => {
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([]),
+      }),
+    } as any);
+
+    await expect(getHostProfileOrThrow("user-1")).rejects.toThrow("HOST_PROFILE_NOT_FOUND");
+  });
+});
+```
+
+- [ ] **Step 2: Run — expect FAIL**
+
+```bash
+pnpm test src/modules/host/__tests__/create-property-draft.test.ts
+```
+
+- [ ] **Step 3: Create helper**
+
+`src/modules/host/queries/get-host-profile-or-throw.ts`:
+
+```ts
+import { eq } from "drizzle-orm";
+import { db } from "@/shared/db";
+import { hostProfiles } from "@/shared/db/schema/user";
+
+export async function getHostProfileOrThrow(userId: string): Promise<{ id: string }> {
+  const rows = await db
+    .select({ id: hostProfiles.id })
+    .from(hostProfiles)
+    .where(eq(hostProfiles.userId, userId));
+
+  if (rows.length === 0 || !rows[0]) {
+    throw new Error("HOST_PROFILE_NOT_FOUND");
+  }
+  return { id: rows[0].id };
+}
+```
+
+- [ ] **Step 4: Run — expect PASS**
+
+```bash
+pnpm test src/modules/host/__tests__/create-property-draft.test.ts
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/host/queries/get-host-profile-or-throw.ts src/modules/host/__tests__/create-property-draft.test.ts
+git commit -m "feat: add getHostProfileOrThrow query with tests"
+```
+
+---
+
+### Task 4: createPropertyDraft Server Action
+
+**Files:**
+
+- Create: `src/modules/host/actions/create-property-draft.ts`
+- Modify: `src/modules/host/__tests__/create-property-draft.test.ts`
+
+- [ ] **Step 1: Add action tests**
+
+Append to `src/modules/host/__tests__/create-property-draft.test.ts`:
+
+```ts
+import { createClient } from "@/shared/lib/supabase/server";
+import { createPropertyDraft } from "../actions/create-property-draft";
+
+const VALID_INPUT = {
+  type: "hotel",
+  bookingMode: "instant",
+  paymentPolicy: "full_upfront",
+  cancellationPolicy: "flexible",
+  petFriendly: false,
+  latitude: 13.7563,
+  longitude: 100.5018,
+  translations: {
+    th: {
+      name: "โรงแรม",
+      description: "คำอธิบาย",
+      address: "123 ถนน",
+      city: "กรุงเทพ",
+      province: "กรุงเทพมหานคร",
+    },
+    en: {
+      name: "Hotel",
+      description: "Desc",
+      address: "123 St",
+      city: "Bangkok",
+      province: "Bangkok",
+    },
+  },
+  amenityIds: [],
+};
+
+describe("createPropertyDraft", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("returns fieldErrors on invalid input", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
+    } as any);
+
+    const result = await createPropertyDraft({ type: "invalid" });
+    expect(result).toMatchObject({ success: false, fieldErrors: expect.any(Object) });
+  });
+
+  it("returns error when not authenticated", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: {
+        getUser: vi
+          .fn()
+          .mockResolvedValue({ data: { user: null }, error: new Error("no session") }),
+      },
+    } as any);
+
+    const result = await createPropertyDraft(VALID_INPUT);
+    expect(result).toMatchObject({ success: false });
+  });
+
+  it("returns error when amenity IDs do not exist in DB", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
+    } as any);
+    // getHostProfileOrThrow returns host-1
+    vi.mocked(db.select).mockReturnValueOnce({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ id: "host-1" }]),
+      }),
+    } as any);
+    // amenity lookup returns 0 rows (none found)
+    vi.mocked(db.select).mockReturnValueOnce({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([]),
+      }),
+    } as any);
+
+    const result = await createPropertyDraft({
+      ...VALID_INPUT,
+      amenityIds: ["550e8400-e29b-41d4-a716-446655440000"],
+    });
+    expect(result).toMatchObject({
+      success: false,
+      fieldErrors: { amenityIds: expect.any(Array) },
+    });
+  });
+
+  it("returns propertyId on success", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
+    } as any);
+
+    // getHostProfileOrThrow lookup
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ id: "host-1" }]),
+      }),
+    } as any);
+
+    const mockTx = {
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: "prop-999" }]),
+        }),
+      }),
+      execute: vi.fn().mockResolvedValue([]),
+    };
+    vi.mocked(db.transaction).mockImplementation(async (fn: any) => fn(mockTx));
+
+    const result = await createPropertyDraft(VALID_INPUT);
+    expect(result).toEqual({ success: true, propertyId: "prop-999" });
+  });
+});
+```
+
+- [ ] **Step 2: Run — expect FAIL**
+
+```bash
+pnpm test src/modules/host/__tests__/create-property-draft.test.ts
+```
+
+- [ ] **Step 3: Create server action**
+
+`src/modules/host/actions/create-property-draft.ts`:
+
+```ts
+"use server";
+
+import { inArray, sql } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { revalidatePath } from "next/cache";
+import { db } from "@/shared/db";
+import {
+  properties,
+  propertyTranslations,
+  propertyAmenities,
+  amenities,
+} from "@/shared/db/schema/property";
+import { auditLog } from "@/shared/db/schema/audit";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+import { createPropertyDraftSchema } from "@/modules/host/validators/property";
+import { getHostProfileOrThrow } from "@/modules/host/queries/get-host-profile-or-throw";
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+type Result =
+  | { success: true; propertyId: string }
+  | { success: false; fieldErrors: Record<string, string[]> };
+
+export async function createPropertyDraft(raw: unknown): Promise<Result> {
+  // 1. Authenticate
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { success: false, fieldErrors: {} };
+
+  // 2. Validate — safeParse to avoid unhandled ZodError → 500
+  const parsed = createPropertyDraftSchema.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      success: false,
+      fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+    };
+  }
+  const input = parsed.data;
+
+  // 3. host_id = host_profiles.id (NOT user.id) — narrow catch like page.tsx to avoid swallowing DB errors
+  let hostProfileId: string;
+  try {
+    hostProfileId = (await getHostProfileOrThrow(user.id)).id;
+  } catch (err) {
+    if (err instanceof Error && err.message === "HOST_PROFILE_NOT_FOUND") {
+      return { success: false, fieldErrors: { _root: ["HOST_PROFILE_NOT_FOUND"] } };
+    }
+    throw err; // unexpected DB error — propagate (caught by outer try/catch → returns DRAFT_FAILED)
+  }
+
+  // 4. Verify amenity IDs exist before transaction (prevent FK timing oracle)
+  if (input.amenityIds.length > 0) {
+    const found = await db
+      .select({ id: amenities.id })
+      .from(amenities)
+      .where(inArray(amenities.id, input.amenityIds));
+    if (found.length !== input.amenityIds.length) {
+      return { success: false, fieldErrors: { amenityIds: ["INVALID_AMENITY_IDS"] } };
+    }
+  }
+
+  // Guard: if en.name becomes empty after slugify (e.g. all-special-char name), fall back to nanoid-only
+  const rawSlug = slugify(input.translations.en.name);
+  const slug = rawSlug ? `${rawSlug}-${nanoid(6)}` : nanoid(10);
+
+  try {
+    const propertyId = await db.transaction(async (tx) => {
+      // 5a. INSERT property row
+      const [inserted] = await tx
+        .insert(properties)
+        .values({
+          hostId: hostProfileId,
+          slug,
+          type: input.type,
+          status: "draft",
+          bookingMode: input.bookingMode,
+          paymentPolicy: input.paymentPolicy,
+          cancellationPolicy: input.cancellationPolicy,
+          petFriendly: input.petFriendly,
+          latitude: String(input.latitude),
+          longitude: String(input.longitude),
+        })
+        .returning({ id: properties.id });
+
+      if (!inserted) throw new Error("INSERT_FAILED");
+      const id = inserted.id;
+
+      // 5b. UPDATE PostGIS geography — MUST be in same tx (DB-07 BLOCKER)
+      await tx.execute(
+        sql`UPDATE properties SET location = ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography WHERE id = ${id}`
+      );
+
+      // 5c. INSERT bilingual translations
+      await tx.insert(propertyTranslations).values([
+        { propertyId: id, locale: "th", ...input.translations.th },
+        { propertyId: id, locale: "en", ...input.translations.en },
+      ]);
+
+      // 5d. INSERT amenities (many-to-many)
+      if (input.amenityIds.length > 0) {
+        await tx
+          .insert(propertyAmenities)
+          .values(input.amenityIds.map((amenityId) => ({ propertyId: id, amenityId })));
+      }
+
+      // 5e. Audit log
+      await tx.insert(auditLog).values({
+        entityType: "property",
+        entityId: id,
+        action: "property.created",
+        newValue: { slug, type: input.type, hostId: hostProfileId },
+        performedBy: user.id,
+      });
+
+      return id;
+    });
+
+    // revalidate both locale variants (route groups like (host) are NOT in the URL)
+    revalidatePath("/en/properties", "page");
+    revalidatePath("/th/properties", "page");
+    logger.info(
+      { userId: user.id, propertyId, action: "property.draft.created" },
+      "Property draft created"
+    );
+    return { success: true, propertyId };
+  } catch (err) {
+    logger.error({ err, userId: user.id }, "createPropertyDraft failed");
+    return { success: false, fieldErrors: { _root: ["DRAFT_FAILED"] } };
+  }
+}
+```
+
+- [ ] **Step 4: Run — expect PASS**
+
+```bash
+pnpm test src/modules/host/__tests__/create-property-draft.test.ts
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/modules/host/actions/create-property-draft.ts
+git commit -m "feat: add createPropertyDraft server action with PostGIS + audit log"
+```
+
+---
+
+### Task 5: BilingualInput Shared Component
+
+**Files:**
+
+- Create: `src/shared/components/BilingualInput.tsx`
+
+- [ ] **Step 1: Create component**
+
+`src/shared/components/BilingualInput.tsx`:
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+export type BilingualInputProps = {
+  label: string;
+  fieldName: string;
+  valueTh: string;
+  valueEn: string;
+  onChange: (lang: "th" | "en", value: string) => void;
+  multiline?: boolean;
+  required?: boolean;
+};
+
+export function BilingualInput({
+  label,
+  fieldName,
+  valueTh,
+  valueEn,
+  onChange,
+  multiline = false,
+  required = false,
+}: BilingualInputProps) {
+  const [activeTab, setActiveTab] = useState<"th" | "en">("th");
+  const value = activeTab === "th" ? valueTh : valueEn;
+
+  const sharedProps = {
+    id: `${fieldName}-${activeTab}`,
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange(activeTab, e.target.value),
+    required,
+    className:
+      "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500",
+  };
+
+  return (
+    <div className="space-y-1">
+      <label
+        htmlFor={`${fieldName}-${activeTab}`}
+        className="block text-sm font-medium text-gray-700"
+      >
+        {label}
+        {required && <span className="ml-1 text-red-500">*</span>}
+      </label>
+
+      <div className="flex gap-1 rounded-md bg-gray-100 p-1 w-fit">
+        {(["th", "en"] as const).map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            onClick={() => setActiveTab(lang)}
+            className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+              activeTab === lang
+                ? "bg-white text-gray-900 shadow-sm"
+                : "text-gray-500 hover:text-gray-700"
+            }`}
+          >
+            {lang === "th" ? "TH" : "EN"}
+          </button>
+        ))}
+      </div>
+
+      {multiline ? <textarea {...sharedProps} rows={4} /> : <input {...sharedProps} type="text" />}
+
+      <div className="flex gap-2 text-xs text-gray-400">
+        <span className={valueTh ? "text-green-600" : ""}>TH {valueTh ? "✓" : "○"}</span>
+        <span className={valueEn ? "text-green-600" : ""}>EN {valueEn ? "✓" : "○"}</span>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+git add src/shared/components/BilingualInput.tsx
+git commit -m "feat: add BilingualInput shared component (TH/EN tab switcher)"
+```
+
+---
+
+### Task 6: PropertyForm Wizard Shell
+
+**Files:**
+
+- Create: `src/modules/host/components/PropertyForm.tsx`
+
+- [ ] **Step 1: Create wizard shell**
+
+`src/modules/host/components/PropertyForm.tsx`:
+
+```tsx
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import type {
+  PropertyType,
+  BookingMode,
+  PaymentPolicy,
+  CancellationPolicy,
+  Locale,
+} from "@/shared/types";
+import { BasicInfoStep } from "./steps/BasicInfoStep";
+import { BilingualContentStep } from "./steps/BilingualContentStep";
+import { LocationStep } from "./steps/LocationStep";
+import { AmenitiesStep } from "./steps/AmenitiesStep";
+import { PhotoStep } from "./steps/PhotoStep";
+import { ReviewStep } from "./steps/ReviewStep";
+import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+
+export type BilingualFields = {
+  name: string;
+  description: string;
+  address: string;
+  city: string;
+  province: string;
+};
+
+export type PropertyFormData = {
+  type: PropertyType | "";
+  bookingMode: BookingMode | "";
+  paymentPolicy: PaymentPolicy | "";
+  cancellationPolicy: CancellationPolicy | "";
+  petFriendly: boolean;
+  translations: { th: BilingualFields; en: BilingualFields };
+  latitude: number | null;
+  longitude: number | null;
+  amenityIds: string[];
+};
+
+const EMPTY_BILINGUAL: BilingualFields = {
+  name: "",
+  description: "",
+  address: "",
+  city: "",
+  province: "",
+};
+const DEFAULT_FORM: PropertyFormData = {
+  type: "",
+  bookingMode: "",
+  paymentPolicy: "",
+  cancellationPolicy: "",
+  petFriendly: false,
+  translations: { th: { ...EMPTY_BILINGUAL }, en: { ...EMPTY_BILINGUAL } },
+  latitude: null,
+  longitude: null,
+  amenityIds: [],
+};
+const STORAGE_KEY = "property-draft-form";
+// DRAFT_VERSION: module-level constant — increment to invalidate stale localStorage drafts on schema changes
+const DRAFT_VERSION = "1";
+
+type Props = { amenities: AmenityWithTranslation[]; locale: Locale };
+
+export function PropertyForm({ amenities, locale }: Props) {
+  const t = useTranslations("host.createProperty");
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState<PropertyFormData>(DEFAULT_FORM);
+  const [propertyId, setPropertyId] = useState<string | null>(null);
+
+  // Restore from localStorage on mount with version guard.
+  // If schema changes between deploys, old data is discarded rather than silently corrupting state.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      // Version check: discard stale drafts from old schemas
+      if (parsed.__version !== DRAFT_VERSION) {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      // Basic shape check before applying to state
+      if (typeof parsed.type !== "undefined" && typeof parsed.bookingMode !== "undefined") {
+        const { __version: _, ...formFields } = parsed;
+        setFormData(formFields as PropertyFormData);
+      }
+    } catch {
+      localStorage.removeItem(STORAGE_KEY); // corrupt JSON → start fresh
+    }
+  }, []);
+
+  // Persist on every change (include version tag for future migrations)
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...formData, __version: DRAFT_VERSION }));
+    } catch {
+      /* ignore — storage full or private browsing */
+    }
+  }, [formData]);
+
+  const updateField = useCallback(
+    <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => {
+      setFormData((prev) => ({ ...prev, [key]: value }));
+    },
+    []
+  );
+
+  const updateTranslation = useCallback(
+    (lang: "th" | "en", field: keyof BilingualFields, value: string) => {
+      setFormData((prev) => ({
+        ...prev,
+        translations: {
+          ...prev.translations,
+          [lang]: { ...prev.translations[lang], [field]: value },
+        },
+      }));
+    },
+    []
+  );
+
+  const clearDraft = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY);
+  }, []);
+
+  // i18n step labels — must NOT be hardcoded English (Thai users see Thai UI)
+  const STEP_LABELS = [
+    t("steps.basicInfo"),
+    t("steps.content"),
+    t("steps.location"),
+    t("steps.amenities"),
+    t("steps.photos"),
+    t("steps.review"),
+  ];
+
+  const stepProps = { formData, updateField, updateTranslation };
+
+  // Render only the active step (not all 6) — avoids creating unused JSX every render
+  function renderCurrentStep() {
+    switch (step) {
+      case 1:
+        return <BasicInfoStep {...stepProps} onNext={() => setStep(2)} />;
+      case 2:
+        return (
+          <BilingualContentStep
+            {...stepProps}
+            onNext={() => setStep(3)}
+            onBack={() => setStep(1)}
+          />
+        );
+      case 3:
+        return <LocationStep {...stepProps} onNext={() => setStep(4)} onBack={() => setStep(2)} />;
+      case 4:
+        return (
+          <AmenitiesStep
+            {...stepProps}
+            amenities={amenities}
+            locale={locale}
+            onNext={() => setStep(5)}
+            onBack={() => setStep(3)}
+          />
+        );
+      case 5:
+        return (
+          <PhotoStep
+            formData={formData}
+            propertyId={propertyId}
+            setPropertyId={setPropertyId}
+            onNext={() => {
+              // TS-03: Guard navigation to step 6 — propertyId must exist before ReviewStep renders
+              if (!propertyId) return;
+              setStep(6);
+            }}
+            onBack={() => setStep(4)}
+          />
+        );
+      case 6:
+        return propertyId ? (
+          <ReviewStep
+            formData={formData}
+            propertyId={propertyId}
+            amenities={amenities}
+            locale={locale}
+            clearDraft={clearDraft}
+            onBack={() => setStep(5)}
+          />
+        ) : null;
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      {/* Step progress bar */}
+      <div className="mb-8 flex items-center">
+        {STEP_LABELS.map((label, i) => (
+          <div key={i} className="flex items-center">
+            <div className="flex flex-col items-center">
+              <div
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
+                  i + 1 === step
+                    ? "bg-blue-600 text-white"
+                    : i + 1 < step
+                      ? "bg-green-500 text-white"
+                      : "bg-gray-200 text-gray-500"
+                }`}
+              >
+                {i + 1 < step ? "✓" : i + 1}
+              </div>
+              <span className="mt-1 hidden text-xs text-gray-500 sm:block">{label}</span>
+            </div>
+            {i < STEP_LABELS.length - 1 && (
+              <div className={`mx-1 h-0.5 w-8 ${i + 1 < step ? "bg-green-500" : "bg-gray-200"}`} />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {renderCurrentStep()}
+    </div>
+  );
+}
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+git add src/modules/host/components/PropertyForm.tsx
+git commit -m "feat: add PropertyForm wizard shell with localStorage persistence"
+```
+
+---
+
+### Task 7: BasicInfoStep + BilingualContentStep
+
+**Files:**
+
+- Create: `src/modules/host/components/steps/BasicInfoStep.tsx`
+- Create: `src/modules/host/components/steps/BilingualContentStep.tsx`
+
+- [ ] **Step 1: Create BasicInfoStep**
+
+`src/modules/host/components/steps/BasicInfoStep.tsx`:
+
+```tsx
+"use client";
+
+import { useTranslations } from "next-intl";
+import {
+  PROPERTY_TYPES,
+  BOOKING_MODES,
+  PAYMENT_POLICIES,
+  CANCELLATION_POLICIES,
+} from "@/shared/types";
+import type { PropertyFormData } from "../PropertyForm";
+
+type Props = {
+  formData: PropertyFormData;
+  updateField: <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => void;
+  onNext: () => void;
+};
+
+export function BasicInfoStep({ formData, updateField, onNext }: Props) {
+  const t = useTranslations("host.createProperty");
+
+  const isValid =
+    formData.type !== "" &&
+    formData.bookingMode !== "" &&
+    formData.paymentPolicy !== "" &&
+    formData.cancellationPolicy !== "";
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">{t("steps.basicInfo")}</h2>
+
+      {/* Property Type */}
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-gray-700">{t("basicInfo.type")} *</label>
+        <select
+          value={formData.type}
+          onChange={(e) => updateField("type", e.target.value as PropertyFormData["type"])}
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+        >
+          <option value="">—</option>
+          {PROPERTY_TYPES.map((v) => (
+            <option key={v} value={v}>
+              {t(`basicInfo.types.${v}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Booking Mode */}
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-gray-700">
+          {t("basicInfo.bookingMode")} *
+        </label>
+        <div className="flex gap-4">
+          {BOOKING_MODES.map((v) => (
+            <label key={v} className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="bookingMode"
+                value={v}
+                checked={formData.bookingMode === v}
+                onChange={() => updateField("bookingMode", v)}
+              />
+              <span className="text-sm">{t(`basicInfo.bookingModes.${v}`)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Payment Policy */}
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-gray-700">
+          {t("basicInfo.paymentPolicy")} *
+        </label>
+        <div className="flex flex-col gap-2">
+          {PAYMENT_POLICIES.map((v) => (
+            <label key={v} className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="paymentPolicy"
+                value={v}
+                checked={formData.paymentPolicy === v}
+                onChange={() => updateField("paymentPolicy", v)}
+              />
+              <span className="text-sm">{t(`basicInfo.paymentPolicies.${v}`)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Cancellation Policy */}
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-gray-700">
+          {t("basicInfo.cancellationPolicy")} *
+        </label>
+        <select
+          value={formData.cancellationPolicy}
+          onChange={(e) =>
+            updateField(
+              "cancellationPolicy",
+              e.target.value as PropertyFormData["cancellationPolicy"]
+            )
+          }
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+        >
+          <option value="">—</option>
+          {CANCELLATION_POLICIES.map((v) => (
+            <option key={v} value={v}>
+              {t(`basicInfo.cancellationPolicies.${v}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Pet Friendly */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => updateField("petFriendly", !formData.petFriendly)}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.petFriendly ? "bg-blue-600" : "bg-gray-300"}`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.petFriendly ? "translate-x-6" : "translate-x-1"}`}
+          />
+        </button>
+        <span className="text-sm font-medium text-gray-700">{t("basicInfo.petFriendly")}</span>
+      </div>
+
+      <button
+        type="button"
+        disabled={!isValid}
+        onClick={onNext}
+        className="w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+      >
+        {t("navigation.next")}
+      </button>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 2: Create BilingualContentStep**
+
+`src/modules/host/components/steps/BilingualContentStep.tsx`:
+
+```tsx
+"use client";
+
+import { useTranslations } from "next-intl";
+import { BilingualInput } from "@/shared/components/BilingualInput";
+import type { PropertyFormData, BilingualFields } from "../PropertyForm";
+
+type Props = {
+  formData: PropertyFormData;
+  updateTranslation: (lang: "th" | "en", field: keyof BilingualFields, value: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+};
+
+export function BilingualContentStep({ formData, updateTranslation, onNext, onBack }: Props) {
+  const t = useTranslations("host.createProperty");
+
+  const isValid = (["th", "en"] as const).every((lang) =>
+    (["name", "description", "address", "city", "province"] as const).every(
+      (f) => formData.translations[lang][f].trim() !== ""
+    )
+  );
+
+  const FIELDS: { field: keyof BilingualFields; multiline?: boolean }[] = [
+    { field: "name" },
+    { field: "description", multiline: true },
+    { field: "address" },
+    { field: "city" },
+    { field: "province" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">{t("steps.content")}</h2>
+
+      {FIELDS.map(({ field, multiline }) => (
+        <BilingualInput
+          key={field}
+          label={t(`content.${field}`)}
+          fieldName={field}
+          valueTh={formData.translations.th[field]}
+          valueEn={formData.translations.en[field]}
+          onChange={(lang, value) => updateTranslation(lang, field, value)}
+          multiline={multiline}
+          required
+        />
+      ))}
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex-1 rounded-md border border-gray-300 py-2 text-sm"
+        >
+          {t("navigation.back")}
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!isValid}
+          className="flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {t("navigation.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/host/components/steps/BasicInfoStep.tsx src/modules/host/components/steps/BilingualContentStep.tsx
+git commit -m "feat: add BasicInfoStep and BilingualContentStep"
+```
+
+---
+
+### Task 8: ReviewStep (Stub) + page.tsx
+
+**Files:**
+
+- Create: `src/modules/host/components/steps/ReviewStep.tsx`
+- Create: `app/[locale]/(host)/properties/new/page.tsx`
+
+- [ ] **Step 1: Create ReviewStep stub (location/photos shown as placeholder until 3b/3d)**
+
+`src/modules/host/components/steps/ReviewStep.tsx`:
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import type { PropertyFormData } from "../PropertyForm";
+import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+import type { Locale } from "@/shared/types";
+
+type Props = {
+  formData: PropertyFormData;
+  propertyId: string;
+  amenities: AmenityWithTranslation[];
+  locale: Locale;
+  clearDraft: () => void;
+  onBack: () => void;
+};
+
+export function ReviewStep({ formData, propertyId, amenities, locale, clearDraft, onBack }: Props) {
+  const t = useTranslations("host.createProperty");
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedAmenities = amenities.filter((a) => formData.amenityIds.includes(a.id));
+
+  // BUG-05 FIX: handleSubmit must not silently do nothing server-side.
+  // SP3: property status stays 'draft' (admin approval comes in SP4).
+  // We still need to: clear draft, log to server, and redirect to host dashboard.
+  // The audit log was already written by createPropertyDraft — just redirect cleanly.
+  async function handleSubmit() {
+    setIsSubmitting(true);
+    clearDraft();
+    // Redirect to host properties list (not guest /properties)
+    router.push(`/${locale}/host/properties`);
+  }
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">{t("review.title")}</h2>
+
+      {/* Basic Info — reuse existing i18n label keys (type/bookingMode/paymentPolicy/cancellationPolicy)
+          and enum value keys (types.hotel / bookingModes.instant / etc.)
+          NOTE: typeLabel/bookingLabel/petFriendlyLabel/common.yes/common.no do NOT exist in en.json —
+          use the field label keys already defined in basicInfo instead */}
+      <section className="rounded-md border p-4 space-y-1">
+        <h3 className="font-medium text-gray-700">{t("review.basicInfo")}</h3>
+        <p className="text-sm text-gray-600">
+          {t("basicInfo.type")}: {t(`basicInfo.types.${formData.type}`)} |{" "}
+          {t("basicInfo.bookingMode")}: {t(`basicInfo.bookingModes.${formData.bookingMode}`)}
+        </p>
+        <p className="text-sm text-gray-600">
+          {t("basicInfo.paymentPolicy")}: {t(`basicInfo.paymentPolicies.${formData.paymentPolicy}`)}{" "}
+          | {t("basicInfo.cancellationPolicy")}:{" "}
+          {t(`basicInfo.cancellationPolicies.${formData.cancellationPolicy}`)}
+        </p>
+        <p className="text-sm text-gray-600">
+          {t("basicInfo.petFriendly")}: {formData.petFriendly ? t("common.yes") : t("common.no")}
+        </p>
+      </section>
+
+      {/* Content */}
+      <section className="rounded-md border p-4 space-y-1">
+        <h3 className="font-medium text-gray-700">{t("review.content")}</h3>
+        <p className="text-sm font-medium">
+          {formData.translations.en.name} / {formData.translations.th.name}
+        </p>
+        <p className="text-sm text-gray-600">
+          {formData.translations.en.address}, {formData.translations.en.city}
+        </p>
+      </section>
+
+      {/* Location */}
+      <section className="rounded-md border p-4 space-y-1">
+        <h3 className="font-medium text-gray-700">{t("review.location")}</h3>
+        <p className="text-sm text-gray-600">
+          {formData.latitude !== null ? `${formData.latitude}, ${formData.longitude}` : "—"}
+        </p>
+      </section>
+
+      {/* Amenities */}
+      <section className="rounded-md border p-4 space-y-1">
+        <h3 className="font-medium text-gray-700">{t("review.amenities")}</h3>
+        {selectedAmenities.length === 0 ? (
+          <p className="text-sm text-gray-400">{t("review.noAmenities")}</p>
+        ) : (
+          <p className="text-sm text-gray-600">{selectedAmenities.map((a) => a.name).join(", ")}</p>
+        )}
+      </section>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex-1 rounded-md border border-gray-300 py-2 text-sm"
+        >
+          {t("navigation.back")}
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isSubmitting}
+          className="flex-1 rounded-md bg-green-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {isSubmitting ? t("review.submitting") : t("review.submitButton")}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 2: Create page.tsx**
+
+`app/[locale]/(host)/properties/new/page.tsx`:
+
+```tsx
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { createClient } from "@/shared/lib/supabase/server";
+import { getAmenities } from "@/modules/host/queries/get-amenities";
+import { getHostProfileOrThrow } from "@/modules/host/queries/get-host-profile-or-throw";
+import { PropertyForm } from "@/modules/host/components/PropertyForm";
+import type { Locale } from "@/shared/types";
+
+// page.tsx receives locale from Next.js [locale] dynamic segment — typed as Locale from shared/types
+type Props = { params: Promise<{ locale: Locale }> };
+
+export default async function NewPropertyPage({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations("host.createProperty");
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) redirect(`/${locale}/login?next=/${locale}/properties/new`);
+
+  // BUG-06 FIX: Narrow catch to only HOST_PROFILE_NOT_FOUND.
+  // A broad catch would redirect to become-host on DB errors too (misleading UX).
+  let isHost = false;
+  try {
+    await getHostProfileOrThrow(user.id);
+    isHost = true;
+  } catch (err) {
+    if (err instanceof Error && err.message === "HOST_PROFILE_NOT_FOUND") {
+      redirect(`/${locale}/account/become-host`);
+    }
+    throw err; // unexpected DB error — let Next.js error boundary handle it
+  }
+  if (!isHost) redirect(`/${locale}/account/become-host`); // type-narrowing safety
+
+  const amenities = await getAmenities(locale);
+
+  return (
+    <div>
+      <header className="border-b px-4 py-4">
+        <h1 className="text-2xl font-bold">{t("pageTitle")}</h1>
+      </header>
+      <PropertyForm amenities={amenities} locale={locale} />
+    </div>
+  );
+}
+```
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add src/modules/host/components/steps/ReviewStep.tsx app/[locale]/\(host\)/properties/new/page.tsx
+git commit -m "feat: add ReviewStep stub and new property page"
+```
+
+---
+
+### Task 9: i18n Keys + index.ts + Build Check
+
+**Files:**
+
+- Modify: `messages/en.json`
+- Modify: `messages/th.json`
+- Modify: `src/modules/host/index.ts`
+
+- [ ] **Step 1: Add i18n keys to en.json**
+
+Inside the `"host"` object in `messages/en.json`, add:
+
+```json
+"createProperty": {
+  "pageTitle": "List Your Property",
+  "steps": {
+    "basicInfo": "Basic Info",
+    "content": "Content",
+    "location": "Location",
+    "amenities": "Amenities",
+    "photos": "Photos",
+    "review": "Review"
+  },
+  "basicInfo": {
+    "type": "Property Type",
+    "bookingMode": "Booking Mode",
+    "paymentPolicy": "Payment Policy",
+    "cancellationPolicy": "Cancellation Policy",
+    "petFriendly": "Pet Friendly",
+    "types": {
+      "hotel": "Hotel",
+      "resort": "Resort",
+      "condo": "Condominium",
+      "rental_house": "Rental House"
+    },
+    "bookingModes": {
+      "instant": "Instant Booking",
+      "request": "Request to Book"
+    },
+    "paymentPolicies": {
+      "full_upfront": "Full Payment Upfront",
+      "deposit": "Deposit + Balance at Check-in",
+      "monthly": "Monthly Installments"
+    },
+    "cancellationPolicies": {
+      "flexible": "Flexible — full refund if cancelled 24hrs before check-in",
+      "moderate": "Moderate — 50% refund if cancelled 5 days before",
+      "strict": "Strict — 50% refund if cancelled 14 days before",
+      "non_refundable": "Non-Refundable"
+    }
+  },
+  "content": {
+    "name": "Property Name",
+    "description": "Description",
+    "address": "Address",
+    "city": "City",
+    "province": "Province",
+    "tabTh": "Thai",
+    "tabEn": "English"
+  },
+  "location": {
+    "title": "Property Location",
+    "hint": "Click on the map or enter coordinates manually",
+    "latitude": "Latitude",
+    "longitude": "Longitude"
+  },
+  "amenities": {
+    "title": "Select Amenities",
+    "hint": "Select all that apply to your property"
+  },
+  "photos": {
+    "title": "Property Photos",
+    "hint": "Upload at least 1 photo. Max 20 photos, 10MB each.",
+    "dragHint": "Drag & drop photos here or click to select",
+    "uploading": "Uploading...",
+    "done": "Uploaded",
+    "error": "Upload failed",
+    "retry": "Retry",
+    "remove": "Remove",
+    "preparing": "Preparing...",
+    "maxPhotos": "Maximum 20 photos reached"
+  },
+  "review": {
+    "title": "Review Your Listing",
+    "basicInfo": "Basic Information",
+    "content": "Property Details",
+    "location": "Location",
+    "amenities": "Amenities",
+    "photos": "Photos",
+    "noAmenities": "No amenities selected",
+    "submitButton": "Submit for Review",
+    "submitting": "Submitting..."
+  },
+  "navigation": {
+    "next": "Next",
+    "back": "Back",
+    "step": "Step {current} of {total}"
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "hostProfileNotFound": "Host profile not found. Please complete the become-host setup.",
+    "maxPhotos": "Maximum 20 photos allowed.",
+    "fileTooLarge": "File must be under 10MB.",
+    "invalidFileType": "Only JPEG, PNG, and WebP images are allowed.",
+    "locationRequired": "Please select a location on the map.",
+    "draftFailed": "Failed to save property. Please try again.",
+    "uploadFailed": "Photo upload failed. Please retry."
+  }
+}
+```
+
+- [ ] **Step 2: Add same keys to th.json (Thai translations)**
+
+Inside the `"host"` object in `messages/th.json`, add:
+
+```json
+"createProperty": {
+  "pageTitle": "ลงทะเบียนที่พักของคุณ",
+  "steps": {
+    "basicInfo": "ข้อมูลพื้นฐาน",
+    "content": "รายละเอียด",
+    "location": "ตำแหน่งที่ตั้ง",
+    "amenities": "สิ่งอำนวยความสะดวก",
+    "photos": "รูปภาพ",
+    "review": "ตรวจสอบ"
+  },
+  "basicInfo": {
+    "type": "ประเภทที่พัก",
+    "bookingMode": "วิธีการจอง",
+    "paymentPolicy": "นโยบายการชำระเงิน",
+    "cancellationPolicy": "นโยบายการยกเลิก",
+    "petFriendly": "อนุญาตให้นำสัตว์เลี้ยงเข้าพัก",
+    "types": {
+      "hotel": "โรงแรม",
+      "resort": "รีสอร์ท",
+      "condo": "คอนโดมิเนียม",
+      "rental_house": "บ้านเช่า"
+    },
+    "bookingModes": {
+      "instant": "จองได้ทันที",
+      "request": "ส่งคำขอจอง"
+    },
+    "paymentPolicies": {
+      "full_upfront": "ชำระเต็มจำนวนตอนจอง",
+      "deposit": "มัดจำก่อน ส่วนที่เหลือชำระตอน check-in",
+      "monthly": "ผ่อนรายเดือน"
+    },
+    "cancellationPolicies": {
+      "flexible": "ยืดหยุ่น — คืนเงินเต็มหากยกเลิกก่อน 24 ชั่วโมง",
+      "moderate": "ปานกลาง — คืน 50% หากยกเลิกก่อน 5 วัน",
+      "strict": "เข้มงวด — คืน 50% หากยกเลิกก่อน 14 วัน",
+      "non_refundable": "ไม่คืนเงิน"
+    }
+  },
+  "content": {
+    "name": "ชื่อที่พัก",
+    "description": "คำอธิบาย",
+    "address": "ที่อยู่",
+    "city": "เมือง",
+    "province": "จังหวัด",
+    "tabTh": "ภาษาไทย",
+    "tabEn": "ภาษาอังกฤษ"
+  },
+  "location": {
+    "title": "ตำแหน่งที่พัก",
+    "hint": "คลิกบนแผนที่หรือกรอกพิกัดด้วยตนเอง",
+    "latitude": "ละติจูด",
+    "longitude": "ลองจิจูด"
+  },
+  "amenities": {
+    "title": "เลือกสิ่งอำนวยความสะดวก",
+    "hint": "เลือกทั้งหมดที่มีในที่พักของคุณ"
+  },
+  "photos": {
+    "title": "รูปภาพที่พัก",
+    "hint": "อัปโหลดอย่างน้อย 1 รูป สูงสุด 20 รูป ขนาดไม่เกิน 10MB",
+    "dragHint": "ลากและวางรูปภาพ หรือคลิกเพื่อเลือก",
+    "uploading": "กำลังอัปโหลด...",
+    "done": "อัปโหลดแล้ว",
+    "error": "อัปโหลดไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "remove": "ลบ",
+    "preparing": "กำลังเตรียม...",
+    "maxPhotos": "ถึงจำนวนรูปสูงสุดแล้ว (20 รูป)"
+  },
+  "review": {
+    "title": "ตรวจสอบที่พักของคุณ",
+    "basicInfo": "ข้อมูลพื้นฐาน",
+    "content": "รายละเอียดที่พัก",
+    "location": "ตำแหน่งที่ตั้ง",
+    "amenities": "สิ่งอำนวยความสะดวก",
+    "photos": "รูปภาพ",
+    "noAmenities": "ไม่ได้เลือกสิ่งอำนวยความสะดวก",
+    "submitButton": "ส่งเพื่อตรวจสอบ",
+    "submitting": "กำลังส่ง..."
+  },
+  "navigation": {
+    "next": "ถัดไป",
+    "back": "ย้อนกลับ",
+    "step": "ขั้นตอนที่ {current} จาก {total}"
+  },
+  "common": {
+    "yes": "ใช่",
+    "no": "ไม่"
+  },
+  "errors": {
+    "generic": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
+    "hostProfileNotFound": "ไม่พบโปรไฟล์โฮสต์ กรุณาสมัครเป็นโฮสต์ก่อน",
+    "maxPhotos": "อัปโหลดรูปได้สูงสุด 20 รูปต่อที่พัก",
+    "fileTooLarge": "ไฟล์ต้องมีขนาดไม่เกิน 10MB",
+    "invalidFileType": "รองรับเฉพาะไฟล์ JPEG, PNG และ WebP เท่านั้น",
+    "locationRequired": "กรุณาเลือกตำแหน่งบนแผนที่",
+    "draftFailed": "บันทึกที่พักไม่สำเร็จ กรุณาลองอีกครั้ง",
+    "uploadFailed": "อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง"
+  }
+}
+```
+
+- [ ] **Step 3: Update index.ts**
+
+`src/modules/host/index.ts` — add exports:
+
+```ts
+export { becomeHost } from "./actions/become-host";
+export { createPropertyDraft } from "./actions/create-property-draft";
+export { getPropertyPhotoSignedUrl } from "./actions/get-property-photo-signed-url";
+export { savePropertyPhoto } from "./actions/save-property-photo";
+
+export { BecomeHostForm } from "./components/BecomeHostForm";
+export { PropertyForm } from "./components/PropertyForm";
+
+export { getAmenities } from "./queries/get-amenities";
+export { getHostProfileOrThrow } from "./queries/get-host-profile-or-throw";
+
+export type { BecomeHostInput } from "./validators/become-host";
+export type { CreatePropertyDraftInput, SavePropertyPhotoInput } from "./validators/property";
+export type { AmenityWithTranslation } from "./queries/get-amenities";
+export type { PropertyFormData, BilingualFields } from "./components/PropertyForm";
+```
+
+- [ ] **Step 4: Run build — catch TypeScript errors**
+
+```bash
+pnpm build
+```
+
+Fix any type errors before continuing. Common issues: missing `get-amenities.ts` export (task below), missing steps that import from modules not yet created. For now, stub missing imports with empty files so build passes.
+
+- [ ] **Step 5: Commit Sub-PR 3a**
+
+```bash
+git add messages/en.json messages/th.json src/modules/host/index.ts
+git commit -m "feat: add i18n keys and update host module exports"
+git push origin feat/create-property-3a
+# Open PR: feat/create-property-3a → feat/create-property
+```
+
+---
+
+## Sub-PR 3b — LocationPicker (Leaflet)
+
+Branch: `feat/create-property-3b` from `feat/create-property`
+
+---
+
+### Task 10: CSP Fix for OpenStreetMap
+
+**Files:**
+
+- Modify: `next.config.ts`
+
+- [ ] **Step 1: Add OpenStreetMap to CSP**
+
+Open `next.config.ts`. In the `img-src` directive, add `https://*.tile.openstreetmap.org`. In `connect-src`, add `https://*.tile.openstreetmap.org`. Example diff:
+
+```ts
+"img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org",
+"connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.omise.co https://js.stripe.com https://*.tile.openstreetmap.org",
+```
+
+- [ ] **Step 2: Build to verify CSP syntax**
+
+```bash
+pnpm build
+```
+
+Expected: build passes, no errors.
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add next.config.ts
+git commit -m "fix(csp): add OpenStreetMap tile domains for Leaflet map (B-02)"
+```
+
+---
+
+### Task 11: LocationPicker + LocationStep
+
+**Files:**
+
+- Create: `src/modules/host/components/LocationPicker.tsx`
+- Create: `src/modules/host/components/steps/LocationStep.tsx`
+
+- [ ] **Step 1: Install Leaflet**
+
+```bash
+pnpm add leaflet
+pnpm add -D @types/leaflet
+```
+
+- [ ] **Step 2: Create LocationPicker**
+
+`src/modules/host/components/LocationPicker.tsx`:
+
+```tsx
+"use client";
+
+import { useEffect, useRef } from "react";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
+// Import marker images from the leaflet package itself — avoids CDN dependency and CSP issues
+// (unpkg.com would need to be in img-src CSP and leaks user IP to a third party)
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Fix Leaflet default marker icons (broken in webpack/Turbopack bundlers)
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconUrl: markerIcon.src,
+  iconRetinaUrl: markerIcon2x.src,
+  shadowUrl: markerShadow.src,
+});
+
+type Props = {
+  latitude: number | null;
+  longitude: number | null;
+  onChange: (lat: number, lng: number) => void;
+};
+
+export function LocationPicker({ latitude, longitude, onChange }: Props) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const leafletMap = useRef<L.Map | null>(null);
+  const markerRef = useRef<L.Marker | null>(null);
+
+  useEffect(() => {
+    if (!mapRef.current || leafletMap.current) return;
+
+    const DEFAULT_CENTER: [number, number] = [13.7563, 100.5018]; // Bangkok
+    const map = L.map(mapRef.current).setView(DEFAULT_CENTER, 11);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+    }).addTo(map);
+
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      const { lat, lng } = e.latlng;
+      if (markerRef.current) {
+        markerRef.current.setLatLng([lat, lng]);
+      } else {
+        markerRef.current = L.marker([lat, lng]).addTo(map);
+      }
+      onChange(parseFloat(lat.toFixed(6)), parseFloat(lng.toFixed(6)));
+    });
+
+    leafletMap.current = map;
+    // STALE-REF FIX: reset markerRef in cleanup so the next mount starts fresh.
+    // Without this, markerRef.current still points to a destroyed Marker instance.
+    return () => {
+      map.remove();
+      leafletMap.current = null;
+      markerRef.current = null;
+    };
+  }, [onChange]);
+
+  // Sync marker when lat/lng controlled externally (e.g. from input fields)
+  useEffect(() => {
+    if (!leafletMap.current || latitude === null || longitude === null) return;
+    if (markerRef.current) {
+      markerRef.current.setLatLng([latitude, longitude]);
+    } else {
+      markerRef.current = L.marker([latitude, longitude]).addTo(leafletMap.current);
+    }
+    leafletMap.current.setView([latitude, longitude], leafletMap.current.getZoom());
+  }, [latitude, longitude]);
+
+  return <div ref={mapRef} style={{ height: "350px", width: "100%", borderRadius: "8px" }} />;
+}
+```
+
+- [ ] **Step 3: Create LocationStep**
+
+`src/modules/host/components/steps/LocationStep.tsx`:
+
+```tsx
+"use client";
+
+import dynamic from "next/dynamic";
+import { Suspense, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import type { PropertyFormData } from "../PropertyForm";
+
+// BLOCKER: Leaflet accesses window at import — must be dynamic with ssr:false
+const LocationPicker = dynamic(
+  () => import("../LocationPicker").then((m) => m.LocationPicker),
+  { ssr: false }
+  // Note: loading skeleton is provided by the Suspense wrapper below
+);
+
+type Props = {
+  formData: PropertyFormData;
+  updateField: <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => void;
+  onNext: () => void;
+  onBack: () => void;
+};
+
+export function LocationStep({ formData, updateField, onNext, onBack }: Props) {
+  const t = useTranslations("host.createProperty");
+  const isValid = formData.latitude !== null && formData.longitude !== null;
+
+  // STALE-CLOSURE FIX: memoize the onChange callback so LocationPicker's useEffect dep array
+  // gets a stable reference. Without this, every render creates a new arrow function →
+  // Leaflet map is torn down and recreated on every keystroke.
+  const handleLocationChange = useCallback(
+    (lat: number, lng: number) => {
+      updateField("latitude", lat);
+      updateField("longitude", lng);
+    },
+    [updateField]
+  );
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">{t("steps.location")}</h2>
+      <p className="text-sm text-gray-500">{t("location.hint")}</p>
+
+      {/* Error boundary: Leaflet may throw if DOM is not ready or CSS fails to load */}
+      <Suspense
+        fallback={<div className="h-[350px] w-full animate-pulse rounded-md bg-gray-200" />}
+      >
+        <LocationPicker
+          latitude={formData.latitude}
+          longitude={formData.longitude}
+          onChange={handleLocationChange}
+        />
+      </Suspense>
+
+      {/* Manual input fallback */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            {t("location.latitude")}
+          </label>
+          <input
+            type="number"
+            step="0.000001"
+            value={formData.latitude ?? ""}
+            onChange={(e) => {
+              // NaN guard: parseFloat('') === NaN, which would silently store NaN in state.
+              // Use isNaN check to convert empty/unparseable values to null.
+              const val = parseFloat(e.target.value);
+              updateField("latitude", isNaN(val) ? null : val);
+            }}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            {t("location.longitude")}
+          </label>
+          <input
+            type="number"
+            step="0.000001"
+            value={formData.longitude ?? ""}
+            onChange={(e) => {
+              const val = parseFloat(e.target.value);
+              updateField("longitude", isNaN(val) ? null : val);
+            }}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex-1 rounded-md border border-gray-300 py-2 text-sm"
+        >
+          {t("navigation.back")}
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!isValid}
+          className="flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {t("navigation.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 4: Build**
+
+```bash
+pnpm build
+```
+
+Expected: passes. If Leaflet CSS or PNG import causes issues, add to `next.config.ts`:
+
+```ts
+// next.config.ts — inside the config object
+transpilePackages: ['leaflet'],
+```
+
+If TypeScript complains about importing `.png` files, create `src/types/images.d.ts`:
+
+```ts
+declare module "*.png" {
+  const value: { src: string; height: number; width: number };
+  export default value;
+}
+```
+
+- [ ] **Step 5: Commit Sub-PR 3b**
+
+```bash
+git add src/modules/host/components/LocationPicker.tsx src/modules/host/components/steps/LocationStep.tsx src/types/images.d.ts package.json pnpm-lock.yaml
+git commit -m "feat: add Leaflet LocationPicker with dynamic import (ssr:false)"
+git push origin feat/create-property-3b
+# Open PR: feat/create-property-3b → feat/create-property
+```
+
+---
+
+## Sub-PR 3c — Amenities
+
+Branch: `feat/create-property-3c` from `feat/create-property`
+
+---
+
+### Task 12: get-amenities + AmenitiesPicker + AmenitiesStep
+
+**Files:**
+
+- Create: `src/modules/host/queries/get-amenities.ts`
+- Create: `src/modules/host/components/AmenitiesPicker.tsx`
+- Create: `src/modules/host/components/steps/AmenitiesStep.tsx`
+
+- [ ] **Step 1: Create get-amenities query**
+
+`src/modules/host/queries/get-amenities.ts`:
+
+```ts
+import { eq, and } from "drizzle-orm";
+import { db } from "@/shared/db";
+import { amenities, amenityTranslations } from "@/shared/db/schema/property";
+import type { Locale } from "@/shared/types";
+
+export type AmenityWithTranslation = {
+  id: string;
+  slug: string;
+  icon: string;
+  name: string;
+};
+
+export async function getAmenities(locale: Locale): Promise<AmenityWithTranslation[]> {
+  const rows = await db
+    .select({
+      id: amenities.id,
+      slug: amenities.slug,
+      icon: amenities.icon,
+      name: amenityTranslations.name,
+    })
+    .from(amenities)
+    .innerJoin(
+      amenityTranslations,
+      and(eq(amenityTranslations.amenityId, amenities.id), eq(amenityTranslations.locale, locale))
+    )
+    .orderBy(amenities.slug);
+
+  return rows;
+}
+```
+
+- [ ] **Step 2: Create AmenitiesPicker**
+
+`src/modules/host/components/AmenitiesPicker.tsx`:
+
+```tsx
+"use client";
+
+import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+
+type Props = {
+  amenities: AmenityWithTranslation[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+};
+
+export function AmenitiesPicker({ amenities, selected, onChange }: Props) {
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {amenities.map((a) => {
+        const isSelected = selected.includes(a.id);
+        return (
+          <button
+            key={a.id}
+            type="button"
+            onClick={() => toggle(a.id)}
+            className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${
+              isSelected
+                ? "border-blue-500 bg-blue-50 text-blue-700"
+                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+            }`}
+          >
+            <span>{a.icon}</span>
+            <span className="truncate">{a.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+```
+
+- [ ] **Step 3: Create AmenitiesStep**
+
+`src/modules/host/components/steps/AmenitiesStep.tsx`:
+
+```tsx
+"use client";
+
+import { useTranslations } from "next-intl";
+import { AmenitiesPicker } from "../AmenitiesPicker";
+import type { PropertyFormData } from "../PropertyForm";
+import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+import type { Locale } from "@/shared/types";
+
+type Props = {
+  formData: PropertyFormData;
+  amenities: AmenityWithTranslation[];
+  locale: Locale; // passed from parent but not needed here — amenities already have locale-aware names
+  updateField: <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => void;
+  onNext: () => void;
+  onBack: () => void;
+};
+
+// Note: locale prop is accepted for API consistency with other steps but not used directly.
+// Amenities were fetched server-side with the correct locale, so `a.name` is already localized.
+export function AmenitiesStep({ formData, amenities, updateField, onNext, onBack }: Props) {
+  const t = useTranslations("host.createProperty");
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-semibold">{t("steps.amenities")}</h2>
+        <p className="text-sm text-gray-500">{t("amenities.hint")}</p>
+      </div>
+
+      <AmenitiesPicker
+        amenities={amenities}
+        selected={formData.amenityIds}
+        onChange={(ids) => updateField("amenityIds", ids)}
+      />
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex-1 rounded-md border border-gray-300 py-2 text-sm"
+        >
+          {t("navigation.back")}
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          className="flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white"
+        >
+          {t("navigation.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 4: Build**
+
+```bash
+pnpm build
+```
+
+- [ ] **Step 5: Commit Sub-PR 3c**
+
+```bash
+git add src/modules/host/queries/get-amenities.ts src/modules/host/components/AmenitiesPicker.tsx src/modules/host/components/steps/AmenitiesStep.tsx
+git commit -m "feat: add amenities query, picker, and step"
+git push origin feat/create-property-3c
+# Open PR: feat/create-property-3c → feat/create-property
+```
+
+---
+
+## Sub-PR 3d — Photo Upload
+
+Branch: `feat/create-property-3d` from `feat/create-property`
+
+---
+
+### Task 13: Photo Server Actions + Tests
+
+**Files:**
+
+- Create: `src/modules/host/actions/get-property-photo-signed-url.ts`
+- Create: `src/modules/host/actions/save-property-photo.ts`
+- Create: `src/modules/host/__tests__/photo-actions.test.ts`
+
+- [ ] **Step 1: Write failing tests**
+
+`src/modules/host/__tests__/photo-actions.test.ts`:
+
+```ts
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+vi.mock("@/shared/db", () => ({
+  db: { select: vi.fn(), insert: vi.fn(), transaction: vi.fn() },
+}));
+vi.mock("@/shared/lib/supabase/server", () => ({
+  createClient: vi.fn(),
+}));
+vi.mock("@/shared/lib/logger", () => ({
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
+}));
+// Rate limit mock: default to allowed (success: true) — individual tests can override
+vi.mock("@/shared/middleware/rate-limit", () => ({
+  rateLimit: vi.fn().mockResolvedValue({ success: true }),
+}));
+
+import { db } from "@/shared/db";
+import { createClient } from "@/shared/lib/supabase/server";
+import { rateLimit } from "@/shared/middleware/rate-limit";
+import { getPropertyPhotoSignedUrl } from "../actions/get-property-photo-signed-url";
+import { savePropertyPhoto } from "../actions/save-property-photo";
+
+const PROP_ID = "550e8400-e29b-41d4-a716-446655440000";
+const USER_ID = "user-111";
+const HOST_PROFILE_ID = "host-222";
+
+function mockAuth(userId = USER_ID) {
+  vi.mocked(createClient).mockResolvedValue({
+    auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } }, error: null }) },
+    storage: {
+      from: vi.fn().mockReturnValue({
+        createSignedUploadUrl: vi.fn().mockResolvedValue({
+          data: { signedUrl: "https://storage.example.com/signed", token: "tok" },
+          error: null,
+        }),
+      }),
+    },
+  } as any);
+}
+
+function mockPropertyOwnership() {
+  vi.mocked(db.select).mockReturnValue({
+    from: vi.fn().mockReturnValue({
+      innerJoin: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ propertyId: PROP_ID, hostProfileId: HOST_PROFILE_ID }]),
+      }),
+    }),
+  } as any);
+}
+
+describe("getPropertyPhotoSignedUrl", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("rejects invalid propertyId (not a UUID)", async () => {
+    const result = await getPropertyPhotoSignedUrl("../evil-path", "image/jpeg", 1024);
+    expect(result).toMatchObject({ success: false, error: "INVALID_PROPERTY_ID" });
+  });
+
+  it("returns error when not authenticated", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: {
+        getUser: vi
+          .fn()
+          .mockResolvedValue({ data: { user: null }, error: new Error("no session") }),
+      },
+    } as any);
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/jpeg", 1024);
+    expect(result).toMatchObject({ success: false });
+  });
+
+  it("returns RATE_LIMITED when rate limit is exceeded", async () => {
+    mockAuth();
+    vi.mocked(rateLimit).mockResolvedValueOnce({ success: false });
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/jpeg", 1024);
+    expect(result).toMatchObject({ success: false, error: "RATE_LIMITED" });
+  });
+
+  it("rejects unsupported MIME type", async () => {
+    mockAuth();
+    mockPropertyOwnership();
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/gif" as any, 1024);
+    expect(result).toMatchObject({ success: false, error: "INVALID_MIME_TYPE" });
+  });
+
+  it("rejects file over 10MB", async () => {
+    mockAuth();
+    mockPropertyOwnership();
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/jpeg", 11 * 1024 * 1024);
+    expect(result).toMatchObject({ success: false, error: "FILE_TOO_LARGE" });
+  });
+
+  it("returns signed URL on valid input", async () => {
+    mockAuth();
+    mockPropertyOwnership();
+    // mock photo count check
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ propertyId: PROP_ID }]),
+          }),
+        }),
+      } as any)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([{ count: "0" }]),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/jpeg", 1024);
+    expect(result).toMatchObject({
+      success: true,
+      signedUrl: expect.any(String),
+      storagePath: expect.stringContaining(PROP_ID),
+    });
+  });
+
+  it("returns MAX_PHOTOS_REACHED when photo count is at limit", async () => {
+    mockAuth();
+    // ownership check returns owned property
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ propertyId: PROP_ID }]),
+          }),
+        }),
+      } as any)
+      // count check returns 20 (at MAX_PHOTOS limit)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([{ count: "20" }]),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotoSignedUrl(PROP_ID, "image/jpeg", 1024);
+    expect(result).toMatchObject({ success: false, error: "MAX_PHOTOS_REACHED" });
+  });
+});
+
+describe("savePropertyPhoto", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("rejects path not starting with correct prefix", async () => {
+    mockAuth();
+    mockPropertyOwnership();
+    const result = await savePropertyPhoto({
+      propertyId: PROP_ID,
+      storagePath: "property-photos/other-user/other-prop/file.jpg",
+      url: "https://example.com/photo.jpg",
+      sortOrder: 0,
+    });
+    expect(result).toMatchObject({ success: false });
+  });
+
+  it("inserts photo metadata on valid input", async () => {
+    mockAuth();
+    mockPropertyOwnership();
+    vi.mocked(db.insert).mockReturnValue({
+      values: vi.fn().mockResolvedValue([]),
+    } as any);
+
+    const validPath = `property-photos/${USER_ID}/${PROP_ID}/abc.jpg`;
+    const result = await savePropertyPhoto({
+      propertyId: PROP_ID,
+      storagePath: validPath,
+      url: "https://example.com/photo.jpg",
+      sortOrder: 0,
+    });
+    expect(result).toMatchObject({ success: true });
+  });
+});
+```
+
+- [ ] **Step 2: Run — expect FAIL**
+
+```bash
+pnpm test src/modules/host/__tests__/photo-actions.test.ts
+```
+
+- [ ] **Step 3: Create getPropertyPhotoSignedUrl**
+
+`src/modules/host/actions/get-property-photo-signed-url.ts`:
+
+```ts
+"use server";
+
+import { randomUUID } from "crypto";
+import { eq, and, count } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+import { rateLimit } from "@/shared/middleware/rate-limit";
+
+const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
+type AllowedMime = (typeof ALLOWED_MIMES)[number];
+const MIME_EXT: Record<AllowedMime, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_PHOTOS = 20;
+
+// UUID validation schema — prevents path traversal or malformed IDs reaching the DB
+const uuidSchema = z.string().uuid();
+
+type Result =
+  | { success: true; signedUrl: string; storagePath: string }
+  | { success: false; error: string };
+
+export async function getPropertyPhotoSignedUrl(
+  propertyId: string,
+  mimeType: string,
+  fileSizeBytes: number
+): Promise<Result> {
+  // 0. Validate propertyId is a valid UUID — prevents path injection in storagePath construction
+  if (!uuidSchema.safeParse(propertyId).success)
+    return { success: false, error: "INVALID_PROPERTY_ID" };
+
+  // 1. Auth
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // 1b. Rate limit: max 20 signed URL requests per 5 min per user (B-03)
+  const { success: notLimited } = await rateLimit(`upload:${user.id}`);
+  if (!notLimited) return { success: false, error: "RATE_LIMITED" };
+
+  // 2. Validate MIME
+  if (!ALLOWED_MIMES.includes(mimeType as AllowedMime))
+    return { success: false, error: "INVALID_MIME_TYPE" };
+
+  // 3. Validate size (client-reported — defence-in-depth)
+  if (fileSizeBytes > MAX_SIZE) return { success: false, error: "FILE_TOO_LARGE" };
+
+  // 4. Verify property belongs to this host (IDOR prevention)
+  const owned = await db
+    .select({ propertyId: properties.id })
+    .from(properties)
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(properties.id, propertyId));
+
+  if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
+
+  // 5. Check photo count cap
+  const [countRow] = await db
+    .select({ count: count() })
+    .from(propertyPhotos)
+    .where(eq(propertyPhotos.propertyId, propertyId));
+
+  // Number() cast: Drizzle count() on PostgreSQL bigint may return string in some driver versions
+  if (Number(countRow?.count ?? 0) >= MAX_PHOTOS)
+    return { success: false, error: "MAX_PHOTOS_REACHED" };
+
+  // 6. Generate server-side filename (V-02 — never use client filename)
+  const ext = MIME_EXT[mimeType as AllowedMime];
+  const storagePath = `property-photos/${user.id}/${propertyId}/${randomUUID()}.${ext}`;
+
+  // 7. Create signed upload URL (1hr TTL)
+  const { data, error } = await supabase.storage
+    .from("property-photos")
+    .createSignedUploadUrl(storagePath, { expiresIn: 3600 });
+
+  if (error || !data) {
+    logger.error({ error, userId: user.id, propertyId }, "Failed to create signed upload URL");
+    return { success: false, error: "SIGNED_URL_FAILED" };
+  }
+
+  return { success: true, signedUrl: data.signedUrl, storagePath };
+}
+```
+
+- [ ] **Step 4: Create savePropertyPhoto**
+
+`src/modules/host/actions/save-property-photo.ts`:
+
+```ts
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+import { savePropertyPhotoSchema } from "@/modules/host/validators/property";
+
+type Result = { success: true } | { success: false; error: string };
+
+export async function savePropertyPhoto(input: {
+  propertyId: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+}): Promise<Result> {
+  // 1. Auth
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // 2. Validate
+  const parsed = savePropertyPhotoSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "INVALID_INPUT" };
+  const data = parsed.data;
+
+  // 3. Verify property belongs to this host (IDOR)
+  const owned = await db
+    .select({ propertyId: properties.id })
+    .from(properties)
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(properties.id, data.propertyId));
+
+  if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
+
+  // 4. Verify storage path prefix (BLOCKER V-31)
+  const expectedPrefix = `property-photos/${user.id}/${data.propertyId}/`;
+  if (!data.storagePath.startsWith(expectedPrefix)) {
+    logger.warn(
+      { userId: user.id, storagePath: data.storagePath },
+      "Storage path prefix mismatch — possible IDOR attempt"
+    );
+    return { success: false, error: "INVALID_STORAGE_PATH" };
+  }
+
+  // 5. Insert photo metadata
+  await db.insert(propertyPhotos).values({
+    propertyId: data.propertyId,
+    storagePath: data.storagePath,
+    url: data.url,
+    thumbnailUrl: data.url, // thumbnail generation deferred to SP4
+    sortOrder: data.sortOrder,
+  });
+
+  return { success: true };
+}
+```
+
+- [ ] **Step 5: Run tests — expect PASS**
+
+```bash
+pnpm test src/modules/host/__tests__/photo-actions.test.ts
+```
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add src/modules/host/actions/get-property-photo-signed-url.ts src/modules/host/actions/save-property-photo.ts src/modules/host/__tests__/photo-actions.test.ts
+git commit -m "feat: add photo signed URL + save photo actions with tests"
+```
+
+---
+
+### Task 14: PropertyPhotoUpload Component + PhotoStep
+
+**Files:**
+
+- Create: `src/modules/host/components/PropertyPhotoUpload.tsx`
+- Create: `src/modules/host/components/steps/PhotoStep.tsx`
+
+- [ ] **Step 1: Create PropertyPhotoUpload**
+
+`src/modules/host/components/PropertyPhotoUpload.tsx`:
+
+```tsx
+"use client";
+
+import { useRef, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import imageCompression from "browser-image-compression";
+import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
+import { savePropertyPhoto } from "@/modules/host/actions/save-property-photo";
+import { clientEnv } from "@/config/env.client";
+
+export type UploadedPhoto = {
+  id: string; // client-only UUID for list key
+  file: File;
+  preview: string; // URL.createObjectURL
+  status: "pending" | "uploading" | "done" | "error";
+  storagePath?: string;
+  url?: string;
+  error?: string;
+  sortOrder: number;
+};
+
+type PhotosUpdater = (prev: UploadedPhoto[]) => UploadedPhoto[];
+
+type Props = {
+  propertyId: string;
+  photos: UploadedPhoto[];
+  // Accepts a functional updater to avoid stale-closure race conditions during parallel uploads
+  onPhotosChange: (updater: PhotosUpdater) => void;
+};
+
+const MAX_PHOTOS = 20;
+const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp"];
+
+export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Props) {
+  const t = useTranslations("host.createProperty");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Functional update pattern: each parallel upload reads the *latest* photos state,
+  // not the snapshot captured at the time uploadSinglePhoto was called (stale closure fix)
+  const updatePhoto = useCallback(
+    (id: string, patch: Partial<UploadedPhoto>) => {
+      onPhotosChange((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    },
+    [onPhotosChange]
+  );
+
+  async function uploadSinglePhoto(photo: UploadedPhoto): Promise<void> {
+    updatePhoto(photo.id, { status: "uploading" });
+    try {
+      // 1. Client-side MIME check
+      if (!ALLOWED_MIMES.includes(photo.file.type)) {
+        updatePhoto(photo.id, { status: "error", error: "Invalid file type" });
+        return;
+      }
+      if (photo.file.size > 10 * 1024 * 1024) {
+        updatePhoto(photo.id, { status: "error", error: "File too large (max 10MB)" });
+        return;
+      }
+
+      // 2. EXIF strip + compress via browser-image-compression
+      const compressed = await imageCompression(photo.file, {
+        maxSizeMB: 8,
+        maxWidthOrHeight: 2000,
+        useWebWorker: true,
+        fileType: photo.file.type as "image/jpeg" | "image/png" | "image/webp",
+      });
+
+      // 3. Get signed upload URL from server
+      const urlResult = await getPropertyPhotoSignedUrl(
+        propertyId,
+        compressed.type,
+        compressed.size
+      );
+      if (!urlResult.success) {
+        updatePhoto(photo.id, { status: "error", error: urlResult.error });
+        return;
+      }
+      const { signedUrl, storagePath } = urlResult;
+
+      // 4. Upload directly to Supabase Storage (bypass server)
+      const uploadRes = await fetch(signedUrl, {
+        method: "PUT",
+        body: compressed,
+        headers: { "Content-Type": compressed.type },
+      });
+      if (!uploadRes.ok) {
+        updatePhoto(photo.id, { status: "error", error: "Upload failed" });
+        return;
+      }
+
+      // 5. Build the stored URL from storagePath.
+      //    IMPORTANT: This is a PRIVATE bucket — there is no /object/public/ endpoint.
+      //    We store the storagePath in DB. For display (e.g. ReviewStep), use the
+      //    blob preview URL already in photo.preview — server generates signed READ URLs in SP4.
+      //    The url field in DB stores the canonical storage path for future signed URL generation.
+      //    ENV FIX: use Zod-validated clientEnv instead of raw process.env (avoids runtime undefined)
+      const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${storagePath}`;
+      // Note: storedUrl is NOT directly accessible — it requires a signed read URL (generated in SP4)
+
+      // 6. Save metadata to DB
+      const saveResult = await savePropertyPhoto({
+        propertyId,
+        storagePath,
+        url: storedUrl,
+        sortOrder: photo.sortOrder,
+      });
+      if (!saveResult.success) {
+        updatePhoto(photo.id, { status: "error", error: "Failed to save photo" });
+        return;
+      }
+
+      updatePhoto(photo.id, { status: "done", storagePath, url: storedUrl });
+    } catch (err) {
+      // Log client-side upload errors for debugging (server logger not available here)
+      console.error("[PropertyPhotoUpload] uploadSinglePhoto failed", err);
+      updatePhoto(photo.id, { status: "error", error: "Unexpected error" });
+    }
+  }
+
+  async function handleFilesSelected(files: FileList | null) {
+    if (!files) return;
+    // STALE-SNAPSHOT FIX: compute remaining + sortOrder inside the functional updater,
+    // not from `photos` prop. If two drop events fire before React commits the first update,
+    // both would read the same `photos.length` and assign colliding sortOrders.
+    const allFiles = Array.from(files);
+    let photosToUpload: UploadedPhoto[] = [];
+
+    onPhotosChange((prev) => {
+      const remaining = MAX_PHOTOS - prev.length;
+      const newFiles = allFiles.slice(0, remaining);
+      if (newFiles.length === 0) return prev;
+      photosToUpload = newFiles.map((file, i) => ({
+        id: crypto.randomUUID(),
+        file,
+        preview: URL.createObjectURL(file),
+        status: "pending" as const,
+        sortOrder: prev.length + i, // ← computed from latest prev, not stale prop
+      }));
+      return [...prev, ...photosToUpload];
+    });
+
+    // Parallel upload — Promise.allSettled so one failure doesn't cancel others
+    if (photosToUpload.length > 0) {
+      await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
+    }
+  }
+
+  function removePhoto(id: string) {
+    const photo = photos.find((p) => p.id === id);
+    if (photo) URL.revokeObjectURL(photo.preview);
+    onPhotosChange((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Drop zone */}
+      <div
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          handleFilesSelected(e.dataTransfer.files);
+        }}
+        className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-8 text-center hover:border-blue-400"
+      >
+        <p className="text-sm text-gray-500">{t("photos.dragHint")}</p>
+        <p className="text-xs text-gray-400 mt-1">{t("photos.hint")}</p>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => handleFilesSelected(e.target.files)}
+        />
+      </div>
+
+      {/* Photo grid */}
+      {photos.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          {photos.map((photo) => (
+            <div
+              key={photo.id}
+              className="relative aspect-square rounded-md overflow-hidden border"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- blob: URLs are not supported by next/image */}
+              <img
+                src={photo.preview}
+                alt={`Property photo ${photo.sortOrder + 1}`}
+                className="h-full w-full object-cover"
+              />
+
+              {/* Status overlay */}
+              {photo.status === "uploading" && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                </div>
+              )}
+              {photo.status === "error" && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-500/80 p-2">
+                  <p className="text-xs text-white text-center">{photo.error}</p>
+                  <button
+                    type="button"
+                    onClick={() => uploadSinglePhoto(photo)}
+                    className="mt-1 text-xs text-white underline"
+                  >
+                    {t("photos.retry")}
+                  </button>
+                </div>
+              )}
+              {photo.status === "done" && (
+                <div className="absolute top-1 right-1 rounded-full bg-green-500 p-0.5">
+                  <svg
+                    className="h-3 w-3 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={3}
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+              )}
+
+              {/* Remove button */}
+              <button
+                type="button"
+                onClick={() => removePhoto(photo.id)}
+                className="absolute bottom-1 right-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              >
+                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="text-xs text-gray-400">
+        {photos.length} / {MAX_PHOTOS} photos
+      </p>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 2: Create PhotoStep**
+
+`src/modules/host/components/steps/PhotoStep.tsx`:
+
+```tsx
+"use client";
+
+import { useState, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { createPropertyDraft } from "@/modules/host/actions/create-property-draft";
+import { PropertyPhotoUpload, type UploadedPhoto } from "../PropertyPhotoUpload";
+import type { PropertyFormData } from "../PropertyForm";
+
+type Props = {
+  formData: PropertyFormData;
+  propertyId: string | null;
+  setPropertyId: (id: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+};
+
+export function PhotoStep({ formData, propertyId, setPropertyId, onNext, onBack }: Props) {
+  const t = useTranslations("host.createProperty");
+  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
+  const [isCreatingDraft, setIsCreatingDraft] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  // RACE-CONDITION FIX: useRef tracks in-flight creation synchronously (useState batches updates).
+  // Without this, two rapid clicks both pass the `if (propertyId) return` check and create two drafts.
+  const isCreatingRef = useRef(false);
+
+  // Step 5 entry point: create draft first if not already created
+  async function ensureDraftCreated(): Promise<string | null> {
+    if (propertyId) return propertyId;
+    if (isCreatingRef.current) return null; // already in flight — do nothing
+
+    isCreatingRef.current = true;
+    setIsCreatingDraft(true);
+    setDraftError(null);
+    try {
+      const result = await createPropertyDraft({
+        type: formData.type,
+        bookingMode: formData.bookingMode,
+        paymentPolicy: formData.paymentPolicy,
+        cancellationPolicy: formData.cancellationPolicy,
+        petFriendly: formData.petFriendly,
+        latitude: formData.latitude,
+        longitude: formData.longitude,
+        translations: formData.translations,
+        amenityIds: formData.amenityIds,
+      });
+
+      if (!result.success) {
+        setDraftError(t("errors.draftFailed"));
+        return null;
+      }
+      setPropertyId(result.propertyId);
+      return result.propertyId;
+    } finally {
+      isCreatingRef.current = false;
+      setIsCreatingDraft(false);
+    }
+  }
+
+  const doneCount = photos.filter((p) => p.status === "done").length;
+  const isUploading = photos.some((p) => p.status === "uploading");
+  // canProceed: at least 1 photo done AND no uploads in progress.
+  // Photos with 'error' status can be retried or removed — don't block user indefinitely.
+  const canProceed = doneCount > 0 && !isUploading;
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">{t("steps.photos")}</h2>
+      <p className="text-sm text-gray-500">{t("photos.hint")}</p>
+
+      {isCreatingDraft && (
+        <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-700">
+          {t("photos.preparing")}
+        </div>
+      )}
+
+      {draftError && (
+        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{draftError}</div>
+      )}
+
+      {/* BUG-01 FIX: Only ONE upload component rendered at a time.
+          Before propertyId: show placeholder that triggers draft creation.
+          After propertyId:  show the real upload component.
+          Do NOT render both — it causes duplicate upload UIs and state conflicts. */}
+      {!propertyId ? (
+        <div
+          onClick={async () => {
+            await ensureDraftCreated();
+          }}
+          className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-8 text-center hover:border-blue-400"
+        >
+          <p className="text-sm text-gray-500">{t("photos.dragHint")}</p>
+          <p className="text-xs text-gray-400 mt-1">{t("photos.preparing")}</p>
+        </div>
+      ) : (
+        <PropertyPhotoUpload
+          propertyId={propertyId}
+          photos={photos}
+          onPhotosChange={(updater) => setPhotos(updater)}
+        />
+      )}
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={isCreatingDraft}
+          className="flex-1 rounded-md border border-gray-300 py-2 text-sm disabled:opacity-50"
+        >
+          {t("navigation.back")}
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!canProceed}
+          className="flex-1 rounded-md bg-blue-600 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {t("navigation.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 3: Run full test suite**
+
+```bash
+pnpm test
+```
+
+Expected: all tests pass.
+
+- [ ] **Step 4: Build**
+
+```bash
+pnpm build
+```
+
+Expected: passes with no TypeScript errors.
+
+- [ ] **Step 5: Commit Sub-PR 3d**
+
+```bash
+git add src/modules/host/components/PropertyPhotoUpload.tsx src/modules/host/components/steps/PhotoStep.tsx
+git commit -m "feat: add parallel photo upload with per-photo progress (3d)"
+git push origin feat/create-property-3d
+# Open PR: feat/create-property-3d → feat/create-property
+```
+
+---
+
+## Final: Merge + Verify
+
+- [ ] **Step 1: Merge all sub-PRs into feat/create-property**
+
+Merge order: 3a → 3b → 3c → 3d. Resolve any conflicts in `index.ts` (additive — keep all exports).
+
+- [ ] **Step 2: Run all tests**
+
+```bash
+pnpm test
+```
+
+Expected: all pass.
+
+- [ ] **Step 3: Final build**
+
+```bash
+pnpm build
+```
+
+Expected: passes. Fix any remaining type errors.
+
+- [ ] **Step 4: Manual smoke test**
+
+1. Start dev server: `pnpm dev`
+2. Log in as a host user
+3. Navigate to `/en/properties/new`
+4. Complete all 6 wizard steps
+5. Verify in Drizzle Studio (`pnpm db:studio`):
+   - `properties` row with `status = 'draft'`, `location` not NULL
+   - Two `property_translations` rows (th + en)
+   - `property_amenities` rows (if selected)
+   - `property_photos` rows with valid `storage_path` and `url`
+6. Verify photos exist in Supabase Storage `property-photos` bucket
+7. Refresh browser on step 2 — confirm form data restored from localStorage
+
+- [ ] **Step 5: Open final PR**
+
+```bash
+git push origin feat/create-property
+# Open PR: feat/create-property → feat/sub-project-3
+```
+
+---
+
+## Acceptance Criteria Checklist
+
+- [ ] Property created with correct `host_id` (from `host_profiles.id`, not `user.id`)
+- [ ] Both `th` and `en` rows in `property_translations`
+- [ ] Amenities saved in `property_amenities`
+- [ ] Location stored as PostGIS `GEOGRAPHY(POINT, 4326)` — not NULL
+- [ ] Slug generated server-side: `slugify(en_name)-nanoid(6)`
+- [ ] Photos in private Supabase Storage `property-photos` bucket
+- [ ] Photo `url` and `storage_path` stored in `property_photos`
+- [ ] Files > 10MB rejected
+- [ ] Invalid MIME types rejected
+- [ ] `storage_path` prefix verified before DB insert
+- [ ] Max 20 photos enforced
+- [ ] EXIF stripped via `browser-image-compression`
+- [ ] Form state in localStorage (survives refresh on steps 1–4)
+- [ ] Parallel upload with per-photo progress UI
+- [ ] `LocationPicker` uses `dynamic({ ssr: false })`
+- [ ] All visible strings use i18n keys
+- [ ] `revalidatePath` called after draft creation
+- [ ] Audit log inserted on property creation
+- [ ] `pnpm build` passes
