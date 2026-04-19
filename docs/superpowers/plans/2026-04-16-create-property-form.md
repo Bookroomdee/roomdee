@@ -22,6 +22,7 @@
 | `src/modules/host/actions/create-property-draft.ts`          | Create         | Main tx: INSERT property + translations + amenities + PostGIS                                  |
 | `src/modules/host/actions/get-property-photo-signed-url.ts`  | Create         | Auth + validate + issue Supabase signed URL                                                    |
 | `src/modules/host/actions/save-property-photo.ts`            | Create         | Verify storage path + INSERT property_photos                                                   |
+| `src/modules/host/actions/get-property-photos.ts`            | Create (fix)   | Fetch existing photos on reload so user doesn't re-upload duplicates                           |
 | `src/shared/components/BilingualInput.tsx`                   | Create         | TH/EN tab switcher input                                                                       |
 | `src/modules/host/components/PropertyForm.tsx`               | Create         | Wizard shell: step state + localStorage                                                        |
 | `src/modules/host/components/steps/BasicInfoStep.tsx`        | Create         | Step 1                                                                                         |
@@ -2686,8 +2687,8 @@ import { clientEnv } from "@/config/env.client";
 
 export type UploadedPhoto = {
   id: string; // client-only UUID for list key
-  file: File;
-  preview: string; // URL.createObjectURL
+  file?: File; // optional — restored photos from DB have no File object
+  preview: string; // URL.createObjectURL for new uploads, "" for restored photos
   status: "pending" | "uploading" | "done" | "error";
   storagePath?: string;
   url?: string;
@@ -2721,6 +2722,8 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
   );
 
   async function uploadSinglePhoto(photo: UploadedPhoto): Promise<void> {
+    // Guard: restored photos from DB have no File object — should never be re-uploaded
+    if (!photo.file) return;
     updatePhoto(photo.id, { status: "uploading" });
     try {
       // 1. Client-side MIME check
@@ -2859,12 +2862,31 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
               key={photo.id}
               className="relative aspect-square rounded-md overflow-hidden border"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- blob: URLs are not supported by next/image */}
-              <img
-                src={photo.preview}
-                alt={`Property photo ${photo.sortOrder + 1}`}
-                className="h-full w-full object-cover"
-              />
+              {/* Restored photos have no blob preview (private bucket) — show placeholder */}
+              {photo.preview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- blob: URLs are not supported by next/image
+                <img
+                  src={photo.preview}
+                  alt={`Property photo ${photo.sortOrder + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="h-full w-full flex items-center justify-center bg-gray-100">
+                  <svg
+                    className="h-8 w-8 text-gray-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18h16.5M3.75 6h16.5"
+                    />
+                  </svg>
+                </div>
+              )}
 
               {/* Status overlay */}
               {photo.status === "uploading" && (
@@ -2937,9 +2959,10 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
 ```tsx
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { createPropertyDraft } from "@/modules/host/actions/create-property-draft";
+import { getPropertyPhotos } from "@/modules/host/actions/get-property-photos";
 import { PropertyPhotoUpload, type UploadedPhoto } from "../PropertyPhotoUpload";
 import type { PropertyFormData } from "../PropertyForm";
 
@@ -2971,6 +2994,27 @@ export function PhotoStep({
   // RACE-CONDITION FIX: useRef tracks in-flight creation synchronously (useState batches updates).
   // Without this, two rapid clicks both pass the `if (propertyId) return` check and create two drafts.
   const isCreatingRef = useRef(false);
+
+  // On page reload, photos state is lost (File objects can't be serialized to localStorage).
+  // When propertyId is restored from localStorage, fetch existing photos from DB so the user
+  // doesn't re-upload — which would create duplicates in Supabase Storage.
+  useEffect(() => {
+    if (!propertyId) return;
+    getPropertyPhotos(propertyId).then((result) => {
+      if (!result.success || result.photos.length === 0) return;
+      const restored: UploadedPhoto[] = result.photos.map((p) => ({
+        id: p.id,
+        preview: "", // no blob URL — private bucket can't display directly
+        status: "done" as const,
+        storagePath: p.storagePath,
+        url: p.url,
+        sortOrder: p.sortOrder,
+      }));
+      // Functional updater: only restore if photos is still empty (guard against overwriting
+      // in-progress uploads if effect fires at an unexpected time)
+      onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
+    });
+  }, [propertyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Step 5 entry point: create draft first if not already created
   async function ensureDraftCreated(): Promise<string | null> {
@@ -3199,7 +3243,7 @@ WITH CHECK (
 
 **This is infra config — not a code change.** Must be applied manually in each Supabase project (dev/staging/prod).
 
-**Status:** Policy added in Supabase Dashboard but still returning 403 — under investigation (see next fix).
+**Status:** Fixed — policy updated to use `[2]` instead of `[1]` (storagePath includes bucket name prefix so userId is at index 2, not 1).
 
 ---
 
@@ -3246,6 +3290,71 @@ async function handleFilesSelected(files: FileList | null) {
 ```
 
 Build `newPhotos` synchronously before calling `setState`, so it's immediately available for `uploadSinglePhoto`.
+
+### Fix: Duplicate photos on reload — fetch existing photos from DB on step 5 mount
+
+**Problem:** `photos` state lives in React memory — `File` objects cannot be serialized to localStorage, so page reload clears all photos. With `propertyId` restored from localStorage but `photos` empty, user re-uploads the same photos → duplicate rows in `property_photos` table and duplicate files in Supabase Storage.
+
+**Fix — 4 files changed:**
+
+1. **`src/modules/host/actions/get-property-photos.ts`** (new) — auth-guarded server action returning existing `property_photos` rows for a property
+2. **`src/modules/host/components/PropertyPhotoUpload.tsx`** — `file?: File` (optional), guard in `uploadSinglePhoto`, placeholder UI for photos with no preview blob
+3. **`src/modules/host/components/steps/PhotoStep.tsx`** — `useEffect` on `propertyId` change: fetch existing photos, populate state as `status: "done"` with empty preview
+
+**`src/modules/host/actions/get-property-photos.ts`:**
+
+```ts
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+import { z } from "zod";
+
+const uuidSchema = z.string().uuid();
+
+type Result =
+  | { success: true; photos: { id: string; storagePath: string; url: string; sortOrder: number }[] }
+  | { success: false; error: string };
+
+export async function getPropertyPhotos(propertyId: string): Promise<Result> {
+  if (!uuidSchema.safeParse(propertyId).success)
+    return { success: false, error: "INVALID_PROPERTY_ID" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // Verify ownership (IDOR prevention)
+  const owned = await db
+    .select({ id: properties.id })
+    .from(properties)
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(properties.id, propertyId));
+  if (owned.length === 0) return { success: false, error: "NOT_FOUND" };
+
+  const photos = await db
+    .select({
+      id: propertyPhotos.id,
+      storagePath: propertyPhotos.storagePath,
+      url: propertyPhotos.url,
+      sortOrder: propertyPhotos.sortOrder,
+    })
+    .from(propertyPhotos)
+    .where(eq(propertyPhotos.propertyId, propertyId))
+    .orderBy(propertyPhotos.sortOrder);
+
+  return { success: true, photos };
+}
+```
 
 ---
 

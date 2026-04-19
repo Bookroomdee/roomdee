@@ -9,8 +9,8 @@ import { clientEnv } from "@/config/env.client";
 
 export type UploadedPhoto = {
   id: string;
-  file: File;
-  preview: string;
+  file?: File; // optional — restored photos from DB have no File object
+  preview: string; // blob URL for new uploads, "" for restored photos (private bucket)
   status: "pending" | "uploading" | "done" | "error";
   storagePath?: string;
   url?: string;
@@ -44,6 +44,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
   );
 
   async function uploadSinglePhoto(photo: UploadedPhoto): Promise<void> {
+    if (!photo.file) return; // restored photos from DB — no File object, skip re-upload
     updatePhoto(photo.id, { status: "uploading" });
     try {
       if (!ALLOWED_MIMES.includes(photo.file.type)) {
@@ -160,12 +161,30 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
               key={photo.id}
               className="relative aspect-square rounded-md overflow-hidden border"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- blob: URLs not supported by next/image */}
-              <img
-                src={photo.preview}
-                alt={`Property photo ${photo.sortOrder + 1}`}
-                className="h-full w-full object-cover"
-              />
+              {photo.preview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- blob: URLs not supported by next/image
+                <img
+                  src={photo.preview}
+                  alt={`Property photo ${photo.sortOrder + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="h-full w-full flex items-center justify-center bg-gray-100">
+                  <svg
+                    className="h-8 w-8 text-gray-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18h16.5M3.75 6h16.5"
+                    />
+                  </svg>
+                </div>
+              )}
 
               {photo.status === "uploading" && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/40">

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { createPropertyDraft } from "@/modules/host/actions/create-property-draft";
+import { getPropertyPhotos } from "@/modules/host/actions/get-property-photos";
 import { PropertyPhotoUpload, type UploadedPhoto } from "../PropertyPhotoUpload";
 import type { PropertyFormData } from "../PropertyForm";
 
@@ -33,6 +34,25 @@ export function PhotoStep({
   // useRef tracks in-flight draft creation synchronously — useState batches updates so two rapid
   // clicks both pass the `if (propertyId) return` check before state commits.
   const isCreatingRef = useRef(false);
+
+  // On reload, photos state is lost (File objects can't serialize to localStorage).
+  // Fetch existing photos from DB so user doesn't re-upload → duplicate files in Storage.
+  useEffect(() => {
+    if (!propertyId) return;
+    getPropertyPhotos(propertyId).then((result) => {
+      if (!result.success || result.photos.length === 0) return;
+      const restored: UploadedPhoto[] = result.photos.map((p) => ({
+        id: p.id,
+        preview: "", // private bucket — no direct URL; placeholder shown instead
+        status: "done" as const,
+        storagePath: p.storagePath,
+        url: p.url,
+        sortOrder: p.sortOrder,
+      }));
+      // Only restore if photos still empty — don't overwrite in-progress uploads
+      onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
+    });
+  }, [propertyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function ensureDraftCreated(): Promise<string | null> {
     if (propertyId) return propertyId;
