@@ -3449,9 +3449,10 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
   if (rows.length === 0) return { success: true, photos: [] };
 
   // Batch-generate signed read URLs (1hr TTL) — one round-trip for all photos
-  // storagePath format: "property-photos/{userId}/{propertyId}/{file}" (includes bucket prefix)
-  // Strip "property-photos/" prefix because createSignedUrls path is relative to the bucket
-  const paths = rows.map((r) => r.storagePath.replace(/^property-photos\//, ""));
+  // storagePath in DB includes bucket subfolder prefix ("property-photos/{userId}/{propertyId}/{file}")
+  // because createSignedUploadUrl was called with that full path — pass it as-is to createSignedUrls.
+  // BUG FIX: do NOT strip "property-photos/" prefix — that path IS the actual path within the bucket.
+  const paths = rows.map((r) => r.storagePath);
   const { data: signed, error: signedError } = await supabase.storage
     .from("property-photos")
     .createSignedUrls(paths, 60 * 60); // 1hr TTL

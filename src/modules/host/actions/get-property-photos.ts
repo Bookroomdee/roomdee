@@ -52,8 +52,9 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
 
   if (rows.length === 0) return { success: true, photos: [] };
 
-  // Strip "property-photos/" prefix — createSignedUrls path is relative to the bucket
-  const paths = rows.map((r) => r.storagePath.replace(/^property-photos\//, ""));
+  // storagePath in DB includes the bucket subfolder prefix (e.g. "property-photos/userId/…")
+  // because createSignedUploadUrl was called with that full path — so use it as-is.
+  const paths = rows.map((r) => r.storagePath);
   const { data: signed, error: signedError } = await supabase.storage
     .from("property-photos")
     .createSignedUrls(paths, 60 * 60); // 1hr TTL
