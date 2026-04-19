@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Become a Host — Step 1 | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580",
+        "secondary-container": "#fe9400", "tertiary-fixed": "#7ef6ec",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "surface-container": "#eeedf4", "surface-container-high": "#e8e7ee",
+        "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "error": "#ba1a1a", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: { "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)" }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#f4f3fa; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR — Host Wizard (minimal)
+═══════════════════════════════════════════════════════ -->
+<nav style="background:#fff;border-bottom:1px solid #e8e7ee;height:72px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <!-- Logo -->
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:26px;font-weight:800;color:#002155;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+    </div>
+    <!-- Center: Step progress -->
+    <div style="display:flex;align-items:center;gap:0;">
+      <!-- Step 1 — ACTIVE -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#fff;">1</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;white-space:nowrap;">Property Type</span>
+      </div>
+      <div style="width:48px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 2 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">2</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Location</span>
+      </div>
+      <div style="width:48px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 3 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">3</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Details</span>
+      </div>
+      <div style="width:48px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 4 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">4</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Photos</span>
+      </div>
+      <div style="width:48px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 5 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">5</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Pricing</span>
+      </div>
+    </div>
+    <!-- Save & Exit -->
+    <button style="padding:9px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:14px;font-weight:500;color:#434651;cursor:pointer;">Save & Exit</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     PROGRESS BAR (thin, top)
+═══════════════════════════════════════════════════════ -->
+<div style="height:3px;background:#e8e7ee;">
+  <div style="height:100%;width:20%;background:linear-gradient(90deg,#002155,#003580);"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════ -->
+<div style="max-width:800px;margin:40px auto;padding:0 24px;">
+
+  <!-- Main card -->
+  <div style="background:#fff;border-radius:24px;padding:48px;box-shadow:0px 2px 8px rgba(0,0,0,0.08);">
+
+    <!-- Step indicator -->
+    <p style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 12px;">Step 1 of 5</p>
+
+    <!-- Heading -->
+    <h1 style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;margin:0 0 8px;">What type of property do you want to list?</h1>
+    <p style="font-family:Inter;font-size:15px;color:#434651;margin:0 0 36px;line-height:1.5;">Choose the option that best describes your property</p>
+
+    <!-- ─── Property Type Grid (2×4) ─── -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px;">
+
+      <!-- Hotel — unselected -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">hotel</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">Hotel</span>
+      </div>
+
+      <!-- House / Villa — unselected -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">house</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">House / Villa</span>
+      </div>
+
+      <!-- Condo — SELECTED -->
+      <div style="border:2px solid #002155;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#eef1fb;position:relative;">
+        <!-- Checkmark badge -->
+        <div style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+        </div>
+        <span class="material-symbols-outlined filled" style="font-size:36px;color:#002155;">apartment</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#002155;">Condo</span>
+      </div>
+
+      <!-- Resort — unselected -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">beach_access</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">Resort</span>
+      </div>
+
+      <!-- Guesthouse -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">bed</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">Guesthouse</span>
+      </div>
+
+      <!-- Serviced Apartment -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">business</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;text-align:center;">Serviced Apt</span>
+      </div>
+
+      <!-- Boat -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">sailing</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">Boat / Houseboat</span>
+      </div>
+
+      <!-- Unique Stay -->
+      <div style="border:1.5px solid #c4c6d3;border-radius:16px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:#fff;">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#747782;">auto_awesome</span>
+        <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#434651;">Unique Stay</span>
+      </div>
+    </div>
+
+    <!-- ─── Sub-category (shows for Condo) ─── -->
+    <div style="background:#f4f3fa;border-radius:16px;padding:24px;margin-bottom:24px;">
+      <p style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;margin:0 0 12px;">Great! Now tell us more about your condo:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <!-- Studio chip -->
+        <div style="padding:8px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;cursor:pointer;">
+          <span style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;">Studio</span>
+        </div>
+        <!-- 1 Bedroom — SELECTED -->
+        <div style="padding:8px 20px;border:none;border-radius:9999px;background:#002155;cursor:pointer;">
+          <span style="font-family:Inter;font-size:13px;font-weight:600;color:#fff;">1 Bedroom</span>
+        </div>
+        <!-- 2+ -->
+        <div style="padding:8px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;cursor:pointer;">
+          <span style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;">2+ Bedrooms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Info box ─── -->
+    <div style="background:#edfffe;border:1px solid #7ef6ec;border-radius:12px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;margin-bottom:40px;">
+      <span class="material-symbols-outlined filled" style="font-size:20px;color:#00413d;">lightbulb</span>
+      <p style="font-family:Inter;font-size:14px;color:#002927;line-height:1.5;margin:0;">
+        <strong>Condos in Bangkok are among the most searched properties on RoomDee.</strong> Great choice! Hosts in this category earn an average of ฿45,000/month.
+      </p>
+    </div>
+
+    <!-- ─── Navigation buttons ─── -->
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button style="padding:12px 28px;border:none;background:transparent;font-family:Inter;font-size:14px;font-weight:500;color:#c4c6d3;cursor:default;">← Back</button>
+      <button style="padding:14px 40px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:15px;font-weight:700;cursor:pointer;">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ─── Why host on RoomDee? section ─── -->
+  <div style="margin-top:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0px 1px 3px rgba(0,0,0,0.06);display:flex;align-items:flex-start;gap:12px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#fe9400;">star</span>
+      <div>
+        <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">Avg. ฿45,000/month</div>
+        <div style="font-family:Inter;font-size:12px;color:#747782;margin-top:2px;">Earned by Bangkok hosts</div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0px 1px 3px rgba(0,0,0,0.06);display:flex;align-items:flex-start;gap:12px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#002155;">verified_user</span>
+      <div>
+        <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">Host Protection</div>
+        <div style="font-family:Inter;font-size:12px;color:#747782;margin-top:2px;">Property insurance included</div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0px 1px 3px rgba(0,0,0,0.06);display:flex;align-items:flex-start;gap:12px;">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#00413d;">phone_android</span>
+      <div>
+        <div style="font-family:Manrope;font-size:15px;font-weight:700;color:#002155;">Mobile Management</div>
+        <div style="font-family:Inter;font-size:12px;color:#747782;margin-top:2px;">Manage from your phone</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

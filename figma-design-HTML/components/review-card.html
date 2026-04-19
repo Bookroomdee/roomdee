@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee Components — Review Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #e8e7ee; padding: 32px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.label { font-size: 11px; font-weight: 600; color: #747782; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;margin-bottom:4px;">Review Card — All Variants</h1>
+<p style="font-size:13px;color:#747782;margin-bottom:32px;">Guest review card, Host response, Summary banner, Write Review form</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+
+  <!-- ========== VARIANT 1: Full Review Card ========== -->
+  <div>
+    <p class="label">Full Review Card</p>
+    <div style="width:360px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <!-- Reviewer -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#002155,#003580);display:flex;align-items:center;justify-content:center;font-family:Manrope;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;">NP</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <p style="font-size:14px;font-weight:700;color:#1a1b20;margin:0;">Nattawee P.</p>
+            <span style="font-size:11px;color:#747782;">Apr 2026</span>
+          </div>
+          <!-- Stars -->
+          <div style="display:flex;gap:1px;margin-top:2px;">
+            <span class="material-symbols-outlined filled" style="font-size:15px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:15px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:15px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:15px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:15px;color:#fe9400;">star</span>
+          </div>
+        </div>
+      </div>
+      <!-- Review Text -->
+      <p style="font-size:14px;color:#434651;line-height:1.65;margin:0 0 14px;">"Amazing location, super clean and the host was very responsive. BTS access was perfect — literally 2 minutes to Nana station. The welcome package was a lovely surprise. Would definitely stay again!"</p>
+      <!-- Category Ratings -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f4f3fa;border-radius:10px;">
+          <span style="font-size:11px;color:#747782;">Cleanliness</span>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1b20;">5.0</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f4f3fa;border-radius:10px;">
+          <span style="font-size:11px;color:#747782;">Location</span>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1b20;">5.0</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f4f3fa;border-radius:10px;">
+          <span style="font-size:11px;color:#747782;">Check-in</span>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1b20;">4.5</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f4f3fa;border-radius:10px;">
+          <span style="font-size:11px;color:#747782;">Value</span>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1b20;">5.0</span>
+          </div>
+        </div>
+      </div>
+      <!-- Host Response -->
+      <div style="padding:12px;background:#eef1fb;border-radius:14px;border-left:3px solid #002155;">
+        <p style="font-size:11px;font-weight:700;color:#002155;margin:0 0 4px;">Response from Poom (Host)</p>
+        <p style="font-size:12px;color:#434651;line-height:1.5;margin:0;">"Thank you so much Nattawee! We're so glad you enjoyed your stay. Looking forward to hosting you again soon! 🙏"</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VARIANT 2: Compact Card (Grid view) ========== -->
+  <div>
+    <p class="label">Compact Card</p>
+    <div style="width:280px;background:#ffffff;border-radius:20px;padding:16px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8c5000,#fe9400);display:flex;align-items:center;justify-content:center;font-family:Manrope;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;">SK</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <p style="font-size:13px;font-weight:700;color:#1a1b20;margin:0;">Sarah K.</p>
+            <div style="display:flex;gap:1px;">
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+            </div>
+          </div>
+          <p style="font-size:10px;color:#747782;margin:0;">Mar 2026</p>
+        </div>
+      </div>
+      <p style="font-size:13px;color:#434651;line-height:1.55;margin:0;">"The villa is stunning! Poom is such a thoughtful host — everything was ready for us. Will definitely return."</p>
+    </div>
+
+    <!-- 4-star variant -->
+    <p class="label" style="margin-top:20px;">Compact Card — 4 Stars</p>
+    <div style="width:280px;background:#ffffff;border-radius:20px;padding:16px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#003a36,#00413d);display:flex;align-items:center;justify-content:center;font-family:Manrope;font-size:13px;font-weight:800;color:#7ef6ec;flex-shrink:0;">RL</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <p style="font-size:13px;font-weight:700;color:#1a1b20;margin:0;">Ranee L.</p>
+            <div style="display:flex;gap:1px;">
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#fe9400;">star</span>
+              <span class="material-symbols-outlined" style="font-size:12px;color:#c4c6d3;">star</span>
+            </div>
+          </div>
+          <p style="font-size:10px;color:#747782;margin:0;">Feb 2026</p>
+        </div>
+      </div>
+      <p style="font-size:13px;color:#434651;line-height:1.55;margin:0;">"Great studio for business travel. Fast WiFi, great AC. Shower pressure was a bit low — would be 5 stars otherwise."</p>
+    </div>
+  </div>
+
+  <!-- ========== VARIANT 3: Rating Summary Banner ========== -->
+  <div>
+    <p class="label">Rating Summary Banner</p>
+    <div style="width:360px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <!-- Overall -->
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e8e7ee;">
+        <div style="text-align:center;">
+          <p style="font-family:Manrope;font-size:48px;font-weight:800;color:#002155;margin:0;line-height:1;">4.9</p>
+          <div style="display:flex;gap:2px;justify-content:center;margin:4px 0;">
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+          </div>
+          <p style="font-size:12px;color:#747782;margin:0;">128 reviews</p>
+        </div>
+        <!-- Bar Chart -->
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:#747782;width:10px;">5</span>
+            <div style="flex:1;height:6px;background:#e8e7ee;border-radius:9999px;overflow:hidden;">
+              <div style="height:100%;background:#fe9400;border-radius:9999px;width:88%;"></div>
+            </div>
+            <span style="font-size:10px;color:#747782;width:20px;">113</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:#747782;width:10px;">4</span>
+            <div style="flex:1;height:6px;background:#e8e7ee;border-radius:9999px;overflow:hidden;">
+              <div style="height:100%;background:#fe9400;border-radius:9999px;width:10%;opacity:0.5;"></div>
+            </div>
+            <span style="font-size:10px;color:#747782;width:20px;">12</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:#747782;width:10px;">3</span>
+            <div style="flex:1;height:6px;background:#e8e7ee;border-radius:9999px;overflow:hidden;">
+              <div style="height:100%;background:#fe9400;border-radius:9999px;width:2%;opacity:0.3;"></div>
+            </div>
+            <span style="font-size:10px;color:#747782;width:20px;">3</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:#747782;width:10px;">2</span>
+            <div style="flex:1;height:6px;background:#e8e7ee;border-radius:9999px;"></div>
+            <span style="font-size:10px;color:#747782;width:20px;">0</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:#747782;width:10px;">1</span>
+            <div style="flex:1;height:6px;background:#e8e7ee;border-radius:9999px;"></div>
+            <span style="font-size:10px;color:#747782;width:20px;">0</span>
+          </div>
+        </div>
+      </div>
+      <!-- Category Breakdown -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">cleaning_services</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">Cleanliness</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">4.9</p>
+        </div>
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">location_on</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">Location</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">5.0</p>
+        </div>
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">wifi</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">WiFi</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">4.8</p>
+        </div>
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">communication</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">Communication</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">5.0</p>
+        </div>
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">key</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">Check-in</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">4.9</p>
+        </div>
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">attach_money</span>
+          <p style="font-size:11px;color:#747782;margin:2px 0;">Value</p>
+          <p style="font-family:Manrope;font-size:15px;font-weight:800;color:#002155;margin:0;">4.8</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VARIANT 4: Write Review Form ========== -->
+  <div>
+    <p class="label">Write Review Form</p>
+    <div style="width:360px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0 0 4px;">Write a Review</h3>
+      <p style="font-size:12px;color:#747782;margin:0 0 16px;">Your honest review helps future travelers.</p>
+
+      <!-- Property mini -->
+      <div style="display:flex;gap:10px;padding:10px 12px;background:#f4f3fa;border-radius:14px;margin-bottom:16px;">
+        <div style="width:44px;height:38px;border-radius:10px;background:linear-gradient(135deg,#002155,#003580);flex-shrink:0;"></div>
+        <div>
+          <p style="font-size:13px;font-weight:600;color:#1a1b20;margin:0;">Sukhumvit Modern Studio</p>
+          <p style="font-size:11px;color:#747782;margin:0;">Stayed 15–18 Apr 2026</p>
+        </div>
+      </div>
+
+      <!-- Star Rating Selector -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:8px;">Overall Rating</label>
+        <div style="display:flex;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">star</span>
+          <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">star</span>
+          <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">star</span>
+          <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">star</span>
+          <span class="material-symbols-outlined filled" style="font-size:32px;color:#fe9400;">star</span>
+        </div>
+        <p style="font-size:12px;font-weight:600;color:#fe9400;margin-top:4px;">Excellent!</p>
+      </div>
+
+      <!-- Text Area -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:6px;">Tell others about your experience</label>
+        <div style="width:100%;padding:12px 14px;border-radius:14px;background:#ffffff;border:2px solid #002155;font-size:13px;color:#434651;line-height:1.6;min-height:100px;box-sizing:border-box;">Amazing stay! Super clean, great location near BTS. Host was very responsive and the welcome package was a lovely touch.</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <span style="font-size:11px;color:#747782;">142/500</span>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button style="width:100%;padding:12px;border-radius:16px;background:#fe9400;color:#fff;font-size:14px;font-weight:700;border:none;">Submit Review</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

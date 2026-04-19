@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee Components — Booking Status Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "tertiary-fixed": "#7ef6ec", "error": "#ba1a1a",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #e8e7ee; padding: 32px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.label { font-size: 11px; font-weight: 600; color: #747782; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;margin-bottom:4px;">Booking Status Card — All Variants</h1>
+<p style="font-size:13px;color:#747782;margin-bottom:32px;">Upcoming · Confirmed · Pending Payment · Completed · Cancelled</p>
+
+<div style="display:flex;flex-direction:column;gap:16px;max-width:680px;">
+
+  <!-- ========== UPCOMING — CONFIRMED ========== -->
+  <div>
+    <p class="label">Upcoming — CONFIRMED</p>
+    <div style="background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <div style="display:flex;gap:16px;">
+        <!-- Photo -->
+        <div style="width:120px;height:100px;border-radius:16px;background:linear-gradient(135deg,#001633,#002155,#003580);flex-shrink:0;"></div>
+        <!-- Content -->
+        <div style="flex:1;">
+          <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <p style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Sukhumvit Modern Studio — BTS Nana</p>
+              <p style="font-size:12px;color:#747782;margin:0;">Condo · 1 Bedroom · Sukhumvit, Bangkok</p>
+            </div>
+            <!-- Status Badge -->
+            <div style="display:flex;align-items:center;gap:4px;background:#d4f7d8;border-radius:9999px;padding:4px 10px;flex-shrink:0;margin-left:12px;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#1a7f37;">check_circle</span>
+              <span style="font-size:11px;font-weight:700;color:#1a7f37;">CONFIRMED</span>
+            </div>
+          </div>
+          <!-- Details Chips -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">calendar_today</span>
+              <span style="font-size:12px;color:#434651;font-weight:500;">15–18 Apr 2026</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">nights_stay</span>
+              <span style="font-size:12px;color:#434651;font-weight:500;">3 nights</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">group</span>
+              <span style="font-size:12px;color:#434651;font-weight:500;">2 Adults</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#fe9400;">payments</span>
+              <span style="font-size:12px;font-weight:600;color:#1a1b20;">฿8,400</span>
+            </div>
+          </div>
+          <!-- Actions -->
+          <div style="display:flex;gap:8px;">
+            <button style="padding:6px 14px;border-radius:9999px;border:1.5px solid #002155;background:#fff;color:#002155;font-size:12px;font-weight:600;">View Details</button>
+            <button style="padding:6px 14px;border-radius:9999px;border:1.5px solid #c4c6d3;background:#fff;color:#434651;font-size:12px;font-weight:600;">Contact Host</button>
+            <button style="padding:6px 14px;border-radius:9999px;border:1.5px solid #e2e2e9;background:#fff;color:#747782;font-size:12px;font-weight:500;">Add to Calendar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== UPCOMING — PENDING PAYMENT ========== -->
+  <div>
+    <p class="label">Upcoming — PENDING PAYMENT</p>
+    <div style="background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);border:1.5px solid #fed7aa;">
+      <div style="display:flex;gap:16px;">
+        <div style="width:120px;height:100px;border-radius:16px;background:linear-gradient(135deg,#003a36,#004d47);flex-shrink:0;position:relative;">
+          <!-- Urgency indicator -->
+          <div style="position:absolute;top:-6px;right:-6px;width:14px;height:14px;background:#fe9400;border-radius:50%;border:2px solid #fff;"></div>
+        </div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <p style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Phuket Beachfront Villa</p>
+              <p style="font-size:12px;color:#747782;margin:0;">House Villa · Patong, Phuket</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;background:#fef3d9;border-radius:9999px;padding:4px 10px;flex-shrink:0;margin-left:12px;border:1px solid #fe9400;">
+              <span class="material-symbols-outlined filled" style="font-size:13px;color:#8c5000;">schedule</span>
+              <span style="font-size:11px;font-weight:700;color:#8c5000;">PENDING PAYMENT</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#747782;">calendar_today</span>
+              <span style="font-size:12px;color:#434651;font-weight:500;">20–27 Apr 2026</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#f4f3fa;border-radius:9999px;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#fe9400;">payments</span>
+              <span style="font-size:12px;font-weight:600;color:#1a1b20;">฿28,000</span>
+            </div>
+            <!-- Timer chip -->
+            <div style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#edfffe;border-radius:9999px;border:1px solid #7ef6ec;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;color:#002155;">timer</span>
+              <span style="font-size:12px;font-weight:700;color:#002155;">14:32</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button style="padding:7px 16px;border-radius:9999px;background:#fe9400;color:#fff;font-size:12px;font-weight:700;border:none;">Pay Now</button>
+            <button style="padding:6px 14px;border-radius:9999px;border:1.5px solid #c4c6d3;background:#fff;color:#434651;font-size:12px;font-weight:600;">View Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== COMPLETED ========== -->
+  <div>
+    <p class="label">Completed — With Review CTA</p>
+    <div style="background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);">
+      <div style="display:flex;gap:16px;">
+        <div style="width:100px;height:84px;border-radius:14px;background:linear-gradient(135deg,#1a3a5c,#2a5a8c);flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:6px;">
+            <div>
+              <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Pattaya Seaview Condo</p>
+              <p style="font-size:12px;color:#747782;margin:0;">Condo · Pattaya, Chonburi</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;background:#f4f3fa;border-radius:9999px;padding:4px 10px;flex-shrink:0;margin-left:10px;">
+              <span style="font-size:11px;font-weight:700;color:#747782;">COMPLETED</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:4px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;">
+              <span style="font-size:11px;color:#434651;">1–5 Mar 2026 · 4 nights</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;">
+              <span style="font-size:11px;font-weight:600;color:#1a1b20;">฿14,800</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button style="padding:6px 14px;border-radius:9999px;background:#fe9400;color:#fff;font-size:12px;font-weight:700;border:none;display:flex;align-items:center;gap:4px;">
+              <span class="material-symbols-outlined" style="font-size:14px;">star</span>
+              Write Review
+            </button>
+            <button style="padding:6px 14px;border-radius:9999px;border:1.5px solid #002155;background:#fff;color:#002155;font-size:12px;font-weight:600;">Book Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CANCELLED ========== -->
+  <div>
+    <p class="label">Cancelled</p>
+    <div style="background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);opacity:0.75;">
+      <div style="display:flex;gap:16px;">
+        <div style="width:100px;height:84px;border-radius:14px;background:linear-gradient(135deg,#c0b8c0,#9090a0);flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:6px;">
+            <div>
+              <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Chiang Mai Hilltop Resort</p>
+              <p style="font-size:12px;color:#747782;margin:0;">Resort · Doi Suthep, Chiang Mai</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;background:#ffdad6;border-radius:9999px;padding:4px 10px;flex-shrink:0;margin-left:10px;">
+              <span class="material-symbols-outlined filled" style="font-size:12px;color:#ba1a1a;">cancel</span>
+              <span style="font-size:11px;font-weight:700;color:#ba1a1a;">CANCELLED</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:4px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;">
+              <span style="font-size:11px;color:#434651;text-decoration:line-through;">10–14 Mar 2026</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <p style="font-size:12px;color:#747782;margin:0;">Refunded: <span style="font-weight:600;color:#1a7f37;">฿12,600</span> → Bank account</p>
+            <button style="padding:5px 12px;border-radius:9999px;background:#f4f3fa;color:#434651;font-size:11px;font-weight:600;border:none;">View Receipt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PENDING HOST APPROVAL ========== -->
+  <div>
+    <p class="label">Pending Host Approval</p>
+    <div style="background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 1px 3px 1px rgba(0,0,0,0.06);border:1.5px dashed #c4c6d3;">
+      <div style="display:flex;gap:16px;">
+        <div style="width:100px;height:84px;border-radius:14px;background:linear-gradient(135deg,#3a4a6c,#002155);flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:6px;">
+            <div>
+              <p style="font-family:Manrope;font-size:14px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Hua Hin Beachfront Suite</p>
+              <p style="font-size:12px;color:#747782;margin:0;">Hotel · Hua Hin, Prachuap</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;background:#eef1fb;border-radius:9999px;padding:4px 10px;flex-shrink:0;margin-left:10px;">
+              <span class="material-symbols-outlined" style="font-size:12px;color:#002155;">hourglass_empty</span>
+              <span style="font-size:11px;font-weight:700;color:#002155;">AWAITING HOST</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:4px;padding:3px 8px;background:#f4f3fa;border-radius:9999px;">
+              <span style="font-size:11px;color:#434651;">22–25 Apr 2026 · 3 nights</span>
+            </div>
+          </div>
+          <p style="font-size:12px;color:#747782;margin:0 0 6px;">Host typically responds within <strong>2 hours</strong></p>
+          <button style="padding:5px 12px;border-radius:9999px;border:1.5px solid #ba1a1a;background:#fff;color:#ba1a1a;font-size:11px;font-weight:600;">Cancel Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

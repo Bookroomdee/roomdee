@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee Components — Host Stats Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "tertiary-fixed": "#7ef6ec", "error": "#ba1a1a",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #e8e7ee; padding: 32px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.label { font-size: 11px; font-weight: 600; color: #747782; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;margin-bottom:4px;">Host Stats Card — All Variants</h1>
+<p style="font-size:13px;color:#747782;margin-bottom:32px;">Earnings · Bookings · Rating · Occupancy · Payout — with trend indicators</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin-bottom:32px;">
+
+  <!-- Earnings Card -->
+  <div>
+    <p class="label">Earnings Card</p>
+    <div style="width:220px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="width:40px;height:40px;border-radius:14px;background:#eef1fb;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">payments</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;background:#d4f7d8;border-radius:9999px;padding:3px 8px;">
+          <span class="material-symbols-outlined" style="font-size:12px;color:#1a7f37;">trending_up</span>
+          <span style="font-size:11px;font-weight:600;color:#1a7f37;">+12.4%</span>
+        </div>
+      </div>
+      <p style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;margin:0 0 2px;">฿142,500</p>
+      <p style="font-size:12px;color:#747782;margin:0 0 10px;">Total Earnings (Apr)</p>
+      <!-- Mini bar chart placeholder -->
+      <div style="display:flex;align-items:flex-end;gap:4px;height:36px;">
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:40%;"></div>
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:65%;"></div>
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:45%;"></div>
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:80%;"></div>
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:55%;"></div>
+        <div style="flex:1;background:#eef1fb;border-radius:3px 3px 0 0;height:70%;"></div>
+        <div style="flex:1;background:#002155;border-radius:3px 3px 0 0;height:100%;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span style="font-size:9px;color:#c4c6d3;">Jan</span>
+        <span style="font-size:9px;color:#c4c6d3;">Apr</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings Card -->
+  <div>
+    <p class="label">Bookings Card</p>
+    <div style="width:200px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="width:40px;height:40px;border-radius:14px;background:#eef1fb;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">book_online</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;background:#d4f7d8;border-radius:9999px;padding:3px 8px;">
+          <span class="material-symbols-outlined" style="font-size:12px;color:#1a7f37;">trending_up</span>
+          <span style="font-size:11px;font-weight:600;color:#1a7f37;">+3</span>
+        </div>
+      </div>
+      <p style="font-family:Manrope;font-size:36px;font-weight:800;color:#002155;margin:0 0 2px;">18</p>
+      <p style="font-size:12px;color:#747782;margin:0 0 12px;">Bookings This Month</p>
+      <!-- Breakdown -->
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#1a7f37;"></div>
+            <span style="font-size:11px;color:#434651;">Confirmed</span>
+          </div>
+          <span style="font-size:11px;font-weight:600;color:#1a1b20;">14</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#fe9400;"></div>
+            <span style="font-size:11px;color:#434651;">Pending</span>
+          </div>
+          <span style="font-size:11px;font-weight:600;color:#1a1b20;">3</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ba1a1a;"></div>
+            <span style="font-size:11px;color:#434651;">Cancelled</span>
+          </div>
+          <span style="font-size:11px;font-weight:600;color:#1a1b20;">1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Card -->
+  <div>
+    <p class="label">Rating Card</p>
+    <div style="width:200px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="width:40px;height:40px;border-radius:14px;background:#fef3d9;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#fe9400;">star</span>
+        </div>
+        <div style="padding:3px 8px;background:#eef1fb;border-radius:9999px;">
+          <span style="font-size:11px;font-weight:600;color:#002155;">47 reviews</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:2px;">
+        <p style="font-family:Manrope;font-size:36px;font-weight:800;color:#002155;margin:0;">4.92</p>
+        <p style="font-size:14px;color:#747782;margin:0;">/ 5</p>
+      </div>
+      <p style="font-size:12px;color:#747782;margin:0 0 12px;">Average Rating</p>
+      <!-- Star distribution -->
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;color:#747782;width:8px;">5</span>
+          <div style="flex:1;height:5px;background:#eef1fb;border-radius:9999px;overflow:hidden;">
+            <div style="height:100%;background:#fe9400;border-radius:9999px;width:85%;"></div>
+          </div>
+          <span style="font-size:10px;color:#747782;">40</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;color:#747782;width:8px;">4</span>
+          <div style="flex:1;height:5px;background:#eef1fb;border-radius:9999px;overflow:hidden;">
+            <div style="height:100%;background:#fe9400;border-radius:9999px;width:12%;"></div>
+          </div>
+          <span style="font-size:10px;color:#747782;">6</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;color:#747782;width:8px;">3</span>
+          <div style="flex:1;height:5px;background:#eef1fb;border-radius:9999px;overflow:hidden;">
+            <div style="height:100%;background:#fe9400;border-radius:9999px;width:2%;"></div>
+          </div>
+          <span style="font-size:10px;color:#747782;">1</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;color:#747782;width:8px;">2</span>
+          <div style="flex:1;height:5px;background:#eef1fb;border-radius:9999px;overflow:hidden;"></div>
+          <span style="font-size:10px;color:#747782;">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Occupancy Card -->
+  <div>
+    <p class="label">Occupancy Card</p>
+    <div style="width:200px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="width:40px;height:40px;border-radius:14px;background:#edfffe;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">bed</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;background:#d4f7d8;border-radius:9999px;padding:3px 8px;">
+          <span style="font-size:11px;font-weight:600;color:#1a7f37;">Above avg</span>
+        </div>
+      </div>
+      <p style="font-family:Manrope;font-size:36px;font-weight:800;color:#002155;margin:0 0 2px;">78%</p>
+      <p style="font-size:12px;color:#747782;margin:0 0 12px;">Occupancy Rate (Apr)</p>
+      <!-- Progress ring visual (CSS) -->
+      <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+        <div style="width:80px;height:80px;border-radius:50%;background:conic-gradient(#002155 0% 78%,#eef1fb 78% 100%);"></div>
+        <div style="position:absolute;top:10px;left:10px;width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:16px;font-weight:800;color:#002155;">78%</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div style="width:8px;height:8px;border-radius:2px;background:#002155;"></div>
+          <span style="font-size:10px;color:#747782;">Booked</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div style="width:8px;height:8px;border-radius:2px;background:#eef1fb;"></div>
+          <span style="font-size:10px;color:#747782;">Available</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Payout Card — Full Width -->
+<div style="margin-bottom:24px;">
+  <p class="label">Payout Card</p>
+  <div style="max-width:680px;background:linear-gradient(135deg,#001a40,#002155,#003a36);border-radius:24px;padding:24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0px 4px 8px 3px rgba(0,0,0,0.10);">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span class="material-symbols-outlined filled" style="font-size:20px;color:#7ef6ec;">account_balance</span>
+        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.05em;">Next Payout</span>
+      </div>
+      <p style="font-family:Manrope;font-size:36px;font-weight:800;color:#fff;margin:0 0 4px;">฿36,400</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.6);margin:0 0 4px;">Scheduled for <strong style="color:rgba(255,255,255,0.9);">Friday, 18 April 2026</strong></p>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+        <span style="font-size:12px;color:rgba(255,255,255,0.5);">Bangkok Bank ····4521</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3px;margin-left:20px;">
+      <!-- Small breakdown -->
+      <div style="background:rgba(255,255,255,0.08);border-radius:14px;padding:14px 18px;min-width:200px;">
+        <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:0 0 8px;">Breakdown</p>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;color:rgba(255,255,255,0.6);">Gross bookings</span>
+          <span style="font-size:12px;font-weight:600;color:#fff;">฿40,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;color:rgba(255,255,255,0.6);">Platform fee (9%)</span>
+          <span style="font-size:12px;font-weight:600;color:#fe9400;">−฿3,600</span>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,0.1);margin:6px 0;"></div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:700;color:#fff;">Net payout</span>
+          <span style="font-family:Manrope;font-size:14px;font-weight:800;color:#7ef6ec;">฿36,400</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Superhost Progress Card -->
+<div>
+  <p class="label">Superhost Progress Card</p>
+  <div style="max-width:440px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#fef3d9,#fedbb4);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined filled" style="font-size:24px;color:#fe9400;">workspace_premium</span>
+      </div>
+      <div>
+        <p style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;margin:0 0 2px;">Superhost Status</p>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="material-symbols-outlined filled" style="font-size:14px;color:#1a7f37;">check_circle</span>
+          <span style="font-size:12px;font-weight:600;color:#1a7f37;">Active · Renewed Jan 2026</span>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#747782;margin:0 0 12px;">Requirements for next review (Jul 2026)</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#1a7f37;">check_circle</span>
+          <span style="font-size:13px;color:#1a1b20;">Rating ≥ 4.8</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#1a7f37;">4.92 ✓</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#1a7f37;">check_circle</span>
+          <span style="font-size:13px;color:#1a1b20;">≥ 10 completed stays</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#1a7f37;">47 ✓</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#1a7f37;">check_circle</span>
+          <span style="font-size:13px;color:#1a1b20;">Response rate ≥ 90%</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#1a7f37;">98% ✓</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">schedule</span>
+          <span style="font-size:13px;color:#1a1b20;">Cancellation rate &lt; 1%</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#fe9400;">1.2% (borderline)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee Components — Amenity Chips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "tertiary-fixed": "#7ef6ec", "surface": "#faf8ff",
+        "surface-container-low": "#f4f3fa", "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #e8e7ee; padding: 32px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.label { font-size: 11px; font-weight: 600; color: #747782; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+/* Chip styles */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9999px; font-size: 13px; font-weight: 500; }
+.chip-default { background: #ffffff; color: #1a1b20; border: 1.5px solid #c4c6d3; }
+.chip-selected { background: #eef1fb; color: #002155; border: 2px solid #002155; font-weight: 600; }
+.chip-highlight { background: #edfffe; color: #002155; border: 1.5px solid #7ef6ec; }
+/* Grid cell card */
+.amenity-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 12px; background: #ffffff; border-radius: 16px; text-align: center; min-width: 90px; border: 1.5px solid #e8e7ee; }
+.amenity-cell.selected { background: #eef1fb; border-color: #002155; border-width: 2px; }
+.amenity-cell.checked { background: #002155; border-color: #002155; }
+</style>
+</head>
+<body>
+
+<h1 style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;margin-bottom:4px;">Amenity Chips — All Variants</h1>
+<p style="font-size:13px;color:#747782;margin-bottom:32px;">All amenity icon+label chip sets — Default, Selected, Grid card formats</p>
+
+<!-- ========== SECTION 1: Pill Chips ========== -->
+<div style="margin-bottom:36px;">
+  <p class="label">Pill Chips — Default (Unselected)</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">wifi</span> WiFi</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">ac_unit</span> Air Conditioning</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">pool</span> Swimming Pool</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">local_parking</span> Free Parking</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">kitchen</span> Kitchen</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">fitness_center</span> Gym</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">elevator</span> Elevator</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">local_laundry_service</span> Washer</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">tv</span> Smart TV</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">balcony</span> Balcony</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">bathtub</span> Bathtub</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">local_dining</span> Breakfast</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">pets</span> Pet Friendly</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">smoke_free</span> No Smoking</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">beach_access</span> Beach Access</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">hot_tub</span> Hot Tub</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">security</span> Security</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">concierge</span> Concierge</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">local_airport</span> Airport Shuttle</div>
+    <div class="chip chip-default"><span class="material-symbols-outlined filled" style="font-size:16px;color:#747782;">child_care</span> Kids Friendly</div>
+  </div>
+
+  <p class="label">Pill Chips — Selected (Navy)</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">wifi</span> WiFi</div>
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">ac_unit</span> Air Conditioning</div>
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">pool</span> Swimming Pool</div>
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">local_parking</span> Free Parking</div>
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">kitchen</span> Kitchen</div>
+    <div class="chip chip-selected"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">fitness_center</span> Gym</div>
+  </div>
+
+  <p class="label">Pill Chips — Highlight (Teal) — Featured Amenities</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="chip chip-highlight"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">pool</span> Rooftop Pool</div>
+    <div class="chip chip-highlight"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">beach_access</span> Private Beach</div>
+    <div class="chip chip-highlight"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">spa</span> Spa & Wellness</div>
+    <div class="chip chip-highlight"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">restaurant</span> In-house Restaurant</div>
+    <div class="chip chip-highlight"><span class="material-symbols-outlined filled" style="font-size:16px;color:#002155;">local_airport</span> Free Airport Transfer</div>
+  </div>
+</div>
+
+<!-- ========== SECTION 2: Grid Amenity Cards ========== -->
+<div style="margin-bottom:36px;">
+  <p class="label">Grid Cards — Host Wizard / Amenity Selection</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;max-width:680px;">
+    <!-- Checked / Selected dark -->
+    <div class="amenity-cell checked">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#7ef6ec;">wifi</span>
+      <span style="font-size:12px;font-weight:600;color:#fff;">WiFi</span>
+      <div style="width:18px;height:18px;border-radius:4px;background:#fe9400;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined filled" style="font-size:13px;color:#fff;">check</span>
+      </div>
+    </div>
+    <div class="amenity-cell checked">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#7ef6ec;">ac_unit</span>
+      <span style="font-size:12px;font-weight:600;color:#fff;">A/C</span>
+      <div style="width:18px;height:18px;border-radius:4px;background:#fe9400;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined filled" style="font-size:13px;color:#fff;">check</span>
+      </div>
+    </div>
+    <div class="amenity-cell checked">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#7ef6ec;">kitchen</span>
+      <span style="font-size:12px;font-weight:600;color:#fff;">Kitchen</span>
+      <div style="width:18px;height:18px;border-radius:4px;background:#fe9400;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined filled" style="font-size:13px;color:#fff;">check</span>
+      </div>
+    </div>
+    <div class="amenity-cell checked">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#7ef6ec;">tv</span>
+      <span style="font-size:12px;font-weight:600;color:#fff;">Smart TV</span>
+      <div style="width:18px;height:18px;border-radius:4px;background:#fe9400;display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined filled" style="font-size:13px;color:#fff;">check</span>
+      </div>
+    </div>
+    <!-- Unselected -->
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">pool</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Pool</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">fitness_center</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Gym</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">local_parking</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Parking</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">elevator</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Elevator</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">balcony</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Balcony</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">local_laundry_service</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Washer</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">bathtub</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Bathtub</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+    <div class="amenity-cell">
+      <span class="material-symbols-outlined filled" style="font-size:24px;color:#747782;">pets</span>
+      <span style="font-size:12px;font-weight:500;color:#434651;">Pet Friendly</span>
+      <div style="width:18px;height:18px;border-radius:4px;border:1.5px solid #c4c6d3;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SECTION 3: Amenity List Row (Property Detail page style) ========== -->
+<div>
+  <p class="label">Property Detail — Amenity List Rows</p>
+  <div style="background:#ffffff;border-radius:24px;padding:20px;max-width:560px;box-shadow:0px 1px 2px rgba(0,0,0,0.08),0px 2px 6px 2px rgba(0,0,0,0.06);">
+    <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin:0 0 16px;">What this place offers</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">wifi</span>
+        <span style="font-size:14px;color:#1a1b20;">High-speed WiFi</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">ac_unit</span>
+        <span style="font-size:14px;color:#1a1b20;">Air conditioning</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">kitchen</span>
+        <span style="font-size:14px;color:#1a1b20;">Full kitchen</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">tv</span>
+        <span style="font-size:14px;color:#1a1b20;">65" Smart TV</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">fitness_center</span>
+        <span style="font-size:14px;color:#1a1b20;">Rooftop gym</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">pool</span>
+        <span style="font-size:14px;color:#1a1b20;">Rooftop pool</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">local_parking</span>
+        <span style="font-size:14px;color:#1a1b20;">Free parking</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:22px;color:#002155;">elevator</span>
+        <span style="font-size:14px;color:#1a1b20;">Elevator access</span>
+      </div>
+      <!-- Not available -->
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;">
+        <span class="material-symbols-outlined" style="font-size:22px;color:#c4c6d3;text-decoration:line-through;">bathtub</span>
+        <span style="font-size:14px;color:#c4c6d3;text-decoration:line-through;">Bathtub</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;">
+        <span class="material-symbols-outlined" style="font-size:22px;color:#c4c6d3;text-decoration:line-through;">beach_access</span>
+        <span style="font-size:14px;color:#c4c6d3;text-decoration:line-through;">Beach access</span>
+      </div>
+    </div>
+    <button style="margin-top:16px;padding:10px 20px;border-radius:14px;border:1.5px solid #002155;background:#fff;color:#002155;font-size:13px;font-weight:600;">Show all 24 amenities</button>
+  </div>
+</div>
+
+</body>
+</html>

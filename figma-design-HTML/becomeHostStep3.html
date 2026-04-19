@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Become a Host — Step 3 | RoomDee</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "tertiary-fixed": "#7ef6ec", "tertiary-container": "#00413d",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "surface-container": "#eeedf4", "surface-container-high": "#e8e7ee",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: { "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)" }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; line-height:1; }
+  .material-symbols-outlined.filled { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+  body { font-family:'Inter',sans-serif; background:#f4f3fa; color:#1a1b20; margin:0; }
+  h1,h2,h3,h4 { font-family:'Manrope',sans-serif; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR — Step 3 (steps 1+2 completed)
+═══════════════════════════════════════════════════════ -->
+<nav style="background:#fff;border-bottom:1px solid #e8e7ee;height:72px;display:flex;align-items:center;">
+  <div style="max-width:1280px;margin:0 auto;width:100%;padding:0 32px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:baseline;gap:4px;">
+      <span style="font-family:Manrope;font-size:26px;font-weight:800;color:#002155;letter-spacing:-0.5px;">RoomDee</span>
+      <span style="width:7px;height:7px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+    </div>
+    <!-- Step indicators -->
+    <div style="display:flex;align-items:center;gap:0;">
+      <!-- Step 1 — completed -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#fff;">check</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;white-space:nowrap;">Property Type</span>
+      </div>
+      <div style="width:40px;height:2px;background:#002155;margin-bottom:16px;"></div>
+      <!-- Step 2 — completed -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#fff;">check</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;white-space:nowrap;">Location</span>
+      </div>
+      <div style="width:40px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 3 — ACTIVE -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#002155;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(0,33,85,0.15);">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#fff;">3</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;font-weight:600;color:#002155;white-space:nowrap;">Details</span>
+      </div>
+      <div style="width:40px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 4 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">4</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Photos</span>
+      </div>
+      <div style="width:40px;height:2px;background:#e8e7ee;margin-bottom:16px;"></div>
+      <!-- Step 5 -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="width:32px;height:32px;background:#e8e7ee;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span style="font-family:Manrope;font-size:13px;font-weight:700;color:#747782;">5</span>
+        </div>
+        <span style="font-family:Inter;font-size:11px;color:#747782;white-space:nowrap;">Pricing</span>
+      </div>
+    </div>
+    <button style="padding:9px 20px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:14px;font-weight:500;color:#434651;cursor:pointer;">Save & Exit</button>
+  </div>
+</nav>
+
+<!-- Progress bar: 60% -->
+<div style="height:3px;background:#e8e7ee;">
+  <div style="height:100%;width:60%;background:linear-gradient(90deg,#002155,#003580);"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════ -->
+<div style="max-width:800px;margin:40px auto;padding:0 24px 60px;">
+  <div style="background:#fff;border-radius:24px;padding:48px;box-shadow:0px 2px 8px rgba(0,0,0,0.08);">
+
+    <!-- Step indicator + breadcrumb -->
+    <p style="font-family:Inter;font-size:12px;font-weight:600;color:#747782;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 8px;">Step 3 of 5</p>
+    <h1 style="font-family:Manrope;font-size:28px;font-weight:800;color:#002155;margin:0 0 6px;">Tell guests about your place</h1>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:36px;">
+      <span class="material-symbols-outlined" style="font-size:14px;color:#747782;">apartment</span>
+      <span style="font-family:Inter;font-size:13px;color:#747782;">Condo · 1 Bedroom · Sukhumvit, Bangkok</span>
+    </div>
+
+    <!-- ─── Section A: Basic Details ─── -->
+    <div style="margin-bottom:32px;">
+      <h2 style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin:0 0 16px;">Basic Details</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+        <!-- Max Guests -->
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Max Guests</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;overflow:hidden;height:48px;">
+            <button style="width:48px;height:100%;border:none;border-right:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+            <span style="flex:1;text-align:center;font-family:Manrope;font-size:18px;font-weight:700;color:#002155;">2</span>
+            <button style="width:48px;height:100%;border:none;border-left:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+          </div>
+        </div>
+
+        <!-- Bedrooms -->
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Bedrooms</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;overflow:hidden;height:48px;">
+            <button style="width:48px;height:100%;border:none;border-right:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+            <span style="flex:1;text-align:center;font-family:Manrope;font-size:18px;font-weight:700;color:#002155;">1</span>
+            <button style="width:48px;height:100%;border:none;border-left:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+          </div>
+        </div>
+
+        <!-- Beds -->
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Beds</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;overflow:hidden;height:48px;">
+            <button style="width:48px;height:100%;border:none;border-right:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+            <span style="flex:1;text-align:center;font-family:Manrope;font-size:18px;font-weight:700;color:#002155;">1</span>
+            <button style="width:48px;height:100%;border:none;border-left:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+          </div>
+        </div>
+
+        <!-- Bathrooms -->
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Bathrooms</label>
+          <div style="display:flex;align-items:center;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;overflow:hidden;height:48px;">
+            <button style="width:48px;height:100%;border:none;border-right:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+            <span style="flex:1;text-align:center;font-family:Manrope;font-size:18px;font-weight:700;color:#002155;">1</span>
+            <button style="width:48px;height:100%;border:none;border-left:1px solid #e8e7ee;background:#f4f3fa;font-size:20px;color:#002155;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="height:1px;background:#e8e7ee;margin-bottom:28px;"></div>
+
+    <!-- ─── Section B: Property Name ─── -->
+    <div style="margin-bottom:28px;">
+      <h2 style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin:0 0 16px;">Property Name</h2>
+      <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Property name (will be shown to guests)</label>
+      <div style="border:2px solid #002155;border-radius:10px;background:#fff;padding:0 16px;height:48px;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-family:Inter;font-size:14px;color:#1a1b20;flex:1;">Sukhumvit Modern Studio — BTS Nana</span>
+        <span style="font-family:Inter;font-size:12px;color:#747782;white-space:nowrap;">37 / 80</span>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="height:1px;background:#e8e7ee;margin-bottom:28px;"></div>
+
+    <!-- ─── Section C: Description ─── -->
+    <div style="margin-bottom:28px;">
+      <h2 style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin:0 0 16px;">Description</h2>
+      <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Tell guests what makes your place special</label>
+      <div style="border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:16px;min-height:100px;position:relative;">
+        <p style="font-family:Inter;font-size:14px;color:#1a1b20;line-height:1.6;margin:0 0 8px;">A beautifully designed modern studio condo located just 5 minutes walk from BTS Nana station. Perfect for business travelers and couples. High-speed WiFi, smart TV, and a fully equipped kitchenette...</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <span style="font-family:Inter;font-size:12px;color:#747782;">198 / 500</span>
+          <button style="padding:6px 14px;border:1.5px solid #7ef6ec;border-radius:9999px;background:#edfffe;font-family:Inter;font-size:12px;font-weight:600;color:#00413d;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#00413d;">auto_awesome</span>
+            Suggest with AI
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="height:1px;background:#e8e7ee;margin-bottom:28px;"></div>
+
+    <!-- ─── Section D: Amenities ─── -->
+    <div style="margin-bottom:28px;">
+      <h2 style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin:0 0 4px;">Amenities</h2>
+      <p style="font-family:Inter;font-size:13px;color:#747782;margin:0 0 16px;">What do you offer guests?</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+
+        <!-- Checked items -->
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">wifi</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">WiFi</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">ac_unit</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Air Conditioning</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">kitchen</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Kitchen</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">local_parking</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Parking</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">pool</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Swimming Pool</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">fitness_center</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Gym</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">tv</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Smart TV</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">local_laundry_service</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Washing Machine</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="width:20px;height:20px;background:#002155;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined" style="font-size:13px;color:#fff;">check</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#002155;">water_heater</span>
+          <span style="font-family:Inter;font-size:13px;color:#1a1b20;">Hot Water</span>
+        </div>
+
+        <!-- Unchecked items -->
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#faf8ff;">
+          <div style="width:20px;height:20px;border:1.5px solid #c4c6d3;border-radius:4px;flex-shrink:0;"></div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#c4c6d3;">elevator</span>
+          <span style="font-family:Inter;font-size:13px;color:#747782;">Elevator</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#faf8ff;">
+          <div style="width:20px;height:20px;border:1.5px solid #c4c6d3;border-radius:4px;flex-shrink:0;"></div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#c4c6d3;">balcony</span>
+          <span style="font-family:Inter;font-size:13px;color:#747782;">Balcony</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8e7ee;border-radius:10px;background:#faf8ff;">
+          <div style="width:20px;height:20px;border:1.5px solid #c4c6d3;border-radius:4px;flex-shrink:0;"></div>
+          <span class="material-symbols-outlined" style="font-size:16px;color:#c4c6d3;">pets</span>
+          <span style="font-family:Inter;font-size:13px;color:#747782;">Pet Friendly</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="height:1px;background:#e8e7ee;margin-bottom:28px;"></div>
+
+    <!-- ─── Section E: House Rules ─── -->
+    <div style="margin-bottom:36px;">
+      <h2 style="font-family:Manrope;font-size:17px;font-weight:700;color:#1a1b20;margin:0 0 16px;">House Rules</h2>
+
+      <!-- Toggles -->
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+
+        <!-- No Smoking — ON -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:20px;color:#002155;">smoke_free</span>
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">No Smoking</span>
+          </div>
+          <div style="width:44px;height:24px;background:#002155;border-radius:9999px;position:relative;">
+            <div style="position:absolute;right:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;"></div>
+          </div>
+        </div>
+
+        <!-- No Parties — ON -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:20px;color:#002155;">celebration</span>
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;font-weight:500;">No Parties / Events</span>
+          </div>
+          <div style="width:44px;height:24px;background:#002155;border-radius:9999px;position:relative;">
+            <div style="position:absolute;right:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;"></div>
+          </div>
+        </div>
+
+        <!-- Pets — OFF -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid #e8e7ee;border-radius:10px;background:#fff;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">pets</span>
+            <span style="font-family:Inter;font-size:14px;color:#434651;font-weight:500;">Pets Allowed</span>
+          </div>
+          <div style="width:44px;height:24px;background:#c4c6d3;border-radius:9999px;position:relative;">
+            <div style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check-in / check-out -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Check-in Time</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:48px;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">From 14:00</span>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">expand_more</span>
+          </div>
+        </div>
+        <div>
+          <label style="font-family:Inter;font-size:13px;font-weight:500;color:#434651;display:block;margin-bottom:8px;">Check-out Time</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #c4c6d3;border-radius:10px;background:#fff;padding:0 14px;height:48px;">
+            <span style="font-family:Inter;font-size:14px;color:#1a1b20;">Until 12:00</span>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">expand_more</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Navigation ─── -->
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button style="padding:12px 28px;border:1.5px solid #c4c6d3;border-radius:9999px;background:#fff;font-family:Inter;font-size:14px;font-weight:500;color:#434651;cursor:pointer;">← Back</button>
+      <button style="padding:14px 40px;background:#fe9400;color:#fff;border:none;border-radius:9999px;font-family:Manrope;font-size:15px;font-weight:700;cursor:pointer;">Continue to Photos →</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

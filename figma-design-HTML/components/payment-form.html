@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee Components — Payment Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "secondary-container": "#fe9400",
+        "tertiary-fixed": "#7ef6ec", "error": "#ba1a1a",
+        "surface": "#faf8ff", "surface-container-low": "#f4f3fa",
+        "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #e8e7ee; padding: 32px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.label { font-size: 11px; font-weight: 600; color: #747782; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;margin-bottom:4px;">Payment Form — All Variants</h1>
+<p style="font-size:13px;color:#747782;margin-bottom:32px;">PromptPay QR tab + Credit/Debit Card tab + Bank Transfer tab</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;">
+
+  <!-- ========== VARIANT 1: PromptPay Tab (Active) ========== -->
+  <div>
+    <p class="label">PromptPay — Active Tab</p>
+    <div style="width:380px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.10),0px 2px 6px 2px rgba(0,0,0,0.08);">
+      <!-- Tab Bar -->
+      <div style="display:flex;border-bottom:1px solid #e8e7ee;">
+        <div style="flex:1;padding:14px;text-align:center;background:#002155;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#7ef6ec;">qr_code_2</span>
+          <span style="font-size:13px;font-weight:700;color:#fff;">PromptPay</span>
+        </div>
+        <div style="flex:1;padding:14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">credit_card</span>
+          <span style="font-size:13px;font-weight:600;color:#747782;">Credit/Debit</span>
+        </div>
+        <div style="flex:1;padding:14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">account_balance</span>
+          <span style="font-size:13px;font-weight:600;color:#747782;">Bank Transfer</span>
+        </div>
+      </div>
+
+      <div style="padding:24px;">
+        <!-- Amount -->
+        <div style="text-align:center;margin-bottom:16px;">
+          <p style="font-size:12px;font-weight:600;color:#747782;margin:0 0 4px;text-transform:uppercase;">Amount Due</p>
+          <p style="font-family:Manrope;font-size:32px;font-weight:800;color:#002155;margin:0;">฿10,237</p>
+        </div>
+
+        <!-- QR Code -->
+        <div style="max-width:220px;margin:0 auto 16px;padding:16px;background:#fff;border-radius:16px;border:2px solid #e2e2e9;">
+          <!-- CSS QR pattern -->
+          <div style="width:180px;height:180px;margin:0 auto;position:relative;background:repeating-conic-gradient(#1a1b20 0% 25%,#ffffff 0% 50%) 0 0 / 8px 8px;border-radius:4px;">
+            <!-- Center white box with logo -->
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:#fff;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;">
+              <span style="font-family:Manrope;font-size:11px;font-weight:800;color:#002155;line-height:1;">RD</span>
+            </div>
+          </div>
+          <!-- QR Corner marks -->
+        </div>
+
+        <!-- PromptPay ID -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;">
+          <span style="font-size:13px;color:#747782;">PromptPay ID:</span>
+          <span style="font-size:13px;font-weight:700;color:#1a1b20;font-family:monospace;">0-1234-56789-01-2</span>
+        </div>
+
+        <!-- Timer -->
+        <div style="display:flex;items-center;justify-content:center;gap:8px;padding:10px 16px;background:#edfffe;border-radius:14px;border:1px solid #7ef6ec;margin-bottom:16px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#002155;">timer</span>
+          <span style="font-size:13px;color:#434651;">Expires in </span>
+          <span style="font-family:Manrope;font-size:16px;font-weight:800;color:#002155;">14:32</span>
+        </div>
+
+        <!-- Guide steps -->
+        <div style="margin-bottom:16px;">
+          <p style="font-size:12px;font-weight:600;color:#747782;margin:0 0 10px;text-transform:uppercase;">How to pay</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:#eef1fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-size:11px;font-weight:700;color:#002155;">1</span>
+              </div>
+              <span style="font-size:13px;color:#434651;">Open your banking app</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:#eef1fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-size:11px;font-weight:700;color:#002155;">2</span>
+              </div>
+              <span style="font-size:13px;color:#434651;">Scan the QR code above</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:#eef1fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-size:11px;font-weight:700;color:#002155;">3</span>
+              </div>
+              <span style="font-size:13px;color:#434651;">Confirm payment of <strong>฿10,237</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supported banks -->
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#1a7f37;background:#fff;">KBank</div>
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#4e2c8a;background:#fff;">SCB</div>
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#13539e;background:#fff;">Krungthai</div>
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#1a4fa0;background:#fff;">Bangkok Bank</div>
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#d4232a;background:#fff;">TTB</div>
+          <div style="padding:4px 10px;border-radius:9999px;border:1px solid #e2e2e9;font-size:11px;font-weight:600;color:#e57100;background:#fff;">Krungsri</div>
+        </div>
+
+        <button style="width:100%;padding:10px;border-radius:14px;border:1.5px solid #002155;background:#fff;color:#002155;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;">
+          <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+          Download QR Code
+        </button>
+        <p style="text-align:center;font-size:12px;color:#002155;font-weight:600;">Or enter PromptPay number manually →</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VARIANT 2: Credit Card Tab ========== -->
+  <div>
+    <p class="label">Credit/Debit Card — Active Tab</p>
+    <div style="width:380px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0px 1px 2px rgba(0,0,0,0.10),0px 2px 6px 2px rgba(0,0,0,0.08);">
+      <!-- Tab Bar -->
+      <div style="display:flex;border-bottom:1px solid #e8e7ee;">
+        <div style="flex:1;padding:14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">qr_code_2</span>
+          <span style="font-size:13px;font-weight:600;color:#747782;">PromptPay</span>
+        </div>
+        <div style="flex:1;padding:14px;text-align:center;background:#002155;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined filled" style="font-size:18px;color:#7ef6ec;">credit_card</span>
+          <span style="font-size:13px;font-weight:700;color:#fff;">Credit/Debit</span>
+        </div>
+        <div style="flex:1;padding:14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#747782;">account_balance</span>
+          <span style="font-size:13px;font-weight:600;color:#747782;">Bank</span>
+        </div>
+      </div>
+
+      <div style="padding:24px;">
+        <!-- Card preview -->
+        <div style="height:140px;border-radius:16px;padding:18px;margin-bottom:20px;position:relative;overflow:hidden;background:linear-gradient(135deg,#002155,#003580);">
+          <!-- Chip -->
+          <div style="width:36px;height:28px;border-radius:6px;background:linear-gradient(135deg,#c8a84b,#e6c675);margin-bottom:16px;"></div>
+          <p style="font-size:18px;font-weight:700;color:rgba(255,255,255,0.9);letter-spacing:3px;margin:0 0 16px;font-family:monospace;">•••• •••• •••• 4521</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <p style="font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:0;">Card Holder</p>
+              <p style="font-size:13px;font-weight:600;color:#fff;margin:0;">POOM THANAKRIT</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:9px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin:0;">Expires</p>
+              <p style="font-size:13px;font-weight:600;color:#fff;margin:0;">09/28</p>
+            </div>
+          </div>
+          <!-- Visa logo placeholder -->
+          <div style="position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.15);border-radius:6px;padding:4px 8px;">
+            <span style="font-size:14px;font-weight:900;color:#fff;font-style:italic;">VISA</span>
+          </div>
+        </div>
+
+        <!-- Card Fields -->
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:6px;">Cardholder Name</label>
+          <div style="padding:12px 16px;border-radius:14px;background:#ffffff;border:2px solid #002155;font-size:14px;color:#1a1b20;font-weight:500;">POOM THANAKRIT</div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:6px;">Card Number</label>
+          <div style="padding:12px 16px;border-radius:14px;background:#ffffff;border:2px solid #002155;font-size:14px;color:#1a1b20;display:flex;justify-content:space-between;align-items:center;font-family:monospace;">
+            <span>4521 •••• •••• ••••</span>
+            <span style="font-size:11px;font-weight:700;color:#1a4498;font-style:italic;font-family:'Inter';">VISA</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:6px;">Expiry Date</label>
+            <div style="padding:12px 16px;border-radius:14px;background:#e2e2e9;font-size:14px;color:#1a1b20;display:flex;justify-content:space-between;align-items:center;">
+              <span>09 / 28</span>
+              <span class="material-symbols-outlined" style="font-size:16px;color:#747782;">expand_more</span>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:6px;">CVV</label>
+            <div style="padding:12px 16px;border-radius:14px;background:#e2e2e9;font-size:14px;color:#1a1b20;display:flex;justify-content:space-between;align-items:center;">
+              <span>•••</span>
+              <span class="material-symbols-outlined" style="font-size:16px;color:#747782;">help_outline</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save card -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#002155;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined filled" style="font-size:14px;color:#fff;">check</span>
+          </div>
+          <span style="font-size:13px;color:#434651;">Save card for future bookings</span>
+        </div>
+
+        <button style="width:100%;padding:13px;border-radius:16px;background:#fe9400;color:#fff;font-size:14px;font-weight:700;border:none;">Pay ฿10,237</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VARIANT 3: Error State ========== -->
+  <div>
+    <p class="label">Card — Error State</p>
+    <div style="width:340px;background:#ffffff;border-radius:24px;padding:20px;box-shadow:0px 1px 2px rgba(0,0,0,0.10),0px 2px 6px 2px rgba(0,0,0,0.08);">
+      <!-- Error Banner -->
+      <div style="padding:12px 14px;background:#ffdad6;border-radius:14px;margin-bottom:16px;display:flex;align-items:start;gap:8px;">
+        <span class="material-symbols-outlined filled" style="font-size:18px;color:#ba1a1a;flex-shrink:0;">error</span>
+        <p style="font-size:13px;color:#ba1a1a;font-weight:600;margin:0;">Payment declined. Check your card details and try again.</p>
+      </div>
+      <!-- Card Number Error -->
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:#1a1b20;margin-bottom:5px;">Card Number</label>
+        <div style="padding:12px 16px;border-radius:14px;background:#fff4f4;border:2px solid #ba1a1a;font-size:14px;color:#ba1a1a;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:monospace;">4521 •••• •••• ••••</span>
+          <span class="material-symbols-outlined filled" style="font-size:16px;color:#ba1a1a;">error</span>
+        </div>
+        <p style="font-size:11px;color:#ba1a1a;margin-top:4px;display:flex;align-items:center;gap:3px;">
+          <span class="material-symbols-outlined filled" style="font-size:13px;">error</span>
+          Card was declined by your bank
+        </p>
+      </div>
+      <button style="width:100%;padding:12px;border-radius:14px;background:#fe9400;color:#fff;font-size:14px;font-weight:700;border:none;">Try Again</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

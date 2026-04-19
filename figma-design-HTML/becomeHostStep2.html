@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee — Become a Host · Step 2: Location</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "on-primary-container": "#7fa1f2",
+        "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+        "tertiary-fixed": "#7ef6ec",
+        "error": "#ba1a1a", "error-container": "#ffdad6",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3",
+        "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #faf8ff; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+</style>
+</head>
+<body class="min-h-screen" style="background:#faf8ff;">
+
+<!-- Navbar / Wizard Header -->
+<nav class="h-16 px-8 flex items-center justify-between shadow-elevation-1" style="background:#ffffff;">
+  <!-- Logo -->
+  <div class="flex items-center gap-2">
+    <span style="font-family:Manrope;font-size:22px;font-weight:800;color:#002155;">RoomDee</span><span style="width:5px;height:5px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+  </div>
+
+  <!-- Step Indicators -->
+  <div class="flex items-center gap-2">
+    <!-- Step 1 — Completed -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#002155;">
+        <span class="material-symbols-outlined filled text-white" style="font-size:16px;">check</span>
+      </div>
+      <span class="text-xs font-semibold" style="color:#002155;">Type</span>
+    </div>
+    <div class="w-10 h-0.5 rounded" style="background:#002155;"></div>
+
+    <!-- Step 2 — Active -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center shadow-elevation-2" style="background:#002155;box-shadow:0 0 0 3px #eef1fb,0 0 0 5px #002155;">
+        <span style="font-family:Manrope;font-size:13px;font-weight:800;color:#fff;">2</span>
+      </div>
+      <span class="text-xs font-bold" style="color:#002155;">Location</span>
+    </div>
+    <div class="w-10 h-0.5 rounded" style="background:#e2e2e9;"></div>
+
+    <!-- Step 3 -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#e2e2e9;">
+        <span style="font-family:Manrope;font-size:13px;font-weight:800;color:#747782;">3</span>
+      </div>
+      <span class="text-xs font-medium" style="color:#747782;">Details</span>
+    </div>
+    <div class="w-10 h-0.5 rounded" style="background:#e2e2e9;"></div>
+
+    <!-- Step 4 -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#e2e2e9;">
+        <span style="font-family:Manrope;font-size:13px;font-weight:800;color:#747782;">4</span>
+      </div>
+      <span class="text-xs font-medium" style="color:#747782;">Photos</span>
+    </div>
+    <div class="w-10 h-0.5 rounded" style="background:#e2e2e9;"></div>
+
+    <!-- Step 5 -->
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#e2e2e9;">
+        <span style="font-family:Manrope;font-size:13px;font-weight:800;color:#747782;">5</span>
+      </div>
+      <span class="text-xs font-medium" style="color:#747782;">Pricing</span>
+    </div>
+  </div>
+
+  <!-- Save & Exit -->
+  <button class="px-4 py-2 rounded-2xl text-sm font-semibold border" style="border-color:#002155;color:#002155;">Save &amp; Exit</button>
+</nav>
+
+<!-- Progress Bar -->
+<div class="h-1.5" style="background:#e2e2e9;">
+  <div class="h-full rounded-r-full" style="background:#002155;width:40%;"></div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-2xl mx-auto px-6 py-10">
+
+  <!-- Page Header -->
+  <div class="mb-8">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">location_on</span>
+      <span class="text-xs font-semibold uppercase tracking-wider" style="color:#747782;">Step 2 of 5</span>
+    </div>
+    <h1 style="font-family:Manrope;font-size:28px;font-weight:800;color:#1a1b20;margin-bottom:8px;">Where is your property located?</h1>
+    <p style="color:#434651;font-size:15px;line-height:1.5;">Your exact address is only shared with confirmed guests — search results show general area only.</p>
+  </div>
+
+  <!-- Address Form -->
+  <div class="rounded-3xl p-6 shadow-elevation-2 mb-6" style="background:#ffffff;">
+    <h2 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:20px;">Property Address</h2>
+
+    <!-- Country -->
+    <div class="mb-5">
+      <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">Country / Region</label>
+      <div class="relative">
+        <div class="w-full px-4 py-3.5 rounded-2xl text-sm border flex items-center justify-between" style="background:#ffffff;color:#1a1b20;border-color:#002155;border-width:2px;">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🇹🇭</span>
+            <span class="font-medium">Thailand</span>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">expand_more</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Province + City row -->
+    <div class="grid grid-cols-2 gap-4 mb-5">
+      <div>
+        <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">Province</label>
+        <div class="relative">
+          <div class="w-full px-4 py-3.5 rounded-2xl text-sm border flex items-center justify-between" style="background:#ffffff;color:#1a1b20;border-color:#002155;border-width:2px;">
+            <span class="font-medium">Bangkok</span>
+            <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">expand_more</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">District / Area</label>
+        <div class="relative">
+          <div class="w-full px-4 py-3.5 rounded-2xl text-sm border flex items-center justify-between" style="background:#ffffff;color:#1a1b20;border-color:#002155;border-width:2px;">
+            <span class="font-medium">Khlong Toei</span>
+            <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">expand_more</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address Line 1 -->
+    <div class="mb-5">
+      <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">Address Line 1 <span style="color:#ba1a1a;">*</span></label>
+      <div class="relative">
+        <div class="absolute left-4 top-1/2 -translate-y-1/2">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#002155;">home</span>
+        </div>
+        <div class="w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm border" style="background:#ffffff;color:#1a1b20;border-color:#002155;border-width:2px;">123/45 Sukhumvit Soi 11</div>
+      </div>
+      <p class="text-xs mt-1.5" style="color:#747782;">Building name, street, soi number</p>
+    </div>
+
+    <!-- Address Line 2 -->
+    <div class="mb-5">
+      <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">Address Line 2 <span style="color:#747782;font-weight:400;">(Optional)</span></label>
+      <div class="relative">
+        <div class="absolute left-4 top-1/2 -translate-y-1/2">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#747782;">apartment</span>
+        </div>
+        <div class="w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm border" style="background:#e2e2e9;color:#747782;border-color:#c4c6d3;">Floor, unit number, or landmark</div>
+      </div>
+    </div>
+
+    <!-- Postal Code -->
+    <div class="mb-2">
+      <label class="block text-sm font-semibold mb-2" style="color:#1a1b20;">Postal Code <span style="color:#ba1a1a;">*</span></label>
+      <div class="relative w-48">
+        <div class="w-full px-4 py-3.5 rounded-2xl text-sm border" style="background:#ffffff;color:#1a1b20;border-color:#002155;border-width:2px;">10110</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map Section -->
+  <div class="rounded-3xl overflow-hidden shadow-elevation-2 mb-6" style="background:#ffffff;">
+    <div class="p-5" style="border-bottom:1px solid #e8e7ee;">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:2px;">Pin Your Location</h2>
+          <p class="text-sm" style="color:#434651;">Drag the pin to the exact position of your property</p>
+        </div>
+        <button class="flex items-center gap-1.5 px-3 py-2 rounded-2xl text-sm font-semibold border" style="border-color:#002155;color:#002155;">
+          <span class="material-symbols-outlined" style="font-size:16px;">my_location</span>
+          Re-center
+        </button>
+      </div>
+    </div>
+
+    <!-- Map Placeholder -->
+    <div class="relative" style="height:260px;background:linear-gradient(160deg,#d4e3c5 0%,#c8ddb8 20%,#b8d4a8 40%,#d0e8c0 60%,#e0f0d0 80%,#c8ddb8 100%);">
+      <!-- Map grid lines simulating streets -->
+      <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,0.07) 0,rgba(0,0,0,0.07) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(0,0,0,0.07) 0,rgba(0,0,0,0.07) 1px,transparent 1px,transparent 40px);"></div>
+      <!-- Major roads -->
+      <div style="position:absolute;left:0;right:0;top:40%;height:8px;background:rgba(255,255,255,0.7);"></div>
+      <div style="position:absolute;left:0;right:0;top:65%;height:4px;background:rgba(255,255,255,0.5);"></div>
+      <div style="position:absolute;top:0;bottom:0;left:35%;width:8px;background:rgba(255,255,255,0.7);"></div>
+      <div style="position:absolute;top:0;bottom:0;left:65%;width:4px;background:rgba(255,255,255,0.5);"></div>
+      <!-- Map Pin -->
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);">
+        <div style="width:36px;height:36px;background:#002155;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.25);">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(45deg);">
+            <span class="material-symbols-outlined filled" style="font-size:16px;color:#fff;">home</span>
+          </div>
+        </div>
+        <div style="width:8px;height:8px;background:rgba(0,0,0,0.2);border-radius:50%;margin:2px auto 0;"></div>
+      </div>
+      <!-- Zoom Controls -->
+      <div class="absolute right-4 top-4 flex flex-col gap-1">
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center shadow-elevation-1" style="background:#fff;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#1a1b20;">add</span>
+        </button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center shadow-elevation-1" style="background:#fff;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#1a1b20;">remove</span>
+        </button>
+      </div>
+      <!-- Map Attribution -->
+      <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded" style="background:rgba(255,255,255,0.8);">
+        <p style="font-size:9px;color:#747782;">© OpenStreetMap</p>
+      </div>
+    </div>
+
+    <!-- Address Confirmation below map -->
+    <div class="p-4">
+      <div class="flex items-start gap-3 p-3 rounded-2xl" style="background:#f4f3fa;">
+        <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;flex-shrink:0;margin-top:1px;">location_on</span>
+        <div>
+          <p class="text-sm font-semibold" style="color:#1a1b20;">123/45 Sukhumvit Soi 11</p>
+          <p class="text-xs" style="color:#434651;">Khlong Toei, Bangkok 10110, Thailand</p>
+        </div>
+        <button class="ml-auto text-xs font-semibold flex-shrink-0 mt-0.5" style="color:#002155;">Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Info Box -->
+  <div class="rounded-3xl p-5 mb-8" style="background:#edfffe;border:1px solid #7ef6ec;">
+    <div class="flex items-start gap-3">
+      <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;flex-shrink:0;margin-top:1px;">privacy_tip</span>
+      <div>
+        <p class="text-sm font-semibold mb-1" style="color:#002155;">Your exact address is private</p>
+        <p class="text-xs" style="color:#434651;line-height:1.5;">Guests only see a general map area until after booking is confirmed. Your full address is shared with confirmed guests only — and they must agree to RoomDee's privacy policy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="flex items-center justify-between">
+    <button class="flex items-center gap-2 px-6 py-3 rounded-2xl font-semibold text-sm border" style="border-color:#c4c6d3;color:#747782;">
+      <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+      Back
+    </button>
+    <div class="flex items-center gap-4">
+      <p class="text-sm" style="color:#747782;">Step 2 of 5</p>
+      <button class="flex items-center gap-2 px-8 py-3 rounded-2xl font-semibold text-sm" style="background:#fe9400;color:#fff;">
+        Continue to Details
+        <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
