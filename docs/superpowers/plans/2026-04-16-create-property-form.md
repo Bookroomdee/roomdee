@@ -3627,3 +3627,409 @@ function removePhoto(id: string) {
 - [x] `revalidatePath` called after draft creation
 - [x] Audit log inserted on property creation
 - [x] `pnpm build` passes
+
+---
+
+## Security & Correctness Hardening — Critical + High Issues
+
+> **Source:** Comprehensive code review (2026-04-19) using security-reviewer + code-reviewer analysis.
+> Issues are ordered by severity. All 8 issues (1 Critical, 7 High) must be fixed before this branch merges.
+
+---
+
+### FIND-001 🔴 Critical | `save-property-photo.ts` — Unhandled DB insert exception + orphaned Storage file
+
+**Location:** `src/modules/host/actions/save-property-photo.ts`, line 55–66
+**CVSS Category:** Reliability / Data Integrity
+**CWE:** CWE-755 (Improper Handling of Exceptional Conditions)
+
+**Problem:**
+`db.insert(...).returning()` has no try/catch. If the DB throws (timeout, constraint violation, connection drop) after the file is already uploaded to Supabase Storage, the action propagates an unhandled exception (500). The Storage file exists with no corresponding DB record — an orphan that can never be found or deleted through the app.
+
+**Impact:**
+
+- Storage bucket accumulates unreachable files indefinitely
+- Host loses the uploaded photo silently
+- No server log entry for the failed insert (no logger call)
+
+**Fix — `src/modules/host/actions/save-property-photo.ts`:**
+
+```ts
+// Replace the current bare insert with try/catch + structured error
+try {
+  const [inserted] = await db
+    .insert(propertyPhotos)
+    .values({
+      propertyId: data.propertyId,
+      storagePath: data.storagePath,
+      url: data.url,
+      thumbnailUrl: data.url,
+      sortOrder: data.sortOrder,
+    })
+    .returning({ photoId: propertyPhotos.id });
+
+  if (!inserted) {
+    logger.error(
+      { userId: user.id, storagePath: data.storagePath },
+      "savePropertyPhoto: insert returned no row"
+    );
+    return { success: false, error: "INSERT_FAILED" };
+  }
+  return { success: true, photoId: inserted.photoId };
+} catch (err) {
+  logger.error(
+    { err, userId: user.id, storagePath: data.storagePath },
+    "savePropertyPhoto DB insert failed — orphaned storage file at storagePath"
+  );
+  return { success: false, error: "DB_INSERT_FAILED" };
+}
+```
+
+**Why log `storagePath` on failure:** This is the only way ops can manually clean up the orphaned file. The log entry provides the exact bucket path needed for `supabase.storage.from("property-photos").remove([storagePath])`.
+
+**Verification:** Run `pnpm test src/modules/host/__tests__/photo-actions.test.ts` — add test case for DB insert throw.
+
+---
+
+### FIND-002 🟠 High | `get-property-photo-signed-url.ts` — `photoSignedUrlSchema` not used (validator drift)
+
+**Location:** `src/modules/host/actions/get-property-photo-signed-url.ts`, lines 30–40
+**CVSS Category:** Input Validation
+**CWE:** CWE-20 (Improper Input Validation)
+
+**Problem:**
+`photoSignedUrlSchema` exists in `validators/property.ts` and is exported and tested, but the action performs its own fragmented manual checks (inline UUID schema, manual MIME `includes()`, manual size check). If `photoSignedUrlSchema` is tightened in the future (e.g. MIME list changes, size cap reduces), the action silently keeps its old logic — validator and action drift apart undetected.
+
+**Security note:** The UUID pre-auth check on `propertyId` (before calling `getUser()`) is intentional — it prevents path injection without a DB call. This should be preserved as a first guard.
+
+**Fix — `src/modules/host/actions/get-property-photo-signed-url.ts`:**
+
+```ts
+import { photoSignedUrlSchema } from "@/modules/host/validators/property";
+
+export async function getPropertyPhotoSignedUrl(
+  propertyId: string,
+  mimeType: string,
+  fileSizeBytes: number
+): Promise<Result> {
+  // Pre-auth UUID guard — fast reject before DB/auth (keeps path injection prevention)
+  if (!z.string().uuid().safeParse(propertyId).success)
+    return { success: false, error: "INVALID_PROPERTY_ID" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // Single schema validates all three inputs together (replaces fragmented manual checks)
+  const parsed = photoSignedUrlSchema.safeParse({ propertyId, mimeType, fileSizeBytes });
+  if (!parsed.success) return { success: false, error: "INVALID_INPUT" };
+  const data = parsed.data;
+
+  // ... rest of action uses data.propertyId, data.mimeType, data.fileSizeBytes
+}
+```
+
+**Verification:** All existing `getPropertyPhotoSignedUrl` tests in `photo-actions.test.ts` must still pass.
+
+---
+
+### FIND-003 🟠 High | `photo-actions.test.ts` — `savePropertyPhoto` mock missing `.returning()` chain
+
+**Location:** `src/modules/host/__tests__/photo-actions.test.ts`, `savePropertyPhoto` describe block
+**CWE:** CWE-617 (Reachable Assertion / Incorrect Test)
+
+**Problem:**
+The DB mock for `savePropertyPhoto` does not include `.returning()` in its chain. The real action calls `.values(...).returning({ photoId: propertyPhotos.id })`, but the mock resolves at `.values()` and returns `[]`. In the actual code, `const [inserted] = []` → `inserted` is `undefined` → `inserted.photoId` throws `TypeError: Cannot read properties of undefined`. The test passes only because the mock bypasses this code path entirely. Also, the success assertion checks `{ success: true }` but the real return is `{ success: true, photoId: string }`.
+
+**Fix — `src/modules/host/__tests__/photo-actions.test.ts`:**
+
+```ts
+// Inside the "returns success and inserts photo on valid input" test case:
+vi.mocked(db.insert).mockReturnValue({
+  values: vi.fn().mockReturnValue({
+    returning: vi.fn().mockResolvedValue([{ photoId: "photo-db-uuid-123" }]),
+  }),
+} as any);
+
+// Fix the assertion:
+expect(result).toEqual({ success: true, photoId: "photo-db-uuid-123" });
+```
+
+Add additional test case for DB insert throwing:
+
+```ts
+it("returns DB_INSERT_FAILED when DB insert throws", async () => {
+  mockAuth();
+  // ... mock ownership check ...
+  vi.mocked(db.insert).mockReturnValue({
+    values: vi.fn().mockReturnValue({
+      returning: vi.fn().mockRejectedValue(new Error("DB timeout")),
+    }),
+  } as any);
+
+  const result = await savePropertyPhoto(VALID_INPUT);
+  expect(result).toEqual({ success: false, error: "DB_INSERT_FAILED" });
+});
+```
+
+**Verification:** `pnpm test src/modules/host/__tests__/photo-actions.test.ts` — all save tests pass, including the new DB-throw case.
+
+---
+
+### FIND-004 🟠 High | `delete-property-photo.ts` — No try/catch on `db.delete` (Storage/DB inconsistency on failure)
+
+**Location:** `src/modules/host/actions/delete-property-photo.ts`, line 49
+**CVSS Category:** Reliability / Data Integrity
+**CWE:** CWE-755 (Improper Handling of Exceptional Conditions)
+
+**Problem:**
+Storage delete succeeds → `db.delete` throws → action propagates unhandled 500. The Storage file is gone but the DB row still exists, pointing to a non-existent file. Any subsequent `getPropertyPhotos` call will include this row, generate a signed URL for a missing file, and serve a broken image URL (or an empty string) to the review step.
+
+**Fix — `src/modules/host/actions/delete-property-photo.ts`:**
+
+```ts
+// Replace bare db.delete with try/catch
+try {
+  await db.delete(propertyPhotos).where(eq(propertyPhotos.id, photoId));
+} catch (err) {
+  logger.error(
+    { err, photoId, userId: user.id, storagePath },
+    "deletePropertyPhoto: DB delete failed after Storage delete — stale DB record remains"
+  );
+  return { success: false, error: "DB_DELETE_FAILED" };
+}
+```
+
+**Verification:** Add test case for DB delete throwing after successful Storage mock.
+
+---
+
+### FIND-005 🟠 High | `deletePropertyPhoto` has zero test coverage
+
+**Location:** `src/modules/host/__tests__/photo-actions.test.ts` — describe block missing
+**CVSS Category:** Testing / Security
+**CWE:** CWE-1164 (Irrelevant Code / Missing Test)
+
+**Problem:**
+`deletePropertyPhoto` contains the most complex ownership query in the photo module (triple join: `propertyPhotos` → `properties` → `hostProfiles`). An IDOR bug here would let any authenticated user delete another host's photos. Zero test coverage means this critical path is never verified.
+
+**Required test cases — add `describe("deletePropertyPhoto")` to `photo-actions.test.ts`:**
+
+```ts
+describe("deletePropertyPhoto", () => {
+  const PHOTO_ID = "550e8400-e29b-41d4-a716-446655440001";
+  const STORAGE_PATH = "property-photos/user-id/prop-id/photo.jpg";
+
+  it("returns INVALID_PHOTO_ID for non-UUID input", async () => {
+    const result = await deletePropertyPhoto("not-a-uuid");
+    expect(result).toEqual({ success: false, error: "INVALID_PHOTO_ID" });
+  });
+
+  it("returns UNAUTHORIZED when not logged in", async () => {
+    mockNoAuth();
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "UNAUTHORIZED" });
+  });
+
+  it("returns NOT_FOUND for another user's photo (IDOR prevention)", async () => {
+    mockAuth();
+    // DB returns empty — photo exists but does not belong to this user
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      }),
+    } as any);
+
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "NOT_FOUND" });
+    // Storage.remove must NOT be called
+    expect(mockSupabase.storage.from().remove).not.toHaveBeenCalled();
+  });
+
+  it("returns STORAGE_DELETE_FAILED when Storage.remove errors", async () => {
+    mockAuth();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveError("RLS violation");
+
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "STORAGE_DELETE_FAILED" });
+    // DB delete must NOT be called
+    expect(vi.mocked(db.delete)).not.toHaveBeenCalled();
+  });
+
+  it("returns DB_DELETE_FAILED when db.delete throws after Storage succeeds", async () => {
+    mockAuth();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveSuccess();
+    vi.mocked(db.delete).mockReturnValue({
+      where: vi.fn().mockRejectedValue(new Error("DB timeout")),
+    } as any);
+
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "DB_DELETE_FAILED" });
+  });
+
+  it("returns success and calls both Storage.remove and db.delete", async () => {
+    mockAuth();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveSuccess();
+    vi.mocked(db.delete).mockReturnValue({
+      where: vi.fn().mockResolvedValue(undefined),
+    } as any);
+
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: true });
+    expect(mockSupabase.storage.from().remove).toHaveBeenCalledWith([STORAGE_PATH]);
+  });
+});
+```
+
+**Verification:** `pnpm test src/modules/host/__tests__/photo-actions.test.ts` — all 5 new cases pass.
+
+---
+
+### FIND-006 🟠 High | `PropertyPhotoUpload.tsx` — `removePhoto` may pass stale client UUID to delete action
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx`, `removePhoto` function
+**CWE:** CWE-362 (Race Condition)
+
+**Problem:**
+After `uploadSinglePhoto` completes, the photo's `id` is swapped from a client-generated UUID to the DB row UUID (via `onPhotosChange` in the functional updater). However, `removePhoto` reads `photos` from the props closure captured at render time. If the user clicks X immediately after the upload finishes — before the parent re-renders with the new `photoId` — `removePhoto` still sees the old client UUID and calls `deletePropertyPhoto(clientUUID)`. The server action finds nothing (INVALID_PHOTO_ID or NOT_FOUND) and the DB row/file are never deleted.
+
+**Fix — read the current `id` from the functional updater state, not from the closure:**
+
+```ts
+function removePhoto(id: string) {
+  onPhotosChange((prev) => {
+    const photo = prev.find((p) => p.id === id);
+    if (!photo) return prev;
+
+    if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
+
+    // Read id from prev (latest state) not from closure — avoids stale client UUID
+    if (photo.storagePath) {
+      deletePropertyPhoto(photo.id);
+    }
+
+    return prev.filter((p) => p.id !== id);
+  });
+}
+```
+
+**Note:** The `onClick={() => removePhoto(photo.id)}` in the render still passes the rendered `id`, which may be either the old or new UUID depending on render timing. By reading from `prev` inside the updater, we always use the most current id at the time the state update is processed.
+
+**Verification:** Manual test — upload a photo, immediately click X before the green checkmark fully renders. Check Supabase DB and Storage: record and file must both be gone.
+
+---
+
+### FIND-007 🟠 High | `PropertyPhotoUpload.tsx` — Blob URLs not revoked on component unmount (memory leak)
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx`
+**CWE:** CWE-401 (Missing Release of Memory after Effective Lifetime)
+
+**Problem:**
+Blob URLs (`URL.createObjectURL(file)`) are created per photo on line 127 and stored in `photo.preview`. They are only revoked in `removePhoto`. If the user navigates away (Back button, closes tab, or advances to Review without manually deleting photos), all blob URLs remain allocated for the entire browser session. On mobile this can cause visible memory pressure.
+
+**Fix — add cleanup `useEffect` to `PropertyPhotoUpload.tsx`:**
+
+```ts
+// Add inside PropertyPhotoUpload, after existing hooks:
+useEffect(() => {
+  return () => {
+    // Revoke all blob URLs on unmount to free browser memory
+    photos.forEach((p) => {
+      if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+    });
+  };
+}, []); // eslint-disable-line react-hooks/exhaustive-deps — intentional: runs only on unmount
+```
+
+**Why empty deps array:** We want this to run only on unmount, capturing the final `photos` via closure from the last render. A `[photos]` dep array would re-run (and revoke!) on every photos change — which would revoke URLs for photos still being displayed.
+
+**Verification:** Open Chrome DevTools → Memory tab → take heap snapshot before and after navigating away from the photo step. Blob URL count should return to baseline.
+
+---
+
+### FIND-012 🟠 High | `PhotoStep.tsx` — `useEffect` suppresses exhaustive-deps for `onPhotosChange`
+
+**Location:** `src/modules/host/components/steps/PhotoStep.tsx`, line 40–55
+**CWE:** CWE-1265 (Unintended Reentrant Invocation / Stale Closure)
+
+**Problem:**
+`onPhotosChange` is called inside the `useEffect` but excluded from its dependency array (suppressed with `// eslint-disable-line`). In `PropertyForm.tsx` line 183, `onPhotosChange` is an inline arrow: `(updater) => setPhotos(updater)` — a new function reference on every render. Including it in the dep array would cause the effect to re-run on every parent render, fetching photos in a loop.
+
+**Root cause is in `PropertyForm.tsx`** — the inline arrow is not memoized.
+
+**Fix — Step 1: memoize `onPhotosChange` in `PropertyForm.tsx`:**
+
+```ts
+// Add useCallback wrapper
+const handlePhotosChange = useCallback(
+  (updater: (prev: UploadedPhoto[]) => UploadedPhoto[]) => {
+    setPhotos(updater);
+  },
+  [] // setPhotos is stable — safe empty deps
+);
+
+// Pass to PhotoStep:
+onPhotosChange = { handlePhotosChange };
+```
+
+**Fix — Step 2: remove eslint-disable and add `onPhotosChange` to dep array in `PhotoStep.tsx`:**
+
+```ts
+useEffect(() => {
+  if (!propertyId) return;
+  getPropertyPhotos(propertyId).then((result) => {
+    if (!result.success || result.photos.length === 0) return;
+    const restored: UploadedPhoto[] = result.photos.map((p) => ({
+      id: p.id,
+      preview: p.signedUrl,
+      status: "done" as const,
+      storagePath: p.storagePath,
+      url: p.url,
+      sortOrder: p.sortOrder,
+    }));
+    onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
+  });
+}, [propertyId, onPhotosChange]); // onPhotosChange is now stable via useCallback
+```
+
+**Verification:** React StrictMode in dev will double-invoke the effect — photos must still be fetched exactly once and not loop.
+
+---
+
+### Implementation Order
+
+Fix in this sequence to minimize test churn:
+
+| Order | Issue    | Files                                                            |
+| ----- | -------- | ---------------------------------------------------------------- |
+| 1     | FIND-012 | `PropertyForm.tsx` → `PhotoStep.tsx`                             |
+| 2     | FIND-007 | `PropertyPhotoUpload.tsx`                                        |
+| 3     | FIND-006 | `PropertyPhotoUpload.tsx`                                        |
+| 4     | FIND-001 | `save-property-photo.ts`                                         |
+| 5     | FIND-004 | `delete-property-photo.ts`                                       |
+| 6     | FIND-002 | `get-property-photo-signed-url.ts`                               |
+| 7     | FIND-003 | `photo-actions.test.ts` (update existing mock)                   |
+| 8     | FIND-005 | `photo-actions.test.ts` (add deletePropertyPhoto describe block) |
+
+**Commit strategy:** Group into 3 commits:
+
+1. `fix(host): memoize onPhotosChange + revoke blob URLs on unmount (FIND-012, FIND-007)`
+2. `fix(host): guard DB operations with try/catch in save + delete photo actions (FIND-001, FIND-004)`
+3. `fix(host): use photoSignedUrlSchema in action + fix + add photo action tests (FIND-002, FIND-003, FIND-005)`
+
+**Final verification:**
+
+```bash
+pnpm test src/modules/host/__tests__/
+pnpm build
+```
