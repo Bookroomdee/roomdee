@@ -8,7 +8,7 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { logger } from "@/shared/lib/logger";
 import { savePropertyPhotoSchema } from "@/modules/host/validators/property";
 
-type Result = { success: true } | { success: false; error: string };
+type Result = { success: true; photoId: string } | { success: false; error: string };
 
 export async function savePropertyPhoto(input: {
   propertyId: string;
@@ -51,14 +51,17 @@ export async function savePropertyPhoto(input: {
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
 
-  // 5. Insert photo metadata
-  await db.insert(propertyPhotos).values({
-    propertyId: data.propertyId,
-    storagePath: data.storagePath,
-    url: data.url,
-    thumbnailUrl: data.url, // thumbnail generation deferred to SP4
-    sortOrder: data.sortOrder,
-  });
+  // 5. Insert photo metadata — return DB row ID so client can sync id for deletePropertyPhoto
+  const [inserted] = await db
+    .insert(propertyPhotos)
+    .values({
+      propertyId: data.propertyId,
+      storagePath: data.storagePath,
+      url: data.url,
+      thumbnailUrl: data.url,
+      sortOrder: data.sortOrder,
+    })
+    .returning({ photoId: propertyPhotos.id });
 
-  return { success: true };
+  return { success: true, photoId: inserted.photoId };
 }

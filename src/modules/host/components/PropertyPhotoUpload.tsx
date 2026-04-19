@@ -100,7 +100,14 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         return;
       }
 
-      updatePhoto(photo.id, { status: "done", storagePath, url: storedUrl });
+      // Sync client id → DB row id so deletePropertyPhoto can find the record by id
+      onPhotosChange((prev) =>
+        prev.map((p) =>
+          p.id === photo.id
+            ? { ...p, id: saveResult.photoId, status: "done", storagePath, url: storedUrl }
+            : p
+        )
+      );
     } catch (err) {
       console.error("[PropertyPhotoUpload] uploadSinglePhoto failed", err);
       updatePhoto(photo.id, { status: "error", error: "Unexpected error" });

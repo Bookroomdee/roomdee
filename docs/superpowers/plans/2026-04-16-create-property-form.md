@@ -2636,16 +2636,19 @@ export async function savePropertyPhoto(input: {
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
 
-  // 5. Insert photo metadata
-  await db.insert(propertyPhotos).values({
-    propertyId: data.propertyId,
-    storagePath: data.storagePath,
-    url: data.url,
-    thumbnailUrl: data.url, // thumbnail generation deferred to SP4
-    sortOrder: data.sortOrder,
-  });
+  // 5. Insert photo metadata — return DB row ID so client can sync id for deletePropertyPhoto
+  const [inserted] = await db
+    .insert(propertyPhotos)
+    .values({
+      propertyId: data.propertyId,
+      storagePath: data.storagePath,
+      url: data.url,
+      thumbnailUrl: data.url,
+      sortOrder: data.sortOrder,
+    })
+    .returning({ photoId: propertyPhotos.id });
 
-  return { success: true };
+  return { success: true, photoId: inserted.photoId };
 }
 ```
 
@@ -2788,7 +2791,14 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         return;
       }
 
-      updatePhoto(photo.id, { status: "done", storagePath, url: storedUrl });
+      // BUG FIX: sync client id → DB row id so deletePropertyPhoto can find the record
+      onPhotosChange((prev) =>
+        prev.map((p) =>
+          p.id === photo.id
+            ? { ...p, id: saveResult.photoId, status: "done", storagePath, url: storedUrl }
+            : p
+        )
+      );
     } catch (err) {
       // Log client-side upload errors for debugging (server logger not available here)
       console.error("[PropertyPhotoUpload] uploadSinglePhoto failed", err);
