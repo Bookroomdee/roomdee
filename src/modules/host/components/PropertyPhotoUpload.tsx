@@ -149,14 +149,20 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
     }
   }
 
-  // Revoke all blob URLs on unmount to free browser memory (FIND-007)
+  // Track latest photos in a ref so unmount cleanup sees current list, not the stale mount-time closure
+  const photosRef = useRef<UploadedPhoto[]>(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+
+  // Revoke all blob URLs on unmount to free browser memory (FIND-007 / NEW-A5)
   useEffect(() => {
     return () => {
-      photos.forEach((p) => {
+      photosRef.current.forEach((p) => {
         if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
       });
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: runs only on unmount
+  }, []);
 
   return (
     <div className="space-y-4">

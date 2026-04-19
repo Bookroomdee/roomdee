@@ -3734,6 +3734,20 @@ export async function getPropertyPhotoSignedUrl(
 
 **Verification:** All existing `getPropertyPhotoSignedUrl` tests in `photo-actions.test.ts` must still pass.
 
+> ⚠️ **Breaking change on 2 test assertions:** Collapsing fragmented checks into `photoSignedUrlSchema` changes the error codes for MIME and size errors. Update these two test cases:
+>
+> ```ts
+> // BEFORE (photo-actions.test.ts lines 76-88)
+> expect(result).toEqual({ success: false, error: "INVALID_MIME_TYPE" });
+> expect(result).toEqual({ success: false, error: "FILE_TOO_LARGE" });
+>
+> // AFTER — both now return the unified schema error
+> expect(result).toEqual({ success: false, error: "INVALID_INPUT" });
+> expect(result).toEqual({ success: false, error: "INVALID_INPUT" });
+> ```
+>
+> The test _descriptions_ ("returns INVALID_MIME_TYPE for disallowed MIME" / "returns FILE_TOO_LARGE when size exceeds 10MB") should also be renamed to match the new error code.
+
 ---
 
 ### FIND-003 🟠 High | `photo-actions.test.ts` — `savePropertyPhoto` mock missing `.returning()` chain
@@ -3818,10 +3832,62 @@ try {
 
 **Required test cases — add `describe("deletePropertyPhoto")` to `photo-actions.test.ts`:**
 
+First, add new helper functions after the existing `mockOwnership` function. The delete action has a different query shape (two `innerJoin` calls) and needs `storage.remove` mocked separately:
+
 ```ts
+// ─── helpers for deletePropertyPhoto tests ───────────────────────────────────
+
+// Holds a reference to the remove mock so we can assert on it
+let removeMock: ReturnType<typeof vi.fn>;
+
+// Overrides createClient so storage.remove is trackable
+function mockAuthForDelete(userId: string | null = USER_ID) {
+  removeMock = vi.fn();
+  vi.mocked(createClient).mockResolvedValue({
+    auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: userId ? { id: userId } : null },
+        error: userId ? null : new Error("no session"),
+      }),
+    },
+    storage: {
+      from: vi.fn().mockReturnValue({ remove: removeMock }),
+    },
+  } as any);
+}
+
+// deletePropertyPhoto SELECT query: propertyPhotos → properties → hostProfiles (two innerJoins)
+function mockPhotoOwnership(storagePath: string, found = true) {
+  vi.mocked(db.select).mockReturnValue({
+    from: vi.fn().mockReturnValue({
+      innerJoin: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue(found ? [{ storagePath }] : []),
+        }),
+      }),
+    }),
+  } as any);
+}
+
+function mockStorageRemoveSuccess() {
+  removeMock.mockResolvedValue({ error: null });
+}
+
+function mockStorageRemoveError(message: string) {
+  removeMock.mockResolvedValue({ error: new Error(message) });
+}
+```
+
+Then add the `deletePropertyPhoto` import and describe block:
+
+```ts
+import { deletePropertyPhoto } from "../actions/delete-property-photo";
+
 describe("deletePropertyPhoto", () => {
   const PHOTO_ID = "550e8400-e29b-41d4-a716-446655440001";
-  const STORAGE_PATH = "property-photos/user-id/prop-id/photo.jpg";
+  const STORAGE_PATH = `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`;
+
+  beforeEach(() => vi.clearAllMocks());
 
   it("returns INVALID_PHOTO_ID for non-UUID input", async () => {
     const result = await deletePropertyPhoto("not-a-uuid");
@@ -3829,103 +3895,151 @@ describe("deletePropertyPhoto", () => {
   });
 
   it("returns UNAUTHORIZED when not logged in", async () => {
-    mockNoAuth();
+    mockAuthForDelete(null);
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: false, error: "UNAUTHORIZED" });
   });
 
   it("returns NOT_FOUND for another user's photo (IDOR prevention)", async () => {
-    mockAuth();
-    // DB returns empty — photo exists but does not belong to this user
-    vi.mocked(db.select).mockReturnValue({
-      from: vi.fn().mockReturnValue({
-        innerJoin: vi.fn().mockReturnValue({
-          innerJoin: vi.fn().mockReturnValue({
-            where: vi.fn().mockResolvedValue([]),
-          }),
-        }),
-      }),
-    } as any);
-
+    mockAuthForDelete();
+    mockPhotoOwnership(STORAGE_PATH, false); // DB returns empty — not owned by this user
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: false, error: "NOT_FOUND" });
-    // Storage.remove must NOT be called
-    expect(mockSupabase.storage.from().remove).not.toHaveBeenCalled();
+    expect(removeMock).not.toHaveBeenCalled(); // Storage.remove must NOT be called
   });
 
   it("returns STORAGE_DELETE_FAILED when Storage.remove errors", async () => {
-    mockAuth();
+    mockAuthForDelete();
     mockPhotoOwnership(STORAGE_PATH);
     mockStorageRemoveError("RLS violation");
-
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: false, error: "STORAGE_DELETE_FAILED" });
-    // DB delete must NOT be called
-    expect(vi.mocked(db.delete)).not.toHaveBeenCalled();
+    expect(vi.mocked(db.delete)).not.toHaveBeenCalled(); // DB delete must NOT be called
   });
 
   it("returns DB_DELETE_FAILED when db.delete throws after Storage succeeds", async () => {
-    mockAuth();
+    mockAuthForDelete();
     mockPhotoOwnership(STORAGE_PATH);
     mockStorageRemoveSuccess();
     vi.mocked(db.delete).mockReturnValue({
       where: vi.fn().mockRejectedValue(new Error("DB timeout")),
     } as any);
-
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: false, error: "DB_DELETE_FAILED" });
   });
 
   it("returns success and calls both Storage.remove and db.delete", async () => {
-    mockAuth();
+    mockAuthForDelete();
     mockPhotoOwnership(STORAGE_PATH);
     mockStorageRemoveSuccess();
     vi.mocked(db.delete).mockReturnValue({
       where: vi.fn().mockResolvedValue(undefined),
     } as any);
-
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: true });
-    expect(mockSupabase.storage.from().remove).toHaveBeenCalledWith([STORAGE_PATH]);
+    expect(removeMock).toHaveBeenCalledWith([STORAGE_PATH]);
   });
 });
 ```
+
+> **Note:** `db.delete` is not yet in the existing mock (`vi.mock("@/shared/db", ...)` only exposes `select` and `insert`). Add `delete: vi.fn()` to the db mock object at the top of the test file.
 
 **Verification:** `pnpm test src/modules/host/__tests__/photo-actions.test.ts` — all 5 new cases pass.
 
 ---
 
-### FIND-006 🟠 High | `PropertyPhotoUpload.tsx` — `removePhoto` may pass stale client UUID to delete action
+### FIND-006 🟠 High | `PropertyPhotoUpload.tsx` — `removePhoto` may call delete with stale client UUID
 
-**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx`, `removePhoto` function
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx`, `removePhoto` function + `UploadedPhoto` type
 **CWE:** CWE-362 (Race Condition)
 
 **Problem:**
-After `uploadSinglePhoto` completes, the photo's `id` is swapped from a client-generated UUID to the DB row UUID (via `onPhotosChange` in the functional updater). However, `removePhoto` reads `photos` from the props closure captured at render time. If the user clicks X immediately after the upload finishes — before the parent re-renders with the new `photoId` — `removePhoto` still sees the old client UUID and calls `deletePropertyPhoto(clientUUID)`. The server action finds nothing (INVALID_PHOTO_ID or NOT_FOUND) and the DB row/file are never deleted.
+After `uploadSinglePhoto` completes, the code swaps `photo.id` from a client UUID to the DB row UUID. If the user clicks X during the race window — after the state swap but before React re-renders — the rendered `photo.id` in the button's `onClick` is still the client UUID. Calling `deletePropertyPhoto(clientUUID)` returns NOT_FOUND, leaving an orphaned file in Storage + DB.
 
-**Fix — read the current `id` from the functional updater state, not from the closure:**
+The plan's earlier fix (reading from `prev` inside the updater) doesn't actually solve this: `prev.find((p) => p.id === clientUUID)` returns `undefined` when state already has the DB UUID, so the photo is neither removed from the UI nor deleted from the server. Both operations silently fail.
+
+**Root cause:** `id` is used as both the stable React key/filter key AND the DB identifier. Swapping it creates an unavoidable inconsistency window.
+
+**Fix — add a separate `dbId` field so `id` is always stable:**
+
+**Step 1: Update `UploadedPhoto` type:**
+
+```ts
+export type UploadedPhoto = {
+  id: string; // stable client UUID — never changes; used as React key + UI filter
+  dbId?: string; // DB row UUID — set after savePropertyPhoto; undefined until then
+  file?: File;
+  preview: string;
+  status: "pending" | "uploading" | "done" | "error";
+  storagePath?: string;
+  url?: string;
+  error?: string;
+  sortOrder: number;
+};
+```
+
+**Step 2: In `uploadSinglePhoto`, set `dbId` instead of swapping `id`:**
+
+```ts
+// BEFORE (swapped id — causes race):
+onPhotosChange((prev) =>
+  prev.map((p) =>
+    p.id === photo.id
+      ? { ...p, id: saveResult.photoId, status: "done", storagePath, url: storedUrl }
+      : p
+  )
+);
+
+// AFTER (id stays stable; dbId holds DB UUID):
+onPhotosChange((prev) =>
+  prev.map((p) =>
+    p.id === photo.id
+      ? { ...p, dbId: saveResult.photoId, status: "done", storagePath, url: storedUrl }
+      : p
+  )
+);
+```
+
+**Step 3: In `removePhoto`, use `dbId` for the server delete call:**
 
 ```ts
 function removePhoto(id: string) {
-  onPhotosChange((prev) => {
-    const photo = prev.find((p) => p.id === id);
-    if (!photo) return prev;
+  const photo = photos.find((p) => p.id === id); // safe: id is stable client UUID, never swapped
+  if (!photo) return;
 
-    if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
+  if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
 
-    // Read id from prev (latest state) not from closure — avoids stale client UUID
-    if (photo.storagePath) {
-      deletePropertyPhoto(photo.id);
-    }
+  onPhotosChange((prev) => prev.filter((p) => p.id !== id));
 
-    return prev.filter((p) => p.id !== id);
-  });
+  // Use dbId (DB row UUID) for server delete; storagePath confirms upload completed
+  if (photo.storagePath && photo.dbId) {
+    deletePropertyPhoto(photo.dbId);
+  }
 }
 ```
 
-**Note:** The `onClick={() => removePhoto(photo.id)}` in the render still passes the rendered `id`, which may be either the old or new UUID depending on render timing. By reading from `prev` inside the updater, we always use the most current id at the time the state update is processed.
+**Step 4: Update `PhotoStep.tsx` restored photos to set `dbId`:**
 
-**Verification:** Manual test — upload a photo, immediately click X before the green checkmark fully renders. Check Supabase DB and Storage: record and file must both be gone.
+```ts
+const restored: UploadedPhoto[] = result.photos.map((p) => ({
+  id: p.id, // for restored photos, id is the DB UUID (used as stable key)
+  dbId: p.id, // also set dbId so removePhoto can find and delete the record
+  preview: p.signedUrl,
+  status: "done" as const,
+  storagePath: p.storagePath,
+  url: p.url,
+  sortOrder: p.sortOrder,
+}));
+```
+
+**Why this works:**
+
+- New uploads: `id` = client UUID (never changes) → React key is stable, filter always finds the photo
+- New uploads after save: `dbId` = DB UUID → delete action always gets the correct DB UUID
+- Restored photos: `id` = DB UUID (stable), `dbId` = DB UUID → `removePhoto` uses `dbId` correctly
+- No race window: `id` never changes, so the button's `onClick` always passes the correct lookup key
+
+**Verification:** Upload a photo → immediately click X before the green checkmark renders. Check Supabase DB and Storage: the record and file must both be deleted. Also verify restored photos (reload page on step 5) can be deleted correctly.
 
 ---
 
@@ -4010,26 +4124,146 @@ useEffect(() => {
 
 Fix in this sequence to minimize test churn:
 
-| Order | Issue    | Files                                                            |
-| ----- | -------- | ---------------------------------------------------------------- |
-| 1     | FIND-012 | `PropertyForm.tsx` → `PhotoStep.tsx`                             |
-| 2     | FIND-007 | `PropertyPhotoUpload.tsx`                                        |
-| 3     | FIND-006 | `PropertyPhotoUpload.tsx`                                        |
-| 4     | FIND-001 | `save-property-photo.ts`                                         |
-| 5     | FIND-004 | `delete-property-photo.ts`                                       |
-| 6     | FIND-002 | `get-property-photo-signed-url.ts`                               |
-| 7     | FIND-003 | `photo-actions.test.ts` (update existing mock)                   |
-| 8     | FIND-005 | `photo-actions.test.ts` (add deletePropertyPhoto describe block) |
+| Order | Issue    | Files                                                            | Status  |
+| ----- | -------- | ---------------------------------------------------------------- | ------- |
+| 1     | FIND-012 | `PropertyForm.tsx` → `PhotoStep.tsx`                             | ✅ Done |
+| 2     | FIND-007 | `PropertyPhotoUpload.tsx`                                        | ✅ Done |
+| 3     | FIND-006 | `PropertyPhotoUpload.tsx`                                        | ✅ Done |
+| 4     | FIND-001 | `save-property-photo.ts`                                         | ✅ Done |
+| 5     | FIND-004 | `delete-property-photo.ts`                                       | ✅ Done |
+| 6     | FIND-002 | `get-property-photo-signed-url.ts`                               | ✅ Done |
+| 7     | FIND-003 | `photo-actions.test.ts` (update existing mock)                   | ✅ Done |
+| 8     | FIND-005 | `photo-actions.test.ts` (add deletePropertyPhoto describe block) | ✅ Done |
 
-**Commit strategy:** Group into 3 commits:
+**Commits landed (2026-04-20):**
 
-1. `fix(host): memoize onPhotosChange + revoke blob URLs on unmount (FIND-012, FIND-007)`
-2. `fix(host): guard DB operations with try/catch in save + delete photo actions (FIND-001, FIND-004)`
-3. `fix(host): use photoSignedUrlSchema in action + fix + add photo action tests (FIND-002, FIND-003, FIND-005)`
+1. `820a042` — `fix(host): memoize onPhotosChange + stable dbId field + revoke blob URLs on unmount (FIND-012, FIND-006, FIND-007)`
+2. `3f7ba41` — `fix(host): guard DB operations with try/catch in save + delete photo actions (FIND-001, FIND-004)`
+3. `00e7847` — `fix(host): use photoSignedUrlSchema in action + fix savePropertyPhoto mock + add deletePropertyPhoto tests (FIND-002, FIND-003, FIND-005)`
 
-**Final verification:**
+---
 
-```bash
-pnpm test src/modules/host/__tests__/
-pnpm build
+## Post-Hardening Review (2026-04-20)
+
+Comprehensive multi-skill review (security-reviewer + code-reviewer + systemic-debugger) run after initial hardening commits. Found additional issues.
+
+### NEW-A: Bugs to Fix
+
+#### NEW-A1 — No try/catch on ownership SELECT in `save-property-photo.ts`
+
+**Severity:** High — DB timeout on ownership check propagates as unhandled 500
+
+**Location:** `src/modules/host/actions/save-property-photo.ts` line 33
+
+**Fix:** Wrap ownership `db.select` in try/catch:
+
+```ts
+let owned: { propertyId: string }[];
+try {
+  owned = await db
+    .select({ propertyId: properties.id })
+    .from(properties)
+    .innerJoin(...)
+    .where(eq(properties.id, data.propertyId));
+} catch (err) {
+  logger.error({ err, userId: user.id }, "savePropertyPhoto: DB ownership check failed");
+  return { success: false, error: "DB_ERROR" };
+}
+if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
 ```
+
+#### NEW-A2 — No try/catch on ownership SELECT in `delete-property-photo.ts`
+
+**Severity:** High — same unhandled 500 on DB timeout
+
+**Location:** `src/modules/host/actions/delete-property-photo.ts` line 26
+
+**Fix:** Same pattern as NEW-A1 — wrap the `db.select` in try/catch returning `DB_ERROR`.
+
+#### NEW-A3 — No try/catch on either SELECT in `get-property-photo-signed-url.ts`
+
+**Severity:** High — ownership SELECT (line 56) and count SELECT (line 68) both unprotected
+
+**Fix:** Wrap each in try/catch returning `DB_ERROR`.
+
+#### NEW-A4 — No try/catch anywhere in `get-property-photos.ts`
+
+**Severity:** High — ownership SELECT (line 32) and photos SELECT (line 42) both unprotected
+
+**Fix:** Wrap each in try/catch returning `DB_ERROR`.
+
+#### NEW-A5 — Blob URL cleanup useEffect captures stale `photos = []` (FIND-007 not fully fixed)
+
+**Severity:** Medium — blob URLs are never revoked on unmount; memory leak
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` lines 153–159
+
+**Root cause:** `useEffect(() => () => cleanup, [])` runs cleanup with the `photos` array captured at mount (empty array). The fix must use a ref that always points to the latest `photos`.
+
+**Fix:**
+
+```ts
+// Track latest photos in a ref so unmount cleanup sees current list (not stale mount-time closure)
+const photosRef = useRef<UploadedPhoto[]>(photos);
+useEffect(() => {
+  photosRef.current = photos;
+}, [photos]);
+
+useEffect(() => {
+  return () => {
+    photosRef.current.forEach((p) => {
+      if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+    });
+  };
+}, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: runs only on unmount
+```
+
+### NEW-B: Test Gaps to Fix
+
+#### NEW-B1 — Dead `mockReturnValueOnce` in PROPERTY_NOT_FOUND test
+
+**Location:** `src/modules/host/__tests__/photo-actions.test.ts` lines 136–143
+
+**Problem:** After `mockOwnership(false)` (uses `mockReturnValue` = persistent), the action returns early with `PROPERTY_NOT_FOUND` before reaching the photo count SELECT — so the second `mockReturnValueOnce` is never consumed.
+
+**Fix:** Remove the dead `mockReturnValueOnce` block (lines 136–143). The test works correctly with just `mockOwnership(false)`.
+
+#### NEW-B2 — Missing `MAX_PHOTOS_REACHED` and `SIGNED_URL_FAILED` test cases
+
+**Location:** `photo-actions.test.ts` — `getPropertyPhotoSignedUrl` describe block
+
+**Fix:** Add two tests:
+
+- Mock count = MAX_PHOTOS (20), expect `{ success: false, error: "MAX_PHOTOS_REACHED" }`
+- Mock `createSignedUploadUrl` to return `{ data: null, error: new Error("storage error") }`, expect `{ success: false, error: "SIGNED_URL_FAILED" }`
+
+#### NEW-B3 — Zero test coverage for `getPropertyPhotos`
+
+**Location:** `photo-actions.test.ts` — no describe block for this action
+
+**Fix:** Add `describe("getPropertyPhotos")` with tests for: `INVALID_PROPERTY_ID`, `UNAUTHORIZED`, `NOT_FOUND`, `SIGNED_URL_FAILED`, and success path.
+
+### NEW-C: Deferred (Document Only, No Fix Now)
+
+| ID     | Issue                                       | Reason Deferred                                                 |
+| ------ | ------------------------------------------- | --------------------------------------------------------------- |
+| NEW-C1 | `storedUrl` format wrong for private bucket | Display uses `createSignedUrls` anyway; not user-visible        |
+| NEW-C2 | TOCTOU on photo count cap                   | Requires DB-level unique constraint or advisory lock; SP4 scope |
+| NEW-C3 | `handleFilesSelected` stale snapshot        | Cosmetic edge case (extra file ignored); not a security issue   |
+
+### NEW: Implementation Order
+
+| Order | Issue      | Files                                                                      | Status  |
+| ----- | ---------- | -------------------------------------------------------------------------- | ------- |
+| 1     | NEW-A5     | `PropertyPhotoUpload.tsx` — photosRef cleanup fix                          | Pending |
+| 2     | NEW-A1..A4 | All 4 actions — wrap ownership/count SELECTs in try/catch                  | Pending |
+| 3     | NEW-B1     | `photo-actions.test.ts` — remove dead mock                                 | Pending |
+| 4     | NEW-B2     | `photo-actions.test.ts` — add MAX_PHOTOS_REACHED + SIGNED_URL_FAILED tests | Pending |
+| 5     | NEW-B3     | `photo-actions.test.ts` — add getPropertyPhotos describe block             | Pending |
+
+**Target: 2 commits**
+
+- Commit 4: `fix(host): add try/catch to DB SELECT queries in all actions + fix blob URL stale closure (NEW-A1..A5)`
+- Commit 5: `fix(host): remove dead mock + add missing tests (NEW-B1..B3)`
+
+**Final verification (2026-04-20):** ✅ 50/50 tests pass · `pnpm build` clean

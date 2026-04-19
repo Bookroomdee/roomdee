@@ -23,15 +23,24 @@ export async function deletePropertyPhoto(photoId: string): Promise<Result> {
   if (error || !user) return { success: false, error: "UNAUTHORIZED" };
 
   // Fetch photo + verify ownership in one query (IDOR protection)
-  const rows = await db
-    .select({ storagePath: propertyPhotos.storagePath })
-    .from(propertyPhotos)
-    .innerJoin(properties, eq(properties.id, propertyPhotos.propertyId))
-    .innerJoin(
-      hostProfiles,
-      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
-    )
-    .where(eq(propertyPhotos.id, photoId));
+  let rows: { storagePath: string }[];
+  try {
+    rows = await db
+      .select({ storagePath: propertyPhotos.storagePath })
+      .from(propertyPhotos)
+      .innerJoin(properties, eq(properties.id, propertyPhotos.propertyId))
+      .innerJoin(
+        hostProfiles,
+        and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+      )
+      .where(eq(propertyPhotos.id, photoId));
+  } catch (err) {
+    logger.error(
+      { err, photoId, userId: user.id },
+      "deletePropertyPhoto: DB ownership check failed"
+    );
+    return { success: false, error: "DB_ERROR" };
+  }
 
   if (rows.length === 0) return { success: false, error: "NOT_FOUND" };
 

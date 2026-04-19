@@ -30,14 +30,20 @@ export async function savePropertyPhoto(input: {
   const data = parsed.data;
 
   // 3. Verify property belongs to this host (IDOR prevention)
-  const owned = await db
-    .select({ propertyId: properties.id })
-    .from(properties)
-    .innerJoin(
-      hostProfiles,
-      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
-    )
-    .where(eq(properties.id, data.propertyId));
+  let owned: { propertyId: string }[];
+  try {
+    owned = await db
+      .select({ propertyId: properties.id })
+      .from(properties)
+      .innerJoin(
+        hostProfiles,
+        and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+      )
+      .where(eq(properties.id, data.propertyId));
+  } catch (err) {
+    logger.error({ err, userId: user.id }, "savePropertyPhoto: DB ownership check failed");
+    return { success: false, error: "DB_ERROR" };
+  }
 
   if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
 

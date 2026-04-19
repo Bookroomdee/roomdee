@@ -53,22 +53,40 @@ export async function getPropertyPhotoSignedUrl(
   const validInput = parsed.data;
 
   // 3. Verify property belongs to this host (IDOR prevention)
-  const owned = await db
-    .select({ propertyId: properties.id })
-    .from(properties)
-    .innerJoin(
-      hostProfiles,
-      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
-    )
-    .where(eq(properties.id, validInput.propertyId));
+  let owned: { propertyId: string }[];
+  try {
+    owned = await db
+      .select({ propertyId: properties.id })
+      .from(properties)
+      .innerJoin(
+        hostProfiles,
+        and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+      )
+      .where(eq(properties.id, validInput.propertyId));
+  } catch (err) {
+    logger.error(
+      { err, userId: user.id, propertyId },
+      "getPropertyPhotoSignedUrl: DB ownership check failed"
+    );
+    return { success: false, error: "DB_ERROR" };
+  }
 
   if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
 
   // 5. Check photo count cap
-  const [countRow] = await db
-    .select({ count: count() })
-    .from(propertyPhotos)
-    .where(eq(propertyPhotos.propertyId, validInput.propertyId));
+  let countRow: { count: number | string } | undefined;
+  try {
+    [countRow] = await db
+      .select({ count: count() })
+      .from(propertyPhotos)
+      .where(eq(propertyPhotos.propertyId, validInput.propertyId));
+  } catch (err) {
+    logger.error(
+      { err, userId: user.id, propertyId },
+      "getPropertyPhotoSignedUrl: DB count check failed"
+    );
+    return { success: false, error: "DB_ERROR" };
+  }
 
   // Number() cast: Drizzle count() on PostgreSQL bigint may return string in some driver versions
   if (Number(countRow?.count ?? 0) >= MAX_PHOTOS)
