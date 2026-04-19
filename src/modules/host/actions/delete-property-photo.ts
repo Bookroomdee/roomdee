@@ -46,7 +46,15 @@ export async function deletePropertyPhoto(photoId: string): Promise<Result> {
     return { success: false, error: "STORAGE_DELETE_FAILED" };
   }
 
-  await db.delete(propertyPhotos).where(eq(propertyPhotos.id, photoId));
+  try {
+    await db.delete(propertyPhotos).where(eq(propertyPhotos.id, photoId));
+  } catch (err) {
+    logger.error(
+      { err, photoId, userId: user.id, storagePath },
+      "deletePropertyPhoto: DB delete failed after Storage delete — stale DB record remains"
+    );
+    return { success: false, error: "DB_DELETE_FAILED" };
+  }
 
   return { success: true };
 }

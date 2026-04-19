@@ -51,17 +51,32 @@ export async function savePropertyPhoto(input: {
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
 
-  // 5. Insert photo metadata — return DB row ID so client can sync id for deletePropertyPhoto
-  const [inserted] = await db
-    .insert(propertyPhotos)
-    .values({
-      propertyId: data.propertyId,
-      storagePath: data.storagePath,
-      url: data.url,
-      thumbnailUrl: data.url,
-      sortOrder: data.sortOrder,
-    })
-    .returning({ photoId: propertyPhotos.id });
+  // 5. Insert photo metadata — return DB row ID so client can sync dbId for deletePropertyPhoto
+  try {
+    const [inserted] = await db
+      .insert(propertyPhotos)
+      .values({
+        propertyId: data.propertyId,
+        storagePath: data.storagePath,
+        url: data.url,
+        thumbnailUrl: data.url,
+        sortOrder: data.sortOrder,
+      })
+      .returning({ photoId: propertyPhotos.id });
 
-  return { success: true, photoId: inserted.photoId };
+    if (!inserted) {
+      logger.error(
+        { userId: user.id, storagePath: data.storagePath },
+        "savePropertyPhoto: insert returned no row"
+      );
+      return { success: false, error: "INSERT_FAILED" };
+    }
+    return { success: true, photoId: inserted.photoId };
+  } catch (err) {
+    logger.error(
+      { err, userId: user.id, storagePath: data.storagePath },
+      "savePropertyPhoto DB insert failed — orphaned storage file at storagePath"
+    );
+    return { success: false, error: "DB_INSERT_FAILED" };
+  }
 }
