@@ -15,6 +15,20 @@
       "when": 1775192943389,
       "tag": "0001_flawless_speedball",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776495113067,
+      "tag": "0002_lush_taskmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1776496444026,
+      "tag": "0003_mixed_mastermind",
+      "breakpoints": true
     }
   ]
 }

@@ -228,5 +228,22 @@
       "confirmDelete": "Delete my account",
       "deleteError": "Failed to delete account"
     }
+  },
+  "roomTypes": {
+    "title": "Room Types",
+    "addRoomType": "+ Add Room Type",
+    "edit": "Edit",
+    "maxGuests": "{count} guests",
+    "nightlyRate": "฿{rate} / night",
+    "priceNotSet": "Price not set",
+    "totalUnits": "{count} units",
+    "empty": {
+      "heading": "No room types yet",
+      "description": "Add your first room type to get started"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next"
+    }
   }
 }

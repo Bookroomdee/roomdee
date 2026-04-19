@@ -12,13 +12,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: "npm"
+          cache: "pnpm"
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm build
+        env:
+          # Dummy values — satisfy Zod validation at build time (not used at runtime)
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          DB_HOST: localhost
+          DB_USER: postgres
+          DB_PASSWORD: placeholder-password
+          DB_NAME: roomdee
+          SUPABASE_SERVICE_ROLE_KEY: placeholder-service-role-key
+          UPSTASH_REDIS_REST_URL: https://placeholder.upstash.io
+          UPSTASH_REDIS_REST_TOKEN: placeholder-token
+          CRON_SECRET: placeholder-cron-secret
+          ENCRYPTION_KEY: placeholder-encryption-key-min-32-chars!!
+          APP_URL: http://localhost:3000
+          EXPECTED_HOSTNAME: localhost
