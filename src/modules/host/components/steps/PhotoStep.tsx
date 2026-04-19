@@ -43,7 +43,7 @@ export function PhotoStep({
       if (!result.success || result.photos.length === 0) return;
       const restored: UploadedPhoto[] = result.photos.map((p) => ({
         id: p.id,
-        preview: "", // private bucket — no direct URL; placeholder shown instead
+        preview: p.signedUrl, // 1hr signed read URL — shows real thumbnail
         status: "done" as const,
         storagePath: p.storagePath,
         url: p.url,

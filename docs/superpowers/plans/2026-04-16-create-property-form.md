@@ -3358,6 +3358,143 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
 
 ---
 
+### Fix: Show real photo thumbnails using Supabase signed read URLs
+
+**Problem:** Restored photos from DB show as placeholder icons because the `property-photos` bucket is private — there is no public URL. Supabase requires a signed URL (time-limited) to read private objects.
+
+**Files changed:**
+
+- Supabase Dashboard — add SELECT policy (infra, no code)
+- `src/modules/host/actions/get-property-photos.ts` — batch-generate signed read URLs alongside DB query
+- `src/modules/host/components/steps/PhotoStep.tsx` — use signed URL as `preview` when restoring
+
+---
+
+#### Step 1: Add Storage SELECT policy in Supabase Dashboard
+
+Go to **Supabase Dashboard → Storage → `property-photos` → Policies → New Policy → For full customization**
+
+- **Policy name:** `Authenticated users can read own photos`
+- **Allowed operation:** tick ✅ **SELECT** only
+- **Target roles:** `authenticated`
+- **WITH CHECK expression:** _(leave blank — SELECT uses USING, not WITH CHECK)_
+- **USING expression:**
+
+```sql
+bucket_id = 'property-photos'
+AND (storage.foldername(name))[2] = auth.uid()::text
+```
+
+> Same folder structure as INSERT policy — `[2]` is userId because storagePath includes bucket name prefix.
+
+---
+
+#### Step 2: Modify `getPropertyPhotos` to return signed read URLs
+
+`src/modules/host/actions/get-property-photos.ts` — add `createSignedUrls` batch call after DB query:
+
+```ts
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+
+const uuidSchema = z.string().uuid();
+
+type Photo = {
+  id: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+  signedUrl: string; // signed read URL for thumbnail display (1hr TTL)
+};
+type Result = { success: true; photos: Photo[] } | { success: false; error: string };
+
+export async function getPropertyPhotos(propertyId: string): Promise<Result> {
+  if (!uuidSchema.safeParse(propertyId).success)
+    return { success: false, error: "INVALID_PROPERTY_ID" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  const owned = await db
+    .select({ id: properties.id })
+    .from(properties)
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(properties.id, propertyId));
+  if (owned.length === 0) return { success: false, error: "NOT_FOUND" };
+
+  const rows = await db
+    .select({
+      id: propertyPhotos.id,
+      storagePath: propertyPhotos.storagePath,
+      url: propertyPhotos.url,
+      sortOrder: propertyPhotos.sortOrder,
+    })
+    .from(propertyPhotos)
+    .where(eq(propertyPhotos.propertyId, propertyId))
+    .orderBy(propertyPhotos.sortOrder);
+
+  if (rows.length === 0) return { success: true, photos: [] };
+
+  // Batch-generate signed read URLs (1hr TTL) — one round-trip for all photos
+  // storagePath format: "property-photos/{userId}/{propertyId}/{file}" (includes bucket prefix)
+  // Strip "property-photos/" prefix because createSignedUrls path is relative to the bucket
+  const paths = rows.map((r) => r.storagePath.replace(/^property-photos\//, ""));
+  const { data: signed, error: signedError } = await supabase.storage
+    .from("property-photos")
+    .createSignedUrls(paths, 60 * 60); // 1hr TTL
+
+  if (signedError || !signed) {
+    return { success: false, error: "SIGNED_URL_FAILED" };
+  }
+
+  const photos: Photo[] = rows.map((row, i) => ({
+    ...row,
+    signedUrl: signed[i]?.signedUrl ?? "",
+  }));
+
+  return { success: true, photos };
+}
+```
+
+---
+
+#### Step 3: Update `PhotoStep` useEffect to use signed URL as preview
+
+`src/modules/host/components/steps/PhotoStep.tsx` — change `preview: ""` to `preview: p.signedUrl`:
+
+```ts
+useEffect(() => {
+  if (!propertyId) return;
+  getPropertyPhotos(propertyId).then((result) => {
+    if (!result.success || result.photos.length === 0) return;
+    const restored: UploadedPhoto[] = result.photos.map((p) => ({
+      id: p.id,
+      preview: p.signedUrl, // ← signed read URL for thumbnail display
+      status: "done" as const,
+      storagePath: p.storagePath,
+      url: p.url,
+      sortOrder: p.sortOrder,
+    }));
+    onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
+  });
+}, [propertyId]); // eslint-disable-line react-hooks/exhaustive-deps
+```
+
+---
+
 ## Acceptance Criteria Checklist
 
 - [x] Property created with correct `host_id` (from `host_profiles.id`, not `user.id`)

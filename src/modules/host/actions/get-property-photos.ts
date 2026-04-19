@@ -9,7 +9,13 @@ import { createClient } from "@/shared/lib/supabase/server";
 
 const uuidSchema = z.string().uuid();
 
-type Photo = { id: string; storagePath: string; url: string; sortOrder: number };
+type Photo = {
+  id: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+  signedUrl: string; // signed read URL for thumbnail display (1hr TTL)
+};
 type Result = { success: true; photos: Photo[] } | { success: false; error: string };
 
 export async function getPropertyPhotos(propertyId: string): Promise<Result> {
@@ -33,7 +39,7 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
     .where(eq(properties.id, propertyId));
   if (owned.length === 0) return { success: false, error: "NOT_FOUND" };
 
-  const photos = await db
+  const rows = await db
     .select({
       id: propertyPhotos.id,
       storagePath: propertyPhotos.storagePath,
@@ -43,6 +49,21 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
     .from(propertyPhotos)
     .where(eq(propertyPhotos.propertyId, propertyId))
     .orderBy(propertyPhotos.sortOrder);
+
+  if (rows.length === 0) return { success: true, photos: [] };
+
+  // Strip "property-photos/" prefix — createSignedUrls path is relative to the bucket
+  const paths = rows.map((r) => r.storagePath.replace(/^property-photos\//, ""));
+  const { data: signed, error: signedError } = await supabase.storage
+    .from("property-photos")
+    .createSignedUrls(paths, 60 * 60); // 1hr TTL
+
+  if (signedError || !signed) return { success: false, error: "SIGNED_URL_FAILED" };
+
+  const photos: Photo[] = rows.map((row, i) => ({
+    ...row,
+    signedUrl: signed[i]?.signedUrl ?? "",
+  }));
 
   return { success: true, photos };
 }
