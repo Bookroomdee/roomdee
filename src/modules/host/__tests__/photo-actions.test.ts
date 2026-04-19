@@ -20,6 +20,7 @@ import { rateLimit } from "@/shared/middleware/rate-limit";
 import { getPropertyPhotoSignedUrl } from "../actions/get-property-photo-signed-url";
 import { savePropertyPhoto } from "../actions/save-property-photo";
 import { deletePropertyPhoto } from "../actions/delete-property-photo";
+import { getPropertyPhotos } from "../actions/get-property-photos";
 
 const PROPERTY_ID = "550e8400-e29b-41d4-a716-446655440000";
 const USER_ID = "660e8400-e29b-41d4-a716-446655440000";
@@ -93,6 +94,25 @@ function mockStorageRemoveError(message: string) {
   removeMock.mockResolvedValue({ error: new Error(message) });
 }
 
+// ─── helpers for getPropertyPhotos tests ─────────────────────────────────────
+
+let createSignedUrlsMock: ReturnType<typeof vi.fn>;
+
+function mockAuthForGetPhotos(userId: string | null = USER_ID) {
+  createSignedUrlsMock = vi.fn();
+  vi.mocked(createClient).mockResolvedValue({
+    auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: userId ? { id: userId } : null },
+        error: userId ? null : new Error("no session"),
+      }),
+    },
+    storage: {
+      from: vi.fn().mockReturnValue({ createSignedUrls: createSignedUrlsMock }),
+    },
+  } as any);
+}
+
 describe("getPropertyPhotoSignedUrl", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -132,17 +152,70 @@ describe("getPropertyPhotoSignedUrl", () => {
     mockAuth();
     vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
     mockOwnership(false);
-    // also mock photo count select
-    vi.mocked(db.select).mockReturnValueOnce({
-      from: vi.fn().mockReturnValue({
-        innerJoin: vi.fn().mockReturnValue({
-          where: vi.fn().mockResolvedValue([]),
-        }),
-      }),
-    } as any);
 
     const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/jpeg", 1000);
     expect(result).toEqual({ success: false, error: "PROPERTY_NOT_FOUND" });
+  });
+
+  it("returns MAX_PHOTOS_REACHED when photo count is at cap", async () => {
+    mockAuth();
+    vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
+    // ownership check succeeds
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ propertyId: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      // count check returns 20 (cap)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([{ count: 20 }]),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/jpeg", 1000);
+    expect(result).toEqual({ success: false, error: "MAX_PHOTOS_REACHED" });
+  });
+
+  it("returns SIGNED_URL_FAILED when Storage.createSignedUploadUrl errors", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: USER_ID } },
+          error: null,
+        }),
+      },
+      storage: {
+        from: vi.fn().mockReturnValue({
+          createSignedUploadUrl: vi.fn().mockResolvedValue({
+            data: null,
+            error: new Error("storage error"),
+          }),
+        }),
+      },
+    } as any);
+    vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
+    // ownership check succeeds
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ propertyId: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      // count check: 0 photos
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([{ count: 0 }]),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/jpeg", 1000);
+    expect(result).toEqual({ success: false, error: "SIGNED_URL_FAILED" });
   });
 
   it("returns signed URL on success", async () => {
@@ -301,5 +374,127 @@ describe("deletePropertyPhoto", () => {
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: true });
     expect(removeMock).toHaveBeenCalledWith([STORAGE_PATH]);
+  });
+});
+
+describe("getPropertyPhotos", () => {
+  const PHOTO_ROW = {
+    id: "550e8400-e29b-41d4-a716-446655440002",
+    storagePath: `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`,
+    url: "https://example.com/photo.jpg",
+    sortOrder: 0,
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it("returns INVALID_PROPERTY_ID for non-UUID input", async () => {
+    const result = await getPropertyPhotos("not-a-uuid");
+    expect(result).toEqual({ success: false, error: "INVALID_PROPERTY_ID" });
+  });
+
+  it("returns UNAUTHORIZED when not authenticated", async () => {
+    mockAuthForGetPhotos(null);
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toEqual({ success: false, error: "UNAUTHORIZED" });
+  });
+
+  it("returns NOT_FOUND when property does not belong to host", async () => {
+    mockAuthForGetPhotos();
+    // ownership check returns empty
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([]),
+        }),
+      }),
+    } as any);
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toEqual({ success: false, error: "NOT_FOUND" });
+  });
+
+  it("returns empty photos array when property has no photos", async () => {
+    mockAuthForGetPhotos();
+    // ownership check succeeds
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      // photos query returns empty
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toEqual({ success: true, photos: [] });
+    expect(createSignedUrlsMock).not.toHaveBeenCalled();
+  });
+
+  it("returns SIGNED_URL_FAILED when createSignedUrls errors", async () => {
+    mockAuthForGetPhotos();
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockResolvedValue([PHOTO_ROW]),
+          }),
+        }),
+      } as any);
+
+    createSignedUrlsMock.mockResolvedValue({ data: null, error: new Error("storage error") });
+
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toEqual({ success: false, error: "SIGNED_URL_FAILED" });
+  });
+
+  it("returns photos with signedUrl on success", async () => {
+    mockAuthForGetPhotos();
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockResolvedValue([PHOTO_ROW]),
+          }),
+        }),
+      } as any);
+
+    createSignedUrlsMock.mockResolvedValue({
+      data: [{ signedUrl: "https://signed.url/photo.jpg" }],
+      error: null,
+    });
+
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toMatchObject({
+      success: true,
+      photos: [
+        {
+          id: PHOTO_ROW.id,
+          storagePath: PHOTO_ROW.storagePath,
+          sortOrder: 0,
+          signedUrl: "https://signed.url/photo.jpg",
+        },
+      ],
+    });
   });
 });
