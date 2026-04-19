@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Map Component</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f0f0f7; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .section-label { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-bottom: 1rem; }
+    /* CSS-only map tile simulation */
+    .map-bg {
+      background-color: #e8ead3;
+      background-image:
+        linear-gradient(rgba(180,190,150,0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180,190,150,0.4) 1px, transparent 1px),
+        linear-gradient(rgba(160,170,130,0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160,170,130,0.15) 1px, transparent 1px);
+      background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+      position: relative;
+    }
+    /* Roads */
+    .map-road-h { position: absolute; height: 6px; background: #ffffff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+    .map-road-v { position: absolute; width: 6px; background: #ffffff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+    /* Property pin */
+    .map-pin {
+      position: absolute;
+      background: #002155;
+      color: white;
+      border-radius: 9999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Manrope', sans-serif;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+    .map-pin::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border: 3px solid transparent;
+      border-top-color: #002155;
+    }
+    .map-pin.active {
+      background: #fe9400;
+      color: #633700;
+    }
+    .map-pin.active::after { border-top-color: #fe9400; }
+    .map-pin.selected {
+      background: #ffffff;
+      color: #002155;
+      border: 2px solid #002155;
+    }
+    .map-pin.selected::after {
+      border-top-color: #002155;
+      bottom: -7px;
+    }
+    /* Location pin (single) */
+    .location-pin {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+    }
+    .location-pin .dot {
+      width: 16px;
+      height: 16px;
+      background: #002155;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .location-pin .ring {
+      position: absolute;
+      inset: -6px;
+      border: 2px solid rgba(0,33,85,0.25);
+      border-radius: 50%;
+    }
+    /* Block/building shapes */
+    .map-block {
+      position: absolute;
+      background: rgba(180,160,120,0.35);
+      border-radius: 2px;
+    }
+    /* Water */
+    .map-water {
+      position: absolute;
+      background: rgba(170,210,230,0.6);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="p-10">
+
+  <div class="mb-10">
+    <h1 class="font-headline font-bold text-2xl text-on-surface mb-1">Map Component</h1>
+    <p class="text-on-surface-variant text-sm">Leaflet + OpenStreetMap widget variants. CSS-only map simulation — no live tile requests.</p>
+  </div>
+
+  <!-- ─── ROW 1: SEARCH RESULTS MAP ────────────────────────── -->
+  <div class="section-label">Search Results — Multi-pin map with property popup</div>
+  <div class="mb-12">
+    <div class="relative rounded-3xl overflow-hidden shadow-elevation-2" style="height: 420px;">
+      <!-- Map background -->
+      <div class="map-bg absolute inset-0">
+        <!-- Water feature -->
+        <div class="map-water" style="left:5%;top:60%;width:20%;height:30%;"></div>
+        <!-- Roads -->
+        <div class="map-road-h" style="top:30%;left:0;right:0;"></div>
+        <div class="map-road-h" style="top:55%;left:0;right:0; height:10px;"></div>
+        <div class="map-road-h" style="top:75%;left:0;right:0;"></div>
+        <div class="map-road-v" style="left:25%;top:0;bottom:0;"></div>
+        <div class="map-road-v" style="left:50%;top:0;bottom:0; width:10px;"></div>
+        <div class="map-road-v" style="left:75%;top:0;bottom:0;"></div>
+        <!-- Blocks -->
+        <div class="map-block" style="left:10%;top:10%;width:12%;height:15%;"></div>
+        <div class="map-block" style="left:27%;top:8%;width:18%;height:18%;"></div>
+        <div class="map-block" style="left:52%;top:12%;width:20%;height:14%;"></div>
+        <div class="map-block" style="left:78%;top:9%;width:15%;height:17%;"></div>
+        <div class="map-block" style="left:10%;top:35%;width:12%;height:16%;"></div>
+        <div class="map-block" style="left:27%;top:33%;width:20%;height:18%;"></div>
+        <div class="map-block" style="left:52%;top:35%;width:18%;height:16%;"></div>
+        <div class="map-block" style="left:78%;top:33%;width:14%;height:20%;"></div>
+        <div class="map-block" style="left:27%;top:60%;width:20%;height:12%;"></div>
+        <div class="map-block" style="left:52%;top:62%;width:22%;height:14%;"></div>
+        <div class="map-block" style="left:78%;top:60%;width:14%;height:16%;"></div>
+        <!-- Price pins -->
+        <div class="map-pin" style="left:12%;top:18%;">฿1,200</div>
+        <div class="map-pin active" style="left:38%;top:15%;">฿2,400</div>
+        <div class="map-pin" style="left:60%;top:20%;">฿890</div>
+        <div class="map-pin" style="left:80%;top:18%;">฿3,100</div>
+        <div class="map-pin selected" style="left:15%;top:42%;">฿1,800</div>
+        <div class="map-pin" style="left:55%;top:42%;">฿1,500</div>
+        <div class="map-pin" style="left:80%;top:43%;">฿2,200</div>
+        <div class="map-pin" style="left:38%;top:68%;">฿990</div>
+        <div class="map-pin" style="left:62%;top:70%;">฿4,500</div>
+      </div>
+
+      <!-- Property popup card (selected pin) -->
+      <div class="absolute bottom-4 left-4 bg-surface-container-lowest rounded-2xl shadow-elevation-3 overflow-hidden w-64">
+        <div class="flex">
+          <div class="w-20 h-20 flex-shrink-0" style="background: linear-gradient(135deg,#b0c4de,#7fa1f2);"></div>
+          <div class="p-3 flex-1">
+            <p class="text-sm font-semibold text-on-surface leading-tight">The Sukhumvit Loft</p>
+            <p class="text-xs text-outline mb-1">Watthana, Bangkok</p>
+            <div class="flex items-center gap-1 mb-1.5">
+              <span class="material-symbols-outlined filled text-secondary-container text-xs">star</span>
+              <span class="text-xs font-semibold text-on-surface">4.9</span>
+              <span class="text-xs text-outline">(127)</span>
+            </div>
+            <p class="text-sm font-bold text-primary">฿1,800 <span class="text-xs font-normal text-outline">/night</span></p>
+          </div>
+        </div>
+        <div class="px-3 pb-3">
+          <button class="w-full py-2 rounded-xl bg-primary text-white text-xs font-semibold">View Property</button>
+        </div>
+      </div>
+
+      <!-- Map controls -->
+      <div class="absolute top-3 right-3 flex flex-col gap-1">
+        <button class="w-8 h-8 bg-surface-container-lowest rounded-lg shadow-elevation-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-surface text-base">add</span>
+        </button>
+        <button class="w-8 h-8 bg-surface-container-lowest rounded-lg shadow-elevation-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-surface text-base">remove</span>
+        </button>
+      </div>
+
+      <!-- Cluster count badge -->
+      <div class="absolute top-3 left-3 bg-surface-container-lowest rounded-full px-3 py-1.5 shadow-elevation-1 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-primary text-base">location_on</span>
+        <span class="text-xs font-semibold text-on-surface">48 properties</span>
+      </div>
+
+      <!-- Map attribution -->
+      <div class="absolute bottom-1 right-2 text-[9px] text-outline/60">© OpenStreetMap contributors</div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 2: PROPERTY DETAIL MAP ───────────────────────── -->
+  <div class="section-label">Property Detail — Single location pin + neighborhood info</div>
+  <div class="flex gap-6 mb-12">
+
+    <div class="flex-1 relative rounded-3xl overflow-hidden shadow-elevation-2" style="height: 280px;">
+      <div class="map-bg absolute inset-0">
+        <!-- Roads -->
+        <div class="map-road-h" style="top:45%;left:0;right:0; height:8px;"></div>
+        <div class="map-road-h" style="top:25%;left:0;right:0;"></div>
+        <div class="map-road-h" style="top:70%;left:0;right:0;"></div>
+        <div class="map-road-v" style="left:40%;top:0;bottom:0; width:8px;"></div>
+        <div class="map-road-v" style="left:70%;top:0;bottom:0;"></div>
+        <!-- Blocks -->
+        <div class="map-block" style="left:5%;top:5%;width:30%;height:17%;"></div>
+        <div class="map-block" style="left:43%;top:5%;width:24%;height:17%;"></div>
+        <div class="map-block" style="left:72%;top:5%;width:22%;height:17%;"></div>
+        <div class="map-block" style="left:5%;top:50%;width:30%;height:17%;"></div>
+        <div class="map-block" style="left:43%;top:50%;width:24%;height:17%;"></div>
+        <div class="map-block" style="left:72%;top:50%;width:22%;height:17%;"></div>
+        <!-- Center: property location -->
+        <div class="absolute" style="left:40%;top:43%;transform:translate(-50%,-50%);">
+          <div class="location-pin">
+            <div class="ring"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+        <!-- Nearby markers -->
+        <div class="absolute text-xs" style="left:55%;top:25%;">
+          <div class="bg-white rounded-lg px-2 py-1 shadow-elevation-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-primary text-sm">train</span>
+            <span class="text-xs text-on-surface font-medium">BTS Nana</span>
+            <span class="text-xs text-outline">250m</span>
+          </div>
+        </div>
+        <div class="absolute" style="left:15%;top:58%;">
+          <div class="bg-white rounded-lg px-2 py-1 shadow-elevation-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-secondary-container text-sm">local_mall</span>
+            <span class="text-xs text-on-surface font-medium">Terminal 21</span>
+          </div>
+        </div>
+      </div>
+      <div class="absolute top-3 right-3 flex flex-col gap-1">
+        <button class="w-7 h-7 bg-white rounded-md shadow-elevation-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-surface" style="font-size:14px;">add</span>
+        </button>
+        <button class="w-7 h-7 bg-white rounded-md shadow-elevation-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-surface" style="font-size:14px;">remove</span>
+        </button>
+      </div>
+      <div class="absolute bottom-3 left-3">
+        <button class="bg-white rounded-full px-3 py-1.5 text-xs font-semibold text-primary shadow-elevation-1 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">open_in_new</span>
+          Open in Google Maps
+        </button>
+      </div>
+      <div class="absolute bottom-1 right-2 text-[9px] text-outline/60">© OpenStreetMap contributors</div>
+    </div>
+
+    <!-- Neighborhood info panel -->
+    <div class="w-64 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-1">
+      <p class="font-headline font-bold text-on-surface text-sm mb-3">Getting around</p>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-surface-container flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-primary text-base">train</span>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-on-surface">BTS Nana</p>
+            <p class="text-xs text-outline">250m · 3 min walk</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-surface-container flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-primary text-base">flight</span>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-on-surface">Suvarnabhumi Airport</p>
+            <p class="text-xs text-outline">32km · 35 min taxi</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-surface-container flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-primary text-base">local_hospital</span>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-on-surface">Bumrungrad Hospital</p>
+            <p class="text-xs text-outline">1.2km · 15 min walk</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-surface-container flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-secondary-container text-base">local_mall</span>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-on-surface">Terminal 21</p>
+            <p class="text-xs text-outline">600m · 8 min walk</p>
+          </div>
+        </div>
+      </div>
+      <p class="text-[10px] text-outline mt-4">Exact location shared after booking confirmation.</p>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 3: BECOME HOST — LOCATION PICKER ─────────────── -->
+  <div class="section-label">Become Host — Location Picker (Step 2)</div>
+  <div class="max-w-2xl mb-12">
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="relative" style="height:260px;">
+        <div class="map-bg absolute inset-0">
+          <!-- Roads -->
+          <div class="map-road-h" style="top:40%;left:0;right:0; height:9px;"></div>
+          <div class="map-road-h" style="top:70%;left:0;right:0;"></div>
+          <div class="map-road-v" style="left:35%;top:0;bottom:0; width:9px;"></div>
+          <div class="map-road-v" style="left:65%;top:0;bottom:0;"></div>
+          <!-- Blocks -->
+          <div class="map-block" style="left:5%;top:5%;width:26%;height:30%;"></div>
+          <div class="map-block" style="left:38%;top:5%;width:23%;height:30%;"></div>
+          <div class="map-block" style="left:68%;top:5%;width:26%;height:30%;"></div>
+          <div class="map-block" style="left:5%;top:47%;width:26%;height:19%;"></div>
+          <div class="map-block" style="left:38%;top:47%;width:23%;height:19%;"></div>
+          <div class="map-block" style="left:68%;top:47%;width:26%;height:19%;"></div>
+          <!-- Draggable pin -->
+          <div class="absolute flex flex-col items-center" style="left:35%;top:39%;transform:translate(-50%,-100%);">
+            <div class="bg-secondary-container text-on-secondary-container text-xs font-bold px-2 py-0.5 rounded-full mb-1 shadow-elevation-1 whitespace-nowrap">Drag to adjust</div>
+            <span class="material-symbols-outlined filled text-secondary-container" style="font-size:2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">location_on</span>
+          </div>
+          <!-- Crosshair -->
+          <div class="absolute" style="left:35%;top:39%;transform:translate(-50%,-50%);">
+            <div class="w-4 h-0.5 bg-secondary-container/60" style="position:absolute;left:-8px;top:0;"></div>
+            <div class="w-0.5 h-4 bg-secondary-container/60" style="position:absolute;left:0;top:-8px;"></div>
+          </div>
+        </div>
+        <!-- Map controls -->
+        <div class="absolute top-3 right-3 flex flex-col gap-1">
+          <button class="w-7 h-7 bg-white rounded-md shadow-elevation-1 flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-surface" style="font-size:14px;">add</span>
+          </button>
+          <button class="w-7 h-7 bg-white rounded-md shadow-elevation-1 flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-surface" style="font-size:14px;">remove</span>
+          </button>
+        </div>
+        <div class="absolute bottom-1 right-2 text-[9px] text-outline/60">© OpenStreetMap contributors</div>
+      </div>
+      <!-- Confirmed address bar -->
+      <div class="px-5 py-4 border-t border-outline-variant flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined filled text-primary text-base">location_on</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">123/45 Sukhumvit Soi 11</p>
+          <p class="text-xs text-outline">Khlong Toei Nuea, Watthana, Bangkok 10110</p>
+        </div>
+        <button class="text-xs text-primary font-semibold">Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 4: BOOKING CONFIRMED — DIRECTIONS ────────────── -->
+  <div class="section-label">Booking Confirmed — How to get there</div>
+  <div class="max-w-2xl mb-4">
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="relative" style="height:180px;">
+        <div class="map-bg absolute inset-0">
+          <div class="map-road-h" style="top:50%;left:0;right:0; height:8px;"></div>
+          <div class="map-road-v" style="left:50%;top:0;bottom:0; width:8px;"></div>
+          <div class="map-block" style="left:10%;top:10%;width:35%;height:35%;"></div>
+          <div class="map-block" style="left:55%;top:10%;width:30%;height:35%;"></div>
+          <div class="map-block" style="left:10%;top:57%;width:35%;height:30%;"></div>
+          <div class="map-block" style="left:55%;top:57%;width:30%;height:30%;"></div>
+          <div class="absolute flex items-center justify-center" style="left:50%;top:50%;transform:translate(-50%,-50%);">
+            <div class="w-5 h-5 bg-primary border-2 border-white rounded-full shadow-elevation-2"></div>
+          </div>
+          <!-- Route line hint -->
+          <div style="position:absolute;left:20%;top:50%;width:30%;height:2px;background:rgba(0,33,85,0.4);"></div>
+        </div>
+      </div>
+      <div class="p-4 flex items-center gap-4 flex-wrap">
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold">
+          <span class="material-symbols-outlined text-base">directions</span>
+          Get Directions
+        </button>
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">
+          <span class="material-symbols-outlined text-base">local_taxi</span>
+          Grab / Bolt
+        </button>
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">
+          <span class="material-symbols-outlined text-base">train</span>
+          BTS / MRT
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

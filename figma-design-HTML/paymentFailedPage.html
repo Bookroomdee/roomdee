@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Payment Failed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #faf8ff; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .section-label { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar (logged-in guest) -->
+  <nav class="bg-primary px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <a href="/en/" class="font-headline font-extrabold text-white text-xl tracking-tight">RoomDee</a>
+    <div class="flex items-center gap-6">
+      <a href="/en/search" class="text-white/80 text-sm font-medium">Discover</a>
+      <a href="/en/account/bookings" class="text-white/80 text-sm font-medium">My Bookings</a>
+      <a href="/en/account/become-host" class="text-white/80 text-sm font-medium">Become a Host</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="text-white/80 text-sm font-medium px-3 py-1.5 border border-white/30 rounded-full">TH | EN</button>
+      <div class="flex items-center gap-2 cursor-pointer">
+        <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center">
+          <span class="font-headline font-bold text-on-secondary-container text-sm">S</span>
+        </div>
+        <span class="text-white text-sm font-medium">Siriporn</span>
+        <span class="material-symbols-outlined text-white/70 text-base">arrow_drop_down</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="p-10">
+
+    <div class="mb-10">
+      <h1 class="font-headline font-bold text-2xl text-on-surface mb-1">Payment Failed</h1>
+      <p class="text-on-surface-variant text-sm">Two failure scenarios shown. Booking is held for 30 minutes after failure to allow retry.</p>
+    </div>
+
+    <!-- ─── SCENARIO A: PROMPTPAY EXPIRED ────────────────── -->
+    <div class="section-label">Scenario A — PromptPay QR Expired</div>
+    <div class="max-w-2xl mb-14">
+
+      <!-- Error hero banner -->
+      <div class="bg-[#5c1010] rounded-3xl px-6 py-5 flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined filled text-[#f28b82] text-2xl">qr_code_scanner</span>
+        </div>
+        <div>
+          <p class="font-headline font-bold text-white text-base">PromptPay QR expired</p>
+          <p class="text-white/70 text-sm">The payment window closed after 30 minutes without a transfer being detected.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-5">
+
+        <!-- Left: What happened -->
+        <div class="col-span-2 space-y-4">
+          <!-- Booking still held notice -->
+          <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 border-l-4 border-secondary-container">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined filled text-secondary-container text-xl mt-0.5">schedule</span>
+              <div>
+                <p class="text-sm font-semibold text-on-surface">Your booking is still held</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">The dates are reserved for you for another <span class="font-semibold text-primary">28 minutes</span>. Complete payment to confirm.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- What went wrong -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+            <p class="font-semibold text-on-surface text-sm mb-3">What happened?</p>
+            <div class="space-y-2.5">
+              <div class="flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full bg-error-container flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-error text-xs">close</span>
+                </div>
+                <p class="text-sm text-on-surface-variant">PromptPay QR code expired after 30 minutes without a detected transfer</p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full bg-error-container flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-error text-xs">close</span>
+                </div>
+                <p class="text-sm text-on-surface-variant">No charge was made to your account</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next steps -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+            <p class="font-semibold text-on-surface text-sm mb-3">What to do next</p>
+            <div class="space-y-2.5">
+              <div class="flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span class="text-white text-xs font-bold">1</span>
+                </div>
+                <p class="text-sm text-on-surface-variant">Generate a new QR code and complete transfer within 30 minutes</p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span class="text-white text-xs font-bold">2</span>
+                </div>
+                <p class="text-sm text-on-surface-variant">Or switch to credit/debit card for instant payment</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="flex gap-3">
+            <button class="flex-1 py-3 rounded-full bg-primary text-white text-sm font-semibold shadow-elevation-1">Generate New QR</button>
+            <button class="flex-1 py-3 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold shadow-elevation-1">Pay by Card Instead</button>
+          </div>
+          <button class="w-full py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Cancel Booking</button>
+        </div>
+
+        <!-- Right: Booking summary -->
+        <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 h-fit">
+          <div class="w-full h-24 rounded-xl mb-3 overflow-hidden" style="background: linear-gradient(135deg,#b0c4de,#7fa1f2);"></div>
+          <p class="font-semibold text-on-surface text-sm">The Sukhumvit Loft</p>
+          <p class="text-xs text-outline mb-3">Bangkok · Watthana</p>
+          <div class="space-y-1.5 text-xs border-t border-outline-variant pt-3">
+            <div class="flex justify-between"><span class="text-on-surface-variant">Check-in</span><span class="font-medium text-on-surface">Apr 20</span></div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">Check-out</span><span class="font-medium text-on-surface">Apr 23</span></div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">Guests</span><span class="font-medium text-on-surface">2</span></div>
+          </div>
+          <div class="border-t border-outline-variant pt-3 mt-3">
+            <div class="flex justify-between text-sm font-bold text-on-surface">
+              <span>Total</span><span>฿4,800</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-1.5 bg-error-container rounded-xl px-3 py-2">
+            <span class="material-symbols-outlined text-error text-sm">error</span>
+            <span class="text-xs text-error font-medium">Payment not received</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── SCENARIO B: CARD DECLINED ────────────────────── -->
+    <div class="section-label">Scenario B — Credit / Debit Card Declined</div>
+    <div class="max-w-2xl">
+
+      <!-- Error hero banner -->
+      <div class="bg-[#5c1010] rounded-3xl px-6 py-5 flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined filled text-[#f28b82] text-2xl">credit_card_off</span>
+        </div>
+        <div>
+          <p class="font-headline font-bold text-white text-base">Card payment declined</p>
+          <p class="text-white/70 text-sm">Your bank declined the transaction. No charge was made to your account.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-5">
+
+        <div class="col-span-2 space-y-4">
+          <!-- Booking held -->
+          <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 border-l-4 border-secondary-container">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined filled text-secondary-container text-xl mt-0.5">schedule</span>
+              <div>
+                <p class="text-sm font-semibold text-on-surface">Your booking is still held</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">Dates reserved for another <span class="font-semibold text-primary">28 minutes</span>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Decline reason -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+            <p class="font-semibold text-on-surface text-sm mb-3">Decline reason</p>
+            <div class="flex items-center gap-3 bg-error-container rounded-xl px-4 py-3 mb-3">
+              <span class="material-symbols-outlined text-error text-xl">info</span>
+              <div>
+                <p class="text-sm font-semibold text-error">Insufficient funds</p>
+                <p class="text-xs text-error/80">Your bank reported insufficient balance for this transaction.</p>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded-xl px-4 py-3">
+              <div class="flex items-center gap-2 mb-1">
+                <div class="w-8 h-5 rounded bg-gradient-to-r from-[#1a1f71] to-[#003580] flex items-center justify-center">
+                  <span class="text-white text-xs font-bold">VISA</span>
+                </div>
+                <span class="text-sm text-on-surface font-medium">•••• •••• •••• 4242</span>
+              </div>
+              <p class="text-xs text-outline">Expires 09/27</p>
+            </div>
+          </div>
+
+          <!-- Common reasons -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+            <p class="font-semibold text-on-surface text-sm mb-3">Common reasons for decline</p>
+            <ul class="space-y-1.5 text-xs text-on-surface-variant list-disc list-inside">
+              <li>Insufficient funds or credit limit reached</li>
+              <li>Card not enabled for online international payments</li>
+              <li>Bank's fraud protection blocked the transaction</li>
+              <li>Incorrect card details entered</li>
+            </ul>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3">
+            <button class="flex-1 py-3 rounded-full bg-primary text-white text-sm font-semibold shadow-elevation-1">Try Different Card</button>
+            <button class="flex-1 py-3 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Pay with PromptPay</button>
+          </div>
+          <button class="w-full py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Cancel Booking</button>
+        </div>
+
+        <!-- Right: Booking summary -->
+        <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 h-fit">
+          <div class="w-full h-24 rounded-xl mb-3 overflow-hidden" style="background: linear-gradient(135deg,#b0c4de,#7fa1f2);"></div>
+          <p class="font-semibold text-on-surface text-sm">The Sukhumvit Loft</p>
+          <p class="text-xs text-outline mb-3">Bangkok · Watthana</p>
+          <div class="space-y-1.5 text-xs border-t border-outline-variant pt-3">
+            <div class="flex justify-between"><span class="text-on-surface-variant">Check-in</span><span class="font-medium text-on-surface">Apr 20</span></div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">Check-out</span><span class="font-medium text-on-surface">Apr 23</span></div>
+            <div class="flex justify-between"><span class="text-on-surface-variant">Guests</span><span class="font-medium text-on-surface">2</span></div>
+          </div>
+          <div class="border-t border-outline-variant pt-3 mt-3">
+            <div class="flex justify-between text-sm font-bold text-on-surface">
+              <span>Total</span><span>฿4,800</span>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-1.5 bg-error-container rounded-xl px-3 py-2">
+            <span class="material-symbols-outlined text-error text-sm">error</span>
+            <span class="text-xs text-error font-medium">Card declined</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

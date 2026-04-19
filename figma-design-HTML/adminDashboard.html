@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f0f0f7; margin: 0; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-56 bg-[#0a0f1e] flex flex-col min-h-screen flex-shrink-0">
+    <!-- Logo -->
+    <div class="px-5 py-5 border-b border-white/10">
+      <span class="font-headline font-extrabold text-white text-lg">RoomDee</span>
+      <div class="mt-1 inline-flex items-center gap-1 bg-error/20 text-error text-[10px] font-bold px-2 py-0.5 rounded-full">
+        <span class="material-symbols-outlined" style="font-size:10px;">shield</span>
+        ADMIN
+      </div>
+    </div>
+
+    <!-- Admin profile -->
+    <div class="px-5 py-4 border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-error/30 flex items-center justify-center">
+          <span class="font-headline font-bold text-error text-sm">A</span>
+        </div>
+        <div>
+          <p class="text-white text-xs font-semibold">Admin Panel</p>
+          <p class="text-white/40 text-[10px]">admin@roomdee.com</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-4 space-y-0.5">
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/10 text-white">
+        <span class="material-symbols-outlined filled text-base">dashboard</span>
+        <span class="text-sm font-medium">Overview</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">home_work</span>
+        <span class="text-sm">Properties</span>
+        <span class="ml-auto bg-secondary-container text-on-secondary-container text-[10px] font-bold px-1.5 py-0.5 rounded-full">12</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">group</span>
+        <span class="text-sm">Users</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">confirmation_number</span>
+        <span class="text-sm">Bookings</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">payments</span>
+        <span class="text-sm">Payments</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">rate_review</span>
+        <span class="text-sm">Reviews</span>
+      </a>
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+        <span class="material-symbols-outlined text-base">local_offer</span>
+        <span class="text-sm">Promotions</span>
+      </a>
+      <div class="pt-3 border-t border-white/10 mt-3">
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+          <span class="material-symbols-outlined text-base">settings</span>
+          <span class="text-sm">Settings</span>
+        </a>
+        <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/60 hover:bg-white/5">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span class="text-sm">Sign Out</span>
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main class="flex-1 flex flex-col min-h-screen overflow-auto">
+
+    <!-- Top bar -->
+    <div class="bg-surface-container-lowest border-b border-outline-variant px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+      <div>
+        <h1 class="font-headline font-bold text-on-surface text-xl">Platform Overview</h1>
+        <p class="text-xs text-outline">Sunday, 19 April 2026 · Last updated 2 minutes ago</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">
+          <span class="material-symbols-outlined text-base">download</span>
+          Export Report
+        </button>
+        <div class="relative">
+          <button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-surface-variant text-xl">notifications</span>
+          </button>
+          <div class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-error flex items-center justify-center">
+            <span class="text-white text-[9px] font-bold">5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 space-y-6">
+
+      <!-- Platform stats cards -->
+      <div class="grid grid-cols-4 gap-4">
+        <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <span class="material-symbols-outlined filled text-primary text-xl">home_work</span>
+            </div>
+            <span class="text-xs text-[#2e7d32] font-semibold bg-[#e8f5e9] px-2 py-0.5 rounded-full">+8 this week</span>
+          </div>
+          <p class="text-2xl font-headline font-bold text-on-surface">1,248</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Total Properties</p>
+          <div class="mt-2 text-xs text-on-surface-variant">
+            <span class="text-[#2e7d32] font-medium">1,201 active</span> · <span class="text-secondary-container font-medium">47 pending</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-secondary-container/20 flex items-center justify-center">
+              <span class="material-symbols-outlined filled text-secondary-container text-xl">group</span>
+            </div>
+            <span class="text-xs text-[#2e7d32] font-semibold bg-[#e8f5e9] px-2 py-0.5 rounded-full">+142 this week</span>
+          </div>
+          <p class="text-2xl font-headline font-bold text-on-surface">28,491</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Registered Users</p>
+          <div class="mt-2 text-xs text-on-surface-variant">
+            <span class="text-primary font-medium">24,830 guests</span> · <span class="text-tertiary-fixed font-medium" style="color:#00413d;">3,661 hosts</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-tertiary-container/30 flex items-center justify-center">
+              <span class="material-symbols-outlined filled text-tertiary-container text-xl">confirmation_number</span>
+            </div>
+            <span class="text-xs text-[#2e7d32] font-semibold bg-[#e8f5e9] px-2 py-0.5 rounded-full">+23 today</span>
+          </div>
+          <p class="text-2xl font-headline font-bold text-on-surface">4,892</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Total Bookings</p>
+          <div class="mt-2 text-xs text-on-surface-variant">
+            <span class="text-[#2e7d32] font-medium">3,420 confirmed</span> · <span class="text-outline">312 pending</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-[#e8f5e9] flex items-center justify-center">
+              <span class="material-symbols-outlined filled text-[#2e7d32] text-xl">payments</span>
+            </div>
+            <span class="text-xs text-[#2e7d32] font-semibold bg-[#e8f5e9] px-2 py-0.5 rounded-full">+18.2% MoM</span>
+          </div>
+          <p class="text-2xl font-headline font-bold text-on-surface">฿12.4M</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Gross Revenue (April)</p>
+          <div class="mt-2 text-xs text-on-surface-variant">
+            Platform fee: <span class="text-primary font-medium">฿1.24M</span> (10%)
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle row: Pending approvals + Recent activity -->
+      <div class="grid grid-cols-3 gap-5">
+
+        <!-- Pending property approvals -->
+        <div class="col-span-2 bg-surface-container-lowest rounded-2xl shadow-elevation-1 overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant">
+            <div class="flex items-center gap-2">
+              <h2 class="font-headline font-bold text-on-surface text-sm">Pending Property Approvals</h2>
+              <span class="bg-secondary-container text-on-secondary-container text-xs font-bold px-2 py-0.5 rounded-full">12 new</span>
+            </div>
+            <a href="#" class="text-xs text-primary font-semibold">View All →</a>
+          </div>
+          <div class="divide-y divide-outline-variant">
+            <!-- Row 1 -->
+            <div class="flex items-center gap-4 px-5 py-3.5">
+              <div class="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden" style="background:linear-gradient(135deg,#b0c4de,#7fa1f2);"></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-on-surface truncate">Phuket Beachfront Villa</p>
+                <p class="text-xs text-outline">by Somchai P. · submitted 2h ago</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary-container whitespace-nowrap">Pending Review</span>
+              <div class="flex gap-2">
+                <button class="px-3 py-1.5 rounded-full bg-[#1e4620] text-[#81c784] text-xs font-semibold">Approve</button>
+                <button class="px-3 py-1.5 rounded-full bg-error-container text-error text-xs font-semibold">Reject</button>
+                <button class="px-3 py-1.5 rounded-full border border-outline-variant text-on-surface text-xs font-medium">View</button>
+              </div>
+            </div>
+            <!-- Row 2 -->
+            <div class="flex items-center gap-4 px-5 py-3.5">
+              <div class="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden" style="background:linear-gradient(135deg,#c8e6c9,#7ef6ec);"></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-on-surface truncate">Chiang Mai Mountain Retreat</p>
+                <p class="text-xs text-outline">by Narin K. · submitted 5h ago</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary-container whitespace-nowrap">Pending Review</span>
+              <div class="flex gap-2">
+                <button class="px-3 py-1.5 rounded-full bg-[#1e4620] text-[#81c784] text-xs font-semibold">Approve</button>
+                <button class="px-3 py-1.5 rounded-full bg-error-container text-error text-xs font-semibold">Reject</button>
+                <button class="px-3 py-1.5 rounded-full border border-outline-variant text-on-surface text-xs font-medium">View</button>
+              </div>
+            </div>
+            <!-- Row 3 -->
+            <div class="flex items-center gap-4 px-5 py-3.5">
+              <div class="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden" style="background:linear-gradient(135deg,#ffe0b2,#fe9400);"></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-on-surface truncate">Bangkok CBD Luxury Condo</p>
+                <p class="text-xs text-outline">by Wanida T. · submitted 1d ago</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap">Under Review</span>
+              <div class="flex gap-2">
+                <button class="px-3 py-1.5 rounded-full bg-[#1e4620] text-[#81c784] text-xs font-semibold">Approve</button>
+                <button class="px-3 py-1.5 rounded-full bg-error-container text-error text-xs font-semibold">Reject</button>
+                <button class="px-3 py-1.5 rounded-full border border-outline-variant text-on-surface text-xs font-medium">View</button>
+              </div>
+            </div>
+            <!-- Row 4 -->
+            <div class="flex items-center gap-4 px-5 py-3.5">
+              <div class="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden" style="background:linear-gradient(135deg,#e1bee7,#7fa1f2);"></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-on-surface truncate">Hua Hin Seaside Hotel</p>
+                <p class="text-xs text-outline">by Preecha M. · submitted 2d ago</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary-container whitespace-nowrap">Pending Review</span>
+              <div class="flex gap-2">
+                <button class="px-3 py-1.5 rounded-full bg-[#1e4620] text-[#81c784] text-xs font-semibold">Approve</button>
+                <button class="px-3 py-1.5 rounded-full bg-error-container text-error text-xs font-semibold">Reject</button>
+                <button class="px-3 py-1.5 rounded-full border border-outline-variant text-on-surface text-xs font-medium">View</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Activity feed -->
+        <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1">
+          <div class="px-4 py-4 border-b border-outline-variant">
+            <h2 class="font-headline font-bold text-on-surface text-sm">Recent Activity</h2>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-[#e8f5e9] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[#2e7d32]" style="font-size:13px;">check_circle</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">Property approved</p>
+                <p class="text-xs text-outline">Samui Beach Villa by Chai · 10 min ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-secondary-container/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-secondary-container" style="font-size:13px;">person_add</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">New host registered</p>
+                <p class="text-xs text-outline">Wanida T. (3 listings) · 23 min ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-error-container flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-error" style="font-size:13px;">flag</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">Listing reported</p>
+                <p class="text-xs text-outline">Inaccurate info · 45 min ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-primary" style="font-size:13px;">payments</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">Payout processed</p>
+                <p class="text-xs text-outline">฿142,500 to Somchai · 1h ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-error-container flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-error" style="font-size:13px;">cancel</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">Property rejected</p>
+                <p class="text-xs text-outline">Misleading photos · 2h ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-[#e8f5e9] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[#2e7d32]" style="font-size:13px;">confirmation_number</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">High-value booking</p>
+                <p class="text-xs text-outline">฿38,400 · 7-night stay · 3h ago</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-on-surface-variant" style="font-size:13px;">person_off</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-on-surface">User suspended</p>
+                <p class="text-xs text-outline">Spam reports threshold · 4h ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom row: Revenue chart placeholder + Top regions + Quick stats -->
+      <div class="grid grid-cols-3 gap-5">
+
+        <!-- Revenue trend placeholder -->
+        <div class="col-span-2 bg-surface-container-lowest rounded-2xl shadow-elevation-1 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-headline font-bold text-on-surface text-sm">Monthly Revenue</h2>
+            <div class="flex gap-1">
+              <button class="px-3 py-1 rounded-full bg-primary text-white text-xs font-medium">2026</button>
+              <button class="px-3 py-1 rounded-full border border-outline-variant text-on-surface text-xs font-medium">2025</button>
+            </div>
+          </div>
+          <!-- Bar chart CSS -->
+          <div class="flex items-end gap-3 h-36">
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-primary/20 rounded-t-lg" style="height:40%;"></div>
+              <span class="text-[9px] text-outline">Jan</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-primary/20 rounded-t-lg" style="height:55%;"></div>
+              <span class="text-[9px] text-outline">Feb</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-primary/20 rounded-t-lg" style="height:70%;"></div>
+              <span class="text-[9px] text-outline">Mar</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-primary rounded-t-lg" style="height:90%;"></div>
+              <span class="text-[9px] text-primary font-semibold">Apr</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">May</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Jun</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Jul</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Aug</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Sep</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Oct</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Nov</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 flex-1">
+              <div class="w-full bg-surface-container-high rounded-t-lg" style="height:30%;"></div>
+              <span class="text-[9px] text-outline-variant">Dec</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 mt-3 text-xs">
+            <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded bg-primary"></div><span class="text-on-surface-variant">Revenue</span></div>
+            <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded bg-surface-container-high"></div><span class="text-on-surface-variant">Projected</span></div>
+          </div>
+        </div>
+
+        <!-- Top regions + Platform health -->
+        <div class="space-y-4">
+          <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1 p-4">
+            <h2 class="font-headline font-bold text-on-surface text-sm mb-3">Top Regions</h2>
+            <div class="space-y-2.5">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-on-surface font-medium">Bangkok</span><span class="text-on-surface-variant">฿5.2M</span></div>
+                <div class="h-1.5 bg-surface-container rounded-full"><div class="h-1.5 bg-primary rounded-full" style="width:82%;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-on-surface font-medium">Phuket</span><span class="text-on-surface-variant">฿3.1M</span></div>
+                <div class="h-1.5 bg-surface-container rounded-full"><div class="h-1.5 bg-primary rounded-full" style="width:49%;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-on-surface font-medium">Chiang Mai</span><span class="text-on-surface-variant">฿1.8M</span></div>
+                <div class="h-1.5 bg-surface-container rounded-full"><div class="h-1.5 bg-primary/60 rounded-full" style="width:29%;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-on-surface font-medium">Koh Samui</span><span class="text-on-surface-variant">฿1.2M</span></div>
+                <div class="h-1.5 bg-surface-container rounded-full"><div class="h-1.5 bg-primary/40 rounded-full" style="width:19%;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-on-surface font-medium">Pattaya</span><span class="text-on-surface-variant">฿1.1M</span></div>
+                <div class="h-1.5 bg-surface-container rounded-full"><div class="h-1.5 bg-primary/30 rounded-full" style="width:17%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1 p-4">
+            <h2 class="font-headline font-bold text-on-surface text-sm mb-3">Platform Health</h2>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-on-surface-variant">Uptime (30d)</span>
+                <span class="text-xs font-semibold text-[#2e7d32]">99.97%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-on-surface-variant">Avg response</span>
+                <span class="text-xs font-semibold text-on-surface">142ms</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-on-surface-variant">Open reports</span>
+                <span class="text-xs font-semibold text-error">8</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-on-surface-variant">Failed payments</span>
+                <span class="text-xs font-semibold text-secondary-container">23 (0.5%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

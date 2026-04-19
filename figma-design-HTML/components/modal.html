@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Modal / Dialog Component</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f0f0f7; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .section-label { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-bottom: 1rem; }
+    .modal-scrim { background: rgba(26,27,32,0.5); }
+  </style>
+</head>
+<body class="p-10">
+
+  <div class="mb-10">
+    <h1 class="font-headline font-bold text-2xl text-on-surface mb-1">Modal / Dialog</h1>
+    <p class="text-on-surface-variant text-sm">Overlay dialogs that require user action before continuing. Shown with semi-transparent scrim behind.</p>
+  </div>
+
+  <!-- ─── ROW 1: CONFIRM DESTRUCTIVE ──────────────────────── -->
+  <div class="section-label">Destructive Confirm — Cancel Booking / Delete Listing / Sign Out</div>
+  <div class="flex flex-wrap gap-8 mb-12">
+
+    <!-- Cancel Booking -->
+    <div>
+      <p class="text-xs text-outline mb-3">Cancel Booking</p>
+      <div class="relative w-80 h-56 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-error text-xl">event_busy</span>
+          </div>
+          <h3 class="font-headline font-bold text-on-surface text-base mb-1">Cancel this booking?</h3>
+          <p class="text-xs text-on-surface-variant mb-4">This action cannot be undone. A cancellation fee of ฿500 may apply per the host's policy.</p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Keep Booking</button>
+            <button class="flex-1 py-2 rounded-full bg-error text-white text-sm font-medium">Yes, Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Listing -->
+    <div>
+      <p class="text-xs text-outline mb-3">Delete Listing</p>
+      <div class="relative w-80 h-56 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-error text-xl">delete</span>
+          </div>
+          <h3 class="font-headline font-bold text-on-surface text-base mb-1">Delete this listing?</h3>
+          <p class="text-xs text-on-surface-variant mb-4">All photos, pricing, and availability data will be permanently removed. Active bookings will not be affected.</p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Cancel</button>
+            <button class="flex-1 py-2 rounded-full bg-error text-white text-sm font-medium">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign Out -->
+    <div>
+      <p class="text-xs text-outline mb-3">Sign Out</p>
+      <div class="relative w-72 h-52 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center mb-3">
+            <span class="material-symbols-outlined text-on-surface-variant text-xl">logout</span>
+          </div>
+          <h3 class="font-headline font-bold text-on-surface text-base mb-1">Sign out?</h3>
+          <p class="text-xs text-on-surface-variant mb-4">You'll need to sign back in to manage your bookings.</p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Stay</button>
+            <button class="flex-1 py-2 rounded-full bg-primary text-white text-sm font-medium">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 2: INFO / SUCCESS MODAL ─────────────────────── -->
+  <div class="section-label">Informational / Success</div>
+  <div class="flex flex-wrap gap-8 mb-12">
+
+    <!-- Booking Success -->
+    <div>
+      <p class="text-xs text-outline mb-3">Booking Request Sent</p>
+      <div class="relative w-80 h-64 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="w-12 h-12 rounded-full bg-[#e8f5e9] flex items-center justify-center mb-3 mx-auto">
+            <span class="material-symbols-outlined filled text-[#2e7d32] text-2xl">check_circle</span>
+          </div>
+          <h3 class="font-headline font-bold text-on-surface text-base mb-1 text-center">Request Sent!</h3>
+          <p class="text-xs text-on-surface-variant mb-1 text-center">The host will confirm within 24 hours.</p>
+          <p class="text-xs text-outline text-center mb-4">Ref: <span class="font-mono font-semibold text-primary">RD-2026-58341</span></p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Explore More</button>
+            <button class="flex-1 py-2 rounded-full bg-primary text-white text-sm font-medium">View Booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Host Approved -->
+    <div>
+      <p class="text-xs text-outline mb-3">Host Approved Booking</p>
+      <div class="relative w-80 h-64 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="w-12 h-12 rounded-full bg-[#e8f5e9] flex items-center justify-center mb-3 mx-auto">
+            <span class="material-symbols-outlined filled text-[#2e7d32] text-2xl">thumb_up</span>
+          </div>
+          <h3 class="font-headline font-bold text-on-surface text-base mb-1 text-center">Booking Approved!</h3>
+          <p class="text-xs text-on-surface-variant mb-4 text-center">Somchai accepted your request for The Sukhumvit Loft. Complete payment to confirm your stay.</p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Later</button>
+            <button class="flex-1 py-2 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold">Pay Now ฿4,800</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 3: FORM MODAL ─────────────────────────────────── -->
+  <div class="section-label">Form Modal — Report Issue / Write Review Prompt / Photo Upload</div>
+  <div class="flex flex-wrap gap-8 mb-12">
+
+    <!-- Report Issue -->
+    <div>
+      <p class="text-xs text-outline mb-3">Report an Issue</p>
+      <div class="relative w-80 rounded-2xl overflow-hidden" style="height: 340px;">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl shadow-elevation-3 overflow-hidden">
+          <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-outline-variant">
+            <h3 class="font-headline font-bold text-on-surface text-sm">Report an Issue</h3>
+            <button><span class="material-symbols-outlined text-on-surface-variant text-lg">close</span></button>
+          </div>
+          <div class="px-5 py-4">
+            <p class="text-xs text-on-surface-variant mb-3">What's the problem with this listing?</p>
+            <div class="space-y-2 mb-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-primary bg-primary flex items-center justify-center">
+                  <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                </div>
+                <span class="text-sm text-on-surface">Inaccurate information</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-outline-variant"></div>
+                <span class="text-sm text-on-surface">Misleading photos</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-outline-variant"></div>
+                <span class="text-sm text-on-surface">Scam / Fraud</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-outline-variant"></div>
+                <span class="text-sm text-on-surface">Other</span>
+              </label>
+            </div>
+            <textarea class="w-full bg-surface-container-highest rounded-xl px-3 py-2 text-xs text-on-surface placeholder-outline resize-none outline-none border border-transparent focus:border-primary" rows="2" placeholder="Add details (optional)"></textarea>
+            <div class="flex gap-2 mt-3">
+              <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-xs font-medium">Cancel</button>
+              <button class="flex-1 py-2 rounded-full bg-error text-white text-xs font-medium">Submit Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leave a Review prompt -->
+    <div>
+      <p class="text-xs text-outline mb-3">Leave a Review Prompt</p>
+      <div class="relative w-80 rounded-2xl overflow-hidden" style="height: 340px;">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl shadow-elevation-3 overflow-hidden">
+          <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-outline-variant">
+            <h3 class="font-headline font-bold text-on-surface text-sm">How was your stay?</h3>
+            <button><span class="material-symbols-outlined text-on-surface-variant text-lg">close</span></button>
+          </div>
+          <div class="px-5 py-4">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0" style="background: linear-gradient(135deg,#b0c4de,#7fa1f2);"></div>
+              <div>
+                <p class="text-sm font-semibold text-on-surface">The Sukhumvit Loft</p>
+                <p class="text-xs text-outline">Apr 10–14, 2026</p>
+              </div>
+            </div>
+            <p class="text-xs text-on-surface-variant mb-2">Overall rating</p>
+            <div class="flex gap-1 mb-4">
+              <span class="material-symbols-outlined filled text-secondary-container text-2xl">star</span>
+              <span class="material-symbols-outlined filled text-secondary-container text-2xl">star</span>
+              <span class="material-symbols-outlined filled text-secondary-container text-2xl">star</span>
+              <span class="material-symbols-outlined filled text-secondary-container text-2xl">star</span>
+              <span class="material-symbols-outlined text-outline-variant text-2xl">star</span>
+            </div>
+            <textarea class="w-full bg-surface-container-highest rounded-xl px-3 py-2 text-xs text-on-surface placeholder-outline resize-none outline-none border border-primary" rows="3" placeholder="Share your experience...">Great location and spotless room. Host was very responsive!</textarea>
+            <div class="flex gap-2 mt-3">
+              <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-xs font-medium">Skip</button>
+              <button class="flex-1 py-2 rounded-full bg-primary text-white text-xs font-medium">Submit Review</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 4: HOST ACTION MODALS ────────────────────────── -->
+  <div class="section-label">Host Actions — Accept / Decline Booking Request</div>
+  <div class="flex flex-wrap gap-8 mb-12">
+
+    <!-- Accept -->
+    <div>
+      <p class="text-xs text-outline mb-3">Accept Booking Request</p>
+      <div class="relative w-80 h-60 rounded-2xl overflow-hidden">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl p-5 shadow-elevation-3">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center">
+              <span class="font-headline font-bold text-primary text-sm">S</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Siriporn K.</p>
+              <p class="text-xs text-outline">Apr 20–23 · 2 guests · ฿4,800</p>
+            </div>
+          </div>
+          <p class="text-xs text-on-surface-variant mb-4">Accepting this booking will block these dates and notify the guest to complete payment.</p>
+          <div class="flex gap-2">
+            <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Not Now</button>
+            <button class="flex-1 py-2 rounded-full bg-[#1e4620] text-white text-sm font-semibold">Accept</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decline -->
+    <div>
+      <p class="text-xs text-outline mb-3">Decline Booking Request</p>
+      <div class="relative w-80 rounded-2xl overflow-hidden" style="height:280px;">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-4 bottom-4 bg-surface-container-lowest rounded-3xl shadow-elevation-3 overflow-hidden">
+          <div class="px-5 pt-4 pb-3 border-b border-outline-variant">
+            <h3 class="font-headline font-bold text-on-surface text-sm">Decline this request?</h3>
+          </div>
+          <div class="px-5 py-4">
+            <p class="text-xs text-on-surface-variant mb-3">Please select a reason (shown to the guest):</p>
+            <div class="space-y-1.5 mb-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-primary bg-primary flex items-center justify-center">
+                  <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                </div>
+                <span class="text-xs text-on-surface">Dates no longer available</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-outline-variant"></div>
+                <span class="text-xs text-on-surface">Guest doesn't meet requirements</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <div class="w-4 h-4 rounded-full border-2 border-outline-variant"></div>
+                <span class="text-xs text-on-surface">Personal reasons</span>
+              </label>
+            </div>
+            <div class="flex gap-2">
+              <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-xs font-medium">Go Back</button>
+              <button class="flex-1 py-2 rounded-full bg-error text-white text-xs font-medium">Decline</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 5: BOTTOM SHEET (MOBILE) ─────────────────────── -->
+  <div class="section-label">Bottom Sheet — Mobile Variant</div>
+  <div class="flex flex-wrap gap-8 mb-4">
+
+    <!-- Share -->
+    <div>
+      <p class="text-xs text-outline mb-3">Share Property</p>
+      <div class="relative rounded-2xl overflow-hidden" style="width:200px; height:320px;">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-0 bottom-0 bg-surface-container-lowest rounded-t-3xl shadow-elevation-3">
+          <div class="w-10 h-1 bg-outline-variant rounded-full mx-auto mt-3 mb-4"></div>
+          <p class="font-headline font-semibold text-on-surface text-sm px-5 mb-4">Share this property</p>
+          <div class="grid grid-cols-3 gap-3 px-5 mb-5">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-12 h-12 rounded-full bg-[#25D366] flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-xl">chat</span>
+              </div>
+              <span class="text-xs text-on-surface-variant">WhatsApp</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-12 h-12 rounded-full bg-[#1877F2] flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-xl">thumb_up</span>
+              </div>
+              <span class="text-xs text-on-surface-variant">Facebook</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-surface-variant text-xl">link</span>
+              </div>
+              <span class="text-xs text-on-surface-variant">Copy Link</span>
+            </div>
+          </div>
+          <div class="mx-5 mb-4 flex items-center gap-2 bg-surface-container-highest rounded-xl px-3 py-2">
+            <span class="text-xs text-outline truncate flex-1">roomdee.com/en/property/skv-loft</span>
+            <button class="text-primary"><span class="material-symbols-outlined text-base">content_copy</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div>
+      <p class="text-xs text-outline mb-3">Sort & Filter (Mobile)</p>
+      <div class="relative rounded-2xl overflow-hidden" style="width:200px; height:320px;">
+        <div class="absolute inset-0 modal-scrim"></div>
+        <div class="absolute inset-x-0 bottom-0 bg-surface-container-lowest rounded-t-3xl shadow-elevation-3">
+          <div class="w-10 h-1 bg-outline-variant rounded-full mx-auto mt-3 mb-2"></div>
+          <div class="flex items-center justify-between px-5 py-2 border-b border-outline-variant">
+            <h3 class="font-headline font-semibold text-on-surface text-sm">Filters</h3>
+            <button class="text-xs text-primary font-semibold">Reset All</button>
+          </div>
+          <div class="px-5 py-3 space-y-3">
+            <div>
+              <p class="text-xs font-semibold text-on-surface mb-1.5">Price Range</p>
+              <div class="flex gap-2">
+                <div class="flex-1 bg-surface-container-highest rounded-lg px-2 py-1.5">
+                  <p class="text-xs text-outline">Min</p>
+                  <p class="text-xs font-semibold text-on-surface">฿500</p>
+                </div>
+                <div class="flex-1 bg-surface-container-highest rounded-lg px-2 py-1.5">
+                  <p class="text-xs text-outline">Max</p>
+                  <p class="text-xs font-semibold text-on-surface">฿5,000</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-on-surface mb-1.5">Property Type</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-primary text-white text-xs">Hotel</span>
+                <span class="px-2 py-0.5 rounded-full border border-outline-variant text-on-surface text-xs">Condo</span>
+                <span class="px-2 py-0.5 rounded-full border border-outline-variant text-on-surface text-xs">Villa</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-4">
+            <button class="w-full py-2.5 rounded-full bg-primary text-white text-sm font-semibold">Show 48 Results</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

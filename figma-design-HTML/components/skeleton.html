@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Skeleton / Loading Placeholder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f0f0f7; }
+    .section-label { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-bottom: 1rem; }
+    /* Static shimmer — no CSS animation per Figma plugin constraint */
+    .sk { background: linear-gradient(90deg, #e2e2e9 0%, #eeedf4 50%, #e2e2e9 100%); border-radius: 0.5rem; }
+    .sk-round { background: linear-gradient(90deg, #e2e2e9 0%, #eeedf4 50%, #e2e2e9 100%); border-radius: 9999px; }
+    .sk-img { background: linear-gradient(135deg, #e2e2e9 0%, #c4c6d3 100%); border-radius: 0.75rem; }
+  </style>
+</head>
+<body class="p-10">
+
+  <div class="mb-10">
+    <h1 class="font-headline font-bold text-2xl text-on-surface mb-1">Skeleton / Loading Placeholders</h1>
+    <p class="text-on-surface-variant text-sm">Static shimmer blocks shown while data loads. Mirrors the exact layout of the real component.</p>
+  </div>
+
+  <!-- ─── ROW 1: PROPERTY CARD SKELETONS ───────────────────── -->
+  <div class="section-label">Property Card — Grid Skeleton (×4)</div>
+  <div class="grid grid-cols-4 gap-4 mb-12">
+    <!-- card 1 -->
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="sk-img w-full h-40"></div>
+      <div class="p-3 space-y-2">
+        <div class="sk h-3 w-3/4"></div>
+        <div class="sk h-2.5 w-1/2"></div>
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="flex justify-between items-center mt-2">
+          <div class="sk h-4 w-1/3"></div>
+          <div class="sk-round h-7 w-7"></div>
+        </div>
+      </div>
+    </div>
+    <!-- card 2 -->
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="sk-img w-full h-40"></div>
+      <div class="p-3 space-y-2">
+        <div class="sk h-3 w-4/5"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+        <div class="sk h-2.5 w-3/5"></div>
+        <div class="flex justify-between items-center mt-2">
+          <div class="sk h-4 w-2/5"></div>
+          <div class="sk-round h-7 w-7"></div>
+        </div>
+      </div>
+    </div>
+    <!-- card 3 -->
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="sk-img w-full h-40"></div>
+      <div class="p-3 space-y-2">
+        <div class="sk h-3 w-2/3"></div>
+        <div class="sk h-2.5 w-3/5"></div>
+        <div class="sk h-2.5 w-1/2"></div>
+        <div class="flex justify-between items-center mt-2">
+          <div class="sk h-4 w-1/3"></div>
+          <div class="sk-round h-7 w-7"></div>
+        </div>
+      </div>
+    </div>
+    <!-- card 4 -->
+    <div class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+      <div class="sk-img w-full h-40"></div>
+      <div class="p-3 space-y-2">
+        <div class="sk h-3 w-5/6"></div>
+        <div class="sk h-2.5 w-1/3"></div>
+        <div class="sk h-2.5 w-3/4"></div>
+        <div class="flex justify-between items-center mt-2">
+          <div class="sk h-4 w-2/5"></div>
+          <div class="sk-round h-7 w-7"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 2: LIST CARD SKELETON ────────────────────────── -->
+  <div class="section-label">Property Card — List Skeleton (×3)</div>
+  <div class="space-y-3 max-w-2xl mb-12">
+    <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-elevation-1 flex">
+      <div class="sk-img w-36 h-28 flex-shrink-0"></div>
+      <div class="p-4 flex-1 space-y-2">
+        <div class="sk h-3.5 w-3/4"></div>
+        <div class="sk h-2.5 w-1/2"></div>
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="flex justify-between items-end mt-2">
+          <div class="flex gap-1"><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div></div>
+          <div class="sk h-5 w-20"></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-elevation-1 flex">
+      <div class="sk-img w-36 h-28 flex-shrink-0"></div>
+      <div class="p-4 flex-1 space-y-2">
+        <div class="sk h-3.5 w-2/3"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+        <div class="sk h-2.5 w-3/5"></div>
+        <div class="flex justify-between items-end mt-2">
+          <div class="flex gap-1"><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div></div>
+          <div class="sk h-5 w-20"></div>
+        </div>
+      </div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-elevation-1 flex">
+      <div class="sk-img w-36 h-28 flex-shrink-0"></div>
+      <div class="p-4 flex-1 space-y-2">
+        <div class="sk h-3.5 w-5/6"></div>
+        <div class="sk h-2.5 w-3/5"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+        <div class="flex justify-between items-end mt-2">
+          <div class="flex gap-1"><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div><div class="sk h-4 w-4 rounded"></div></div>
+          <div class="sk h-5 w-20"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 3: PROPERTY DETAIL SKELETON ──────────────────── -->
+  <div class="section-label">Property Detail Page Skeleton</div>
+  <div class="max-w-4xl mb-12 bg-surface-container-lowest rounded-3xl overflow-hidden shadow-elevation-1">
+    <!-- Photo gallery skeleton -->
+    <div class="grid grid-cols-4 grid-rows-2 gap-1 h-64">
+      <div class="col-span-2 row-span-2 sk-img" style="border-radius:0;"></div>
+      <div class="sk-img" style="border-radius:0;"></div>
+      <div class="sk-img" style="border-radius:0;"></div>
+      <div class="sk-img" style="border-radius:0;"></div>
+      <div class="sk-img" style="border-radius:0;"></div>
+    </div>
+    <!-- Content skeleton -->
+    <div class="p-6 grid grid-cols-3 gap-8">
+      <!-- Left: Info -->
+      <div class="col-span-2 space-y-4">
+        <div class="sk h-6 w-3/4"></div>
+        <div class="sk h-4 w-1/2"></div>
+        <div class="flex gap-3">
+          <div class="sk h-3 w-20"></div>
+          <div class="sk h-3 w-20"></div>
+          <div class="sk h-3 w-20"></div>
+        </div>
+        <hr class="border-outline-variant" />
+        <div class="space-y-2">
+          <div class="sk h-3 w-full"></div>
+          <div class="sk h-3 w-5/6"></div>
+          <div class="sk h-3 w-4/5"></div>
+          <div class="sk h-3 w-2/3"></div>
+        </div>
+        <hr class="border-outline-variant" />
+        <div class="sk h-4 w-32 mb-3"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="sk h-6 w-full"></div>
+          <div class="sk h-6 w-full"></div>
+          <div class="sk h-6 w-full"></div>
+          <div class="sk h-6 w-full"></div>
+          <div class="sk h-6 w-full"></div>
+          <div class="sk h-6 w-full"></div>
+        </div>
+      </div>
+      <!-- Right: Booking widget -->
+      <div class="space-y-3">
+        <div class="sk h-6 w-2/3"></div>
+        <div class="sk h-12 w-full" style="border-radius:0.75rem;"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="sk h-12" style="border-radius:0.75rem;"></div>
+          <div class="sk h-12" style="border-radius:0.75rem;"></div>
+        </div>
+        <div class="sk h-12" style="border-radius:0.75rem;"></div>
+        <div class="sk h-3 w-full"></div>
+        <div class="sk h-3 w-4/5"></div>
+        <div class="sk h-11 w-full" style="border-radius:9999px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 4: BOOKING STATUS CARD SKELETON ───────────────── -->
+  <div class="section-label">Booking Status Card Skeleton (×3)</div>
+  <div class="space-y-3 max-w-2xl mb-12">
+    <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1 flex gap-4">
+      <div class="sk-img w-20 h-20 flex-shrink-0 rounded-2xl"></div>
+      <div class="flex-1 space-y-2">
+        <div class="sk h-3.5 w-3/5"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+        <div class="sk h-2.5 w-1/2"></div>
+        <div class="flex gap-2 mt-3">
+          <div class="sk h-8 w-24 rounded-full"></div>
+          <div class="sk h-8 w-24 rounded-full"></div>
+        </div>
+      </div>
+      <div class="sk h-6 w-20 rounded-full self-start"></div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1 flex gap-4">
+      <div class="sk-img w-20 h-20 flex-shrink-0 rounded-2xl"></div>
+      <div class="flex-1 space-y-2">
+        <div class="sk h-3.5 w-4/5"></div>
+        <div class="sk h-2.5 w-1/3"></div>
+        <div class="sk h-2.5 w-3/5"></div>
+        <div class="flex gap-2 mt-3">
+          <div class="sk h-8 w-24 rounded-full"></div>
+          <div class="sk h-8 w-24 rounded-full"></div>
+        </div>
+      </div>
+      <div class="sk h-6 w-20 rounded-full self-start"></div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-elevation-1 flex gap-4">
+      <div class="sk-img w-20 h-20 flex-shrink-0 rounded-2xl"></div>
+      <div class="flex-1 space-y-2">
+        <div class="sk h-3.5 w-1/2"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+        <div class="sk h-2.5 w-3/4"></div>
+        <div class="flex gap-2 mt-3">
+          <div class="sk h-8 w-24 rounded-full"></div>
+        </div>
+      </div>
+      <div class="sk h-6 w-20 rounded-full self-start"></div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 5: HOST DASHBOARD SKELETON ───────────────────── -->
+  <div class="section-label">Host Dashboard Skeleton</div>
+  <div class="max-w-4xl mb-12">
+    <!-- Stats row -->
+    <div class="grid grid-cols-4 gap-4 mb-5">
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-2">
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="sk h-7 w-1/2"></div>
+        <div class="sk h-2.5 w-1/3"></div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-2">
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="sk h-7 w-1/4"></div>
+        <div class="sk h-2.5 w-1/3"></div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-2">
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="sk h-7 w-1/3"></div>
+        <div class="sk h-2.5 w-2/5"></div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-2">
+        <div class="sk h-2.5 w-2/3"></div>
+        <div class="sk h-7 w-2/5"></div>
+        <div class="sk h-2.5 w-1/2"></div>
+      </div>
+    </div>
+    <!-- Two col lower -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-3">
+        <div class="sk h-4 w-1/3"></div>
+        <div class="space-y-2.5">
+          <div class="flex gap-3"><div class="sk-img w-12 h-12 rounded-xl flex-shrink-0"></div><div class="flex-1 space-y-1.5"><div class="sk h-3 w-3/4"></div><div class="sk h-2.5 w-1/2"></div><div class="sk h-2.5 w-2/3"></div></div></div>
+          <div class="flex gap-3"><div class="sk-img w-12 h-12 rounded-xl flex-shrink-0"></div><div class="flex-1 space-y-1.5"><div class="sk h-3 w-2/3"></div><div class="sk h-2.5 w-2/5"></div><div class="sk h-2.5 w-3/5"></div></div></div>
+          <div class="flex gap-3"><div class="sk-img w-12 h-12 rounded-xl flex-shrink-0"></div><div class="flex-1 space-y-1.5"><div class="sk h-3 w-4/5"></div><div class="sk h-2.5 w-1/3"></div><div class="sk h-2.5 w-1/2"></div></div></div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-elevation-1 space-y-3">
+        <div class="sk h-4 w-1/3"></div>
+        <div class="space-y-2.5">
+          <div class="flex gap-3"><div class="sk-img w-12 h-12 rounded-xl flex-shrink-0"></div><div class="flex-1 space-y-1.5"><div class="sk h-3 w-3/4"></div><div class="sk h-2.5 w-1/2"></div><div class="flex gap-1 mt-1"><div class="sk h-6 w-16 rounded-full"></div><div class="sk h-6 w-16 rounded-full"></div></div></div></div>
+          <div class="flex gap-3"><div class="sk-img w-12 h-12 rounded-xl flex-shrink-0"></div><div class="flex-1 space-y-1.5"><div class="sk h-3 w-2/3"></div><div class="sk h-2.5 w-2/5"></div><div class="flex gap-1 mt-1"><div class="sk h-6 w-16 rounded-full"></div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ROW 6: NAVBAR + SEARCH BAR SKELETON ──────────────── -->
+  <div class="section-label">Navbar Skeleton / Search Bar Skeleton</div>
+  <div class="space-y-4 max-w-4xl mb-4">
+    <!-- Navbar skeleton -->
+    <div class="bg-primary rounded-2xl px-6 py-4 flex items-center justify-between">
+      <div class="sk h-5 w-24" style="background:rgba(255,255,255,0.2);"></div>
+      <div class="flex gap-5">
+        <div class="sk h-3 w-16" style="background:rgba(255,255,255,0.2);"></div>
+        <div class="sk h-3 w-20" style="background:rgba(255,255,255,0.2);"></div>
+        <div class="sk h-3 w-18" style="background:rgba(255,255,255,0.2);"></div>
+      </div>
+      <div class="flex gap-2 items-center">
+        <div class="sk h-7 w-14 rounded-full" style="background:rgba(255,255,255,0.2);"></div>
+        <div class="sk-round h-8 w-8" style="background:rgba(255,255,255,0.2);"></div>
+        <div class="sk h-3 w-16" style="background:rgba(255,255,255,0.2);"></div>
+      </div>
+    </div>
+    <!-- Search bar skeleton -->
+    <div class="bg-surface-container-lowest rounded-full px-4 py-3 shadow-elevation-2 flex items-center gap-3">
+      <div class="sk h-4 w-4 rounded"></div>
+      <div class="flex-1 flex gap-4">
+        <div class="flex-1 space-y-1.5">
+          <div class="sk h-2.5 w-12"></div>
+          <div class="sk h-3.5 w-28"></div>
+        </div>
+        <div class="w-px bg-outline-variant"></div>
+        <div class="flex-1 space-y-1.5">
+          <div class="sk h-2.5 w-12"></div>
+          <div class="sk h-3.5 w-24"></div>
+        </div>
+        <div class="w-px bg-outline-variant"></div>
+        <div class="flex-1 space-y-1.5">
+          <div class="sk h-2.5 w-12"></div>
+          <div class="sk h-3.5 w-20"></div>
+        </div>
+      </div>
+      <div class="sk h-10 w-24 rounded-full"></div>
+    </div>
+  </div>
+
+</body>
+</html>

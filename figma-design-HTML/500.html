@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — 500 Server Error</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #faf8ff; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-primary px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <a href="/en/" class="font-headline font-extrabold text-white text-xl tracking-tight">RoomDee</a>
+    <div class="flex items-center gap-3">
+      <a href="/en/" class="text-white/80 text-sm font-medium px-4 py-2 border border-white/30 rounded-full">Go Home</a>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+
+    <!-- 500 illustration -->
+    <div class="relative mb-8">
+      <div class="font-headline font-extrabold text-[10rem] leading-none text-surface-container-highest select-none">500</div>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-24 h-24 rounded-full bg-error/10 flex items-center justify-center">
+          <span class="material-symbols-outlined text-error" style="font-size:3rem;">construction</span>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="font-headline font-bold text-3xl text-on-surface mb-3">Something went wrong</h1>
+    <p class="text-on-surface-variant text-base max-w-md mb-2">
+      Our servers hit an unexpected snag. The team has been notified and is working on a fix.
+    </p>
+    <p class="text-outline text-sm mb-10">Error 500 — Internal Server Error</p>
+
+    <!-- Status indicator -->
+    <div class="flex items-center gap-2 bg-surface-container rounded-full px-4 py-2 mb-10">
+      <div class="w-2 h-2 rounded-full bg-secondary-container"></div>
+      <span class="text-sm text-on-surface-variant">We're aware of the issue and working on it</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap gap-3 justify-center mb-14">
+      <button onclick="window.location.reload()" class="px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold shadow-elevation-1">Try Again</button>
+      <a href="/en/" class="px-6 py-3 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Go to Homepage</a>
+      <a href="mailto:support@roomdee.com" class="px-6 py-3 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Contact Support</a>
+    </div>
+
+    <!-- What you can try -->
+    <div class="w-full max-w-lg">
+      <p class="text-xs text-outline uppercase tracking-wider mb-4 font-semibold">What you can try</p>
+      <div class="space-y-3 text-left">
+        <div class="flex items-start gap-3 bg-surface-container-lowest rounded-2xl px-4 py-3 shadow-elevation-1">
+          <span class="material-symbols-outlined text-primary text-xl mt-0.5">refresh</span>
+          <div>
+            <p class="text-sm font-semibold text-on-surface">Reload the page</p>
+            <p class="text-xs text-outline">The error may be temporary — refreshing often resolves it.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-surface-container-lowest rounded-2xl px-4 py-3 shadow-elevation-1">
+          <span class="material-symbols-outlined text-primary text-xl mt-0.5">schedule</span>
+          <div>
+            <p class="text-sm font-semibold text-on-surface">Wait a few minutes</p>
+            <p class="text-xs text-outline">We may be deploying an update. Check back shortly.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-surface-container-lowest rounded-2xl px-4 py-3 shadow-elevation-1">
+          <span class="material-symbols-outlined text-primary text-xl mt-0.5">mail</span>
+          <div>
+            <p class="text-sm font-semibold text-on-surface">Contact support</p>
+            <p class="text-xs text-outline">If you have an urgent booking, email <span class="font-semibold text-primary">support@roomdee.com</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white/70 text-xs text-center py-6 px-6">
+    <p class="font-headline font-bold text-white text-base mb-2">RoomDee</p>
+    <p>© 2026 RoomDee. All rights reserved. · <a href="#" class="underline">Privacy</a> · <a href="#" class="underline">Terms</a> · <a href="#" class="underline">Help</a></p>
+  </footer>
+
+</body>
+</html>

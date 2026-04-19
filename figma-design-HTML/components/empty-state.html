@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomDee — Empty State Component</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+            "on-primary-container": "#7fa1f2",
+            "secondary": "#8c5000", "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+            "tertiary": "#002927", "tertiary-container": "#00413d", "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#7ef6ec",
+            "error": "#ba1a1a", "error-container": "#ffdad6",
+            "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+            "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+            "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+            "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+          },
+          fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+          borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+          boxShadow: {
+            "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+            "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+            "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f0f0f7; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .section-label { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #747782; margin-bottom: 1rem; }
+  </style>
+</head>
+<body class="p-10">
+
+  <div class="mb-10">
+    <h1 class="font-headline font-bold text-2xl text-on-surface mb-1">Empty States</h1>
+    <p class="text-on-surface-variant text-sm">Shown when a list, page, or section has no data. Always includes an icon, message, and a clear next action.</p>
+  </div>
+
+  <!-- ─── ROW 1: GUEST — NO BOOKINGS ──────────────────────── -->
+  <div class="section-label">Guest — No Bookings (Upcoming / Past / Cancelled tabs)</div>
+  <div class="flex flex-wrap gap-6 mb-12">
+
+    <!-- Upcoming empty -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">luggage</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No upcoming trips</h3>
+      <p class="text-sm text-on-surface-variant mb-6">You don't have any bookings yet. Start exploring properties across Thailand!</p>
+      <button class="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-semibold">Explore Properties</button>
+    </div>
+
+    <!-- Past empty -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">history</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No past trips yet</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Your completed bookings will appear here after your stay.</p>
+      <button class="px-6 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Browse Stays</button>
+    </div>
+
+    <!-- Cancelled empty -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">event_busy</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No cancelled bookings</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Great news — you haven't cancelled any trips.</p>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 2: SEARCH — NO RESULTS ──────────────────────── -->
+  <div class="section-label">Search — No Results Found</div>
+  <div class="flex flex-wrap gap-6 mb-12">
+
+    <!-- No properties found -->
+    <div class="bg-surface-container-lowest rounded-3xl p-10 w-80 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">search_off</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No properties found</h3>
+      <p class="text-sm text-on-surface-variant mb-2">We couldn't find anything matching your search in <span class="font-semibold text-on-surface">Chiang Mai</span> for those dates.</p>
+      <p class="text-xs text-outline mb-6">Try adjusting your dates, guest count, or expanding the map area.</p>
+      <div class="flex flex-col gap-2 w-full">
+        <button class="py-2.5 rounded-full bg-primary text-white text-sm font-semibold">Adjust Dates</button>
+        <button class="py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Clear Filters</button>
+      </div>
+    </div>
+
+    <!-- No results with active filters -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-80 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">filter_list_off</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">Filters too narrow</h3>
+      <p class="text-sm text-on-surface-variant mb-4">No properties match all your selected filters. Try removing some to see more options.</p>
+      <!-- Active filter chips -->
+      <div class="flex flex-wrap gap-1.5 justify-center mb-5">
+        <span class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-xs">
+          Pool <span class="material-symbols-outlined text-xs">close</span>
+        </span>
+        <span class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-xs">
+          ฿500–฿1,000 <span class="material-symbols-outlined text-xs">close</span>
+        </span>
+        <span class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-xs">
+          4★+ <span class="material-symbols-outlined text-xs">close</span>
+        </span>
+      </div>
+      <button class="px-6 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold">Clear All Filters</button>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 3: HOST — NO LISTINGS ────────────────────────── -->
+  <div class="section-label">Host — No Listings / No Bookings / No Reviews</div>
+  <div class="flex flex-wrap gap-6 mb-12">
+
+    <!-- No listings -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-tertiary-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-tertiary-fixed filled" style="font-size:2.5rem;">add_home</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No listings yet</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Add your first property and start earning. It only takes a few minutes to get started.</p>
+      <button class="px-6 py-2.5 rounded-full bg-tertiary-container text-tertiary-fixed text-sm font-semibold">Add First Listing</button>
+    </div>
+
+    <!-- No host bookings -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-tertiary-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-tertiary-fixed filled" style="font-size:2.5rem;">calendar_today</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No bookings yet</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Once guests start booking your property, their reservations will appear here.</p>
+      <button class="px-6 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">View My Listings</button>
+    </div>
+
+    <!-- No reviews -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">star_border</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No reviews yet</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Guest reviews will show up here after their stay. Great hosting leads to great reviews!</p>
+      <button class="px-6 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Hosting Tips</button>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 4: WISHLIST / MESSAGES ───────────────────────── -->
+  <div class="section-label">Wishlist Empty / No Messages / No Notifications</div>
+  <div class="flex flex-wrap gap-6 mb-12">
+
+    <!-- Wishlist empty -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">favorite_border</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">Your wishlist is empty</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Tap the ♡ on any property to save it for later. Great for planning future trips!</p>
+      <button class="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-semibold">Start Exploring</button>
+    </div>
+
+    <!-- No messages -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">chat_bubble_outline</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">No messages</h3>
+      <p class="text-sm text-on-surface-variant mb-6">When you book a property or receive a booking request, you can chat with hosts or guests here.</p>
+    </div>
+
+    <!-- No notifications -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">notifications_none</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">All caught up!</h3>
+      <p class="text-sm text-on-surface-variant">You have no new notifications. We'll let you know about booking updates, messages, and special offers.</p>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 5: INLINE / COMPACT VARIANTS ─────────────────── -->
+  <div class="section-label">Inline / Compact (inside a card or table row)</div>
+  <div class="flex flex-wrap gap-6 mb-12">
+
+    <!-- Compact no results (table row style) -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1 w-96 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-outline-variant">
+        <span class="font-headline font-semibold text-on-surface text-sm">Recent Bookings</span>
+        <span class="text-xs text-outline">0 results</span>
+      </div>
+      <div class="flex flex-col items-center py-10 px-6 text-center">
+        <span class="material-symbols-outlined text-on-surface-variant mb-2" style="font-size:2rem;">inbox</span>
+        <p class="text-sm font-semibold text-on-surface mb-1">Nothing here yet</p>
+        <p class="text-xs text-on-surface-variant">Bookings will appear once guests reserve your property.</p>
+      </div>
+    </div>
+
+    <!-- Compact no payout -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1 w-72 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-outline-variant">
+        <span class="font-headline font-semibold text-on-surface text-sm">Payout History</span>
+      </div>
+      <div class="flex flex-col items-center py-8 px-5 text-center">
+        <span class="material-symbols-outlined text-on-surface-variant mb-2" style="font-size:2rem;">account_balance_wallet</span>
+        <p class="text-sm font-semibold text-on-surface mb-1">No payouts yet</p>
+        <p class="text-xs text-on-surface-variant mb-3">Earnings are released after guest check-out.</p>
+        <button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface text-xs font-medium">Learn More</button>
+      </div>
+    </div>
+
+    <!-- Compact search in dropdown -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-elevation-1 w-72 overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-outline-variant">
+        <span class="material-symbols-outlined text-outline text-lg">search</span>
+        <span class="text-sm text-outline">Phuket</span>
+      </div>
+      <div class="flex flex-col items-center py-8 px-5 text-center">
+        <span class="material-symbols-outlined text-on-surface-variant mb-2" style="font-size:2rem;">location_off</span>
+        <p class="text-sm font-semibold text-on-surface mb-1">No destinations found</p>
+        <p class="text-xs text-on-surface-variant">Try searching for a city, district, or landmark.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── ROW 6: ERROR STATE (related) ─────────────────────── -->
+  <div class="section-label">Error / Failed to Load (network error variant)</div>
+  <div class="flex flex-wrap gap-6 mb-4">
+
+    <!-- Failed to load -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-error-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-error" style="font-size:2.5rem;">wifi_off</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">Failed to load</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Something went wrong while loading your bookings. Check your connection and try again.</p>
+      <button class="px-6 py-2.5 rounded-full bg-primary text-white text-sm font-semibold">Try Again</button>
+    </div>
+
+    <!-- Offline -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">cloud_off</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">You're offline</h3>
+      <p class="text-sm text-on-surface-variant mb-6">Connect to the internet to view available properties and manage your bookings.</p>
+      <button class="px-6 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Retry</button>
+    </div>
+
+    <!-- Access denied -->
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-72 flex flex-col items-center text-center shadow-elevation-1">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:2.5rem;">lock</span>
+      </div>
+      <h3 class="font-headline font-bold text-on-surface text-base mb-2">Sign in required</h3>
+      <p class="text-sm text-on-surface-variant mb-6">You need to be signed in to view your bookings and manage your account.</p>
+      <div class="flex gap-2 w-full">
+        <button class="flex-1 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-medium">Register</button>
+        <button class="flex-1 py-2 rounded-full bg-primary text-white text-sm font-semibold">Sign In</button>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
