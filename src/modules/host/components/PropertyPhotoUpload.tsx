@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
 import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
@@ -9,7 +9,8 @@ import { deletePropertyPhoto } from "@/modules/host/actions/delete-property-phot
 import { clientEnv } from "@/config/env.client";
 
 export type UploadedPhoto = {
-  id: string;
+  id: string; // stable client UUID — never changes; used as React key + UI filter
+  dbId?: string; // DB row UUID — set after savePropertyPhoto; undefined until then
   file?: File; // optional — restored photos from DB have no File object
   preview: string; // blob URL for new uploads, "" for restored photos (private bucket)
   status: "pending" | "uploading" | "done" | "error";
@@ -100,11 +101,11 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         return;
       }
 
-      // Sync client id → DB row id so deletePropertyPhoto can find the record by id
+      // Set dbId to DB row UUID — id stays as stable client UUID (never swapped)
       onPhotosChange((prev) =>
         prev.map((p) =>
           p.id === photo.id
-            ? { ...p, id: saveResult.photoId, status: "done", storagePath, url: storedUrl }
+            ? { ...p, dbId: saveResult.photoId, status: "done", storagePath, url: storedUrl }
             : p
         )
       );
@@ -134,7 +135,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
   }
 
   function removePhoto(id: string) {
-    const photo = photos.find((p) => p.id === id);
+    const photo = photos.find((p) => p.id === id); // safe: id is stable client UUID, never swapped
     if (!photo) return;
 
     if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
@@ -142,11 +143,20 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
     // Optimistic removal — remove from UI immediately
     onPhotosChange((prev) => prev.filter((p) => p.id !== id));
 
-    // If uploaded to Storage+DB, delete server-side (fire-and-forget; errors logged server-side)
-    if (photo.storagePath) {
-      deletePropertyPhoto(id);
+    // Use dbId (DB row UUID) for server delete — avoids stale client UUID race condition
+    if (photo.storagePath && photo.dbId) {
+      deletePropertyPhoto(photo.dbId);
     }
   }
+
+  // Revoke all blob URLs on unmount to free browser memory (FIND-007)
+  useEffect(() => {
+    return () => {
+      photos.forEach((p) => {
+        if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+      });
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: runs only on unmount
 
   return (
     <div className="space-y-4">

@@ -43,6 +43,7 @@ export function PhotoStep({
       if (!result.success || result.photos.length === 0) return;
       const restored: UploadedPhoto[] = result.photos.map((p) => ({
         id: p.id,
+        dbId: p.id, // restored photos: id IS the DB UUID, set dbId so removePhoto can delete
         preview: p.signedUrl, // 1hr signed read URL — shows real thumbnail
         status: "done" as const,
         storagePath: p.storagePath,
@@ -52,7 +53,7 @@ export function PhotoStep({
       // Only restore if photos still empty — don't overwrite in-progress uploads
       onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
     });
-  }, [propertyId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [propertyId, onPhotosChange]); // onPhotosChange is now stable via useCallback in PropertyForm
 
   async function ensureDraftCreated(): Promise<string | null> {
     if (propertyId) return propertyId;

@@ -137,6 +137,13 @@ export function PropertyForm({ amenities, locale }: Props) {
     localStorage.removeItem(STORAGE_KEY);
   }, []);
 
+  const handlePhotosChange = useCallback(
+    (updater: (prev: UploadedPhoto[]) => UploadedPhoto[]) => {
+      setPhotos(updater);
+    },
+    [] // setPhotos is stable — safe empty deps
+  );
+
   // i18n step labels — must NOT be hardcoded English (Thai users see Thai UI)
   const STEP_LABELS = [
     t("steps.basicInfo"),
@@ -180,7 +187,7 @@ export function PropertyForm({ amenities, locale }: Props) {
             propertyId={propertyId}
             setPropertyId={setPropertyId}
             photos={photos}
-            onPhotosChange={(updater) => setPhotos(updater)}
+            onPhotosChange={handlePhotosChange}
             onNext={() => {
               if (!propertyId) return;
               setStep(6);
