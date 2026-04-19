@@ -84,24 +84,31 @@ export function PropertyForm({ amenities, locale }: Props) {
       }
       if (typeof parsed.type !== "undefined" && typeof parsed.bookingMode !== "undefined") {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { __version: _, ...formFields } = parsed;
+        const { __version: _, propertyId: savedPropertyId, ...formFields } = parsed;
         // Safe: single-run effect (deps=[]), client-only localStorage restore after hydration.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setFormData(formFields as PropertyFormData);
+        // Restore propertyId so re-entering step 5 after reload doesn't create a duplicate draft
+
+        if (savedPropertyId) setPropertyId(savedPropertyId as string);
       }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
   }, []);
 
-  // Persist on every change (include version tag for future migrations)
+  // Persist on every change — include propertyId so page reload on step 5 restores draft ID
+  // and ensureDraftCreated() skips creating a second property row.
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...formData, __version: DRAFT_VERSION }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ ...formData, propertyId, __version: DRAFT_VERSION })
+      );
     } catch {
       /* ignore — storage full or private browsing */
     }
-  }, [formData]);
+  }, [formData, propertyId]);
 
   const updateField = useCallback(
     <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => {
