@@ -16,6 +16,7 @@ import { AmenitiesStep } from "./steps/AmenitiesStep";
 import { PhotoStep } from "./steps/PhotoStep";
 import { ReviewStep } from "./steps/ReviewStep";
 import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+import type { UploadedPhoto } from "./PropertyPhotoUpload";
 
 export type BilingualFields = {
   name: string;
@@ -70,6 +71,8 @@ export function PropertyForm({ amenities, locale }: Props) {
   // server renders DEFAULT_FORM but client sees localStorage data on first render.
   const [formData, setFormData] = useState<PropertyFormData>(DEFAULT_FORM);
   const [propertyId, setPropertyId] = useState<string | null>(null);
+  // Lifted from PhotoStep so photos survive step transitions (Back from Review → Photos)
+  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
 
   // Restore from localStorage after hydration — runs client-only, after first render completes.
   // Must be useEffect (not lazy initializer) so SSR and first client render both use DEFAULT_FORM.
@@ -176,6 +179,8 @@ export function PropertyForm({ amenities, locale }: Props) {
             formData={formData}
             propertyId={propertyId}
             setPropertyId={setPropertyId}
+            photos={photos}
+            onPhotosChange={(updater) => setPhotos(updater)}
             onNext={() => {
               if (!propertyId) return;
               setStep(6);

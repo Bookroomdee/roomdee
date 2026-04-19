@@ -6,17 +6,28 @@ import { createPropertyDraft } from "@/modules/host/actions/create-property-draf
 import { PropertyPhotoUpload, type UploadedPhoto } from "../PropertyPhotoUpload";
 import type { PropertyFormData } from "../PropertyForm";
 
+type PhotosUpdater = (prev: UploadedPhoto[]) => UploadedPhoto[];
+
 type Props = {
   formData: PropertyFormData;
   propertyId: string | null;
   setPropertyId: (id: string) => void;
+  photos: UploadedPhoto[];
+  onPhotosChange: (updater: PhotosUpdater) => void;
   onNext: () => void;
   onBack: () => void;
 };
 
-export function PhotoStep({ formData, propertyId, setPropertyId, onNext, onBack }: Props) {
+export function PhotoStep({
+  formData,
+  propertyId,
+  setPropertyId,
+  photos,
+  onPhotosChange,
+  onNext,
+  onBack,
+}: Props) {
   const t = useTranslations("host.createProperty");
-  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [isCreatingDraft, setIsCreatingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   // useRef tracks in-flight draft creation synchronously — useState batches updates so two rapid
@@ -91,7 +102,7 @@ export function PhotoStep({ formData, propertyId, setPropertyId, onNext, onBack 
         <PropertyPhotoUpload
           propertyId={propertyId}
           photos={photos}
-          onPhotosChange={(updater) => setPhotos(updater)}
+          onPhotosChange={onPhotosChange}
         />
       )}
 

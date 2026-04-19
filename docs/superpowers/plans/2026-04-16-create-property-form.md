@@ -882,6 +882,7 @@ import { AmenitiesStep } from "./steps/AmenitiesStep";
 import { PhotoStep } from "./steps/PhotoStep";
 import { ReviewStep } from "./steps/ReviewStep";
 import type { AmenityWithTranslation } from "@/modules/host/queries/get-amenities";
+import type { UploadedPhoto } from "./PropertyPhotoUpload";
 
 export type BilingualFields = {
   name: string;
@@ -937,6 +938,9 @@ export function PropertyForm({ amenities, locale }: Props) {
   // FIX: use DEFAULT_FORM always, restore from localStorage in a useEffect (runs after hydration).
   const [formData, setFormData] = useState<PropertyFormData>(DEFAULT_FORM);
   const [propertyId, setPropertyId] = useState<string | null>(null);
+  // Lifted from PhotoStep so photos survive step transitions (Back from Review → Photos)
+  // File objects can't be serialized to localStorage — kept in React state only (in-memory)
+  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
 
   // Restore from localStorage after hydration — runs client-only, after first render completes.
   useEffect(() => {
@@ -1043,6 +1047,8 @@ export function PropertyForm({ amenities, locale }: Props) {
             formData={formData}
             propertyId={propertyId}
             setPropertyId={setPropertyId}
+            photos={photos}
+            onPhotosChange={(updater) => setPhotos(updater)}
             onNext={() => {
               // TS-03: Guard navigation to step 6 — propertyId must exist before ReviewStep renders
               if (!propertyId) return;
@@ -2931,23 +2937,35 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
 ```tsx
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { createPropertyDraft } from "@/modules/host/actions/create-property-draft";
 import { PropertyPhotoUpload, type UploadedPhoto } from "../PropertyPhotoUpload";
 import type { PropertyFormData } from "../PropertyForm";
 
+type PhotosUpdater = (prev: UploadedPhoto[]) => UploadedPhoto[];
+
 type Props = {
   formData: PropertyFormData;
   propertyId: string | null;
   setPropertyId: (id: string) => void;
+  // photos lifted to PropertyForm so they survive step transitions (Back from Review → Photos)
+  photos: UploadedPhoto[];
+  onPhotosChange: (updater: PhotosUpdater) => void;
   onNext: () => void;
   onBack: () => void;
 };
 
-export function PhotoStep({ formData, propertyId, setPropertyId, onNext, onBack }: Props) {
+export function PhotoStep({
+  formData,
+  propertyId,
+  setPropertyId,
+  photos,
+  onPhotosChange,
+  onNext,
+  onBack,
+}: Props) {
   const t = useTranslations("host.createProperty");
-  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
   const [isCreatingDraft, setIsCreatingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   // RACE-CONDITION FIX: useRef tracks in-flight creation synchronously (useState batches updates).
@@ -3026,7 +3044,7 @@ export function PhotoStep({ formData, propertyId, setPropertyId, onNext, onBack 
         <PropertyPhotoUpload
           propertyId={propertyId}
           photos={photos}
-          onPhotosChange={(updater) => setPhotos(updater)}
+          onPhotosChange={onPhotosChange}
         />
       )}
 
