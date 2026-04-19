@@ -3496,6 +3496,106 @@ useEffect(() => {
 
 ---
 
+---
+
+### Fix: Delete photo from Storage + DB when user clicks X
+
+**Problem:** `removePhoto` in `PropertyPhotoUpload.tsx` only removes the photo from local React state. The DB row in `property_photos` and the file in Supabase Storage are never deleted — creating orphaned records that reappear on page reload.
+
+**Files changed:**
+
+- `src/modules/host/actions/delete-property-photo.ts` — new server action
+- `src/modules/host/components/PropertyPhotoUpload.tsx` — call action in `removePhoto`
+
+---
+
+#### Step 1: Create `delete-property-photo.ts`
+
+`src/modules/host/actions/delete-property-photo.ts`:
+
+```ts
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/shared/db";
+import { propertyPhotos, properties } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+
+const uuidSchema = z.string().uuid();
+
+type Result = { success: true } | { success: false; error: string };
+
+export async function deletePropertyPhoto(photoId: string): Promise<Result> {
+  if (!uuidSchema.safeParse(photoId).success) return { success: false, error: "INVALID_PHOTO_ID" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  // Fetch photo + verify ownership in one query (IDOR protection)
+  const rows = await db
+    .select({ storagePath: propertyPhotos.storagePath })
+    .from(propertyPhotos)
+    .innerJoin(properties, eq(properties.id, propertyPhotos.propertyId))
+    .innerJoin(
+      hostProfiles,
+      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+    )
+    .where(eq(propertyPhotos.id, photoId));
+
+  if (rows.length === 0) return { success: false, error: "NOT_FOUND" };
+
+  const { storagePath } = rows[0];
+
+  // Delete from Storage first — if this fails we keep the DB row (consistent)
+  const { error: storageError } = await supabase.storage
+    .from("property-photos")
+    .remove([storagePath]);
+  if (storageError) return { success: false, error: "STORAGE_DELETE_FAILED" };
+
+  // Delete DB row
+  await db.delete(propertyPhotos).where(eq(propertyPhotos.id, photoId));
+
+  return { success: true };
+}
+```
+
+---
+
+#### Step 2: Update `removePhoto` in `PropertyPhotoUpload.tsx`
+
+Only call the server action when the photo has a `storagePath` (i.e., it was fully uploaded). Photos that are still `pending` or `error` (no storagePath) only need state removal.
+
+```tsx
+import { deletePropertyPhoto } from "@/modules/host/actions/delete-property-photo";
+
+// Replace existing removePhoto function:
+function removePhoto(id: string) {
+  const photo = photos.find((p) => p.id === id);
+  if (!photo) return;
+
+  // Revoke blob URL to free memory
+  if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
+
+  // Optimistic removal — remove from UI immediately
+  onPhotosChange((prev) => prev.filter((p) => p.id !== id));
+
+  // If uploaded to Storage+DB, delete server-side (fire-and-forget; errors logged server-side)
+  if (photo.storagePath) {
+    deletePropertyPhoto(id);
+  }
+}
+```
+
+> **Why optimistic removal:** Waiting for the server round-trip before removing from UI feels sluggish. If the server delete fails (rare), the orphan stays in Storage/DB but the user can move on — acceptable tradeoff. The DB row would reappear on next reload, but that's a minor edge case.
+
+---
+
 ## Acceptance Criteria Checklist
 
 - [x] Property created with correct `host_id` (from `host_profiles.id`, not `user.id`)

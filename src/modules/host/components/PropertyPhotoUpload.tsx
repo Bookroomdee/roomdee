@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
 import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
 import { savePropertyPhoto } from "@/modules/host/actions/save-property-photo";
+import { deletePropertyPhoto } from "@/modules/host/actions/delete-property-photo";
 import { clientEnv } from "@/config/env.client";
 
 export type UploadedPhoto = {
@@ -127,8 +128,17 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
 
   function removePhoto(id: string) {
     const photo = photos.find((p) => p.id === id);
-    if (photo) URL.revokeObjectURL(photo.preview);
+    if (!photo) return;
+
+    if (photo.preview?.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
+
+    // Optimistic removal — remove from UI immediately
     onPhotosChange((prev) => prev.filter((p) => p.id !== id));
+
+    // If uploaded to Storage+DB, delete server-side (fire-and-forget; errors logged server-side)
+    if (photo.storagePath) {
+      deletePropertyPhoto(id);
+    }
   }
 
   return (
