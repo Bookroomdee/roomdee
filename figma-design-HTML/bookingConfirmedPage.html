@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoomDee — Booking Confirmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#002155", "primary-container": "#003580", "on-primary": "#ffffff",
+        "secondary-container": "#fe9400", "on-secondary": "#ffffff",
+        "tertiary-fixed": "#7ef6ec", "error": "#ba1a1a", "error-container": "#ffdad6",
+        "surface": "#faf8ff", "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f4f3fa", "surface-container": "#eeedf4",
+        "surface-container-high": "#e8e7ee", "surface-container-highest": "#e2e2e9",
+        "on-surface": "#1a1b20", "on-surface-variant": "#434651",
+        "outline": "#747782", "outline-variant": "#c4c6d3", "background": "#faf8ff"
+      },
+      fontFamily: { "headline": ["Manrope","sans-serif"], "body": ["Inter","sans-serif"] },
+      borderRadius: { "2xl":"1rem","3xl":"1.5rem","full":"9999px" },
+      boxShadow: {
+        "elevation-1": "0px 1px 2px rgba(0,0,0,0.08), 0px 1px 3px 1px rgba(0,0,0,0.06)",
+        "elevation-2": "0px 1px 2px rgba(0,0,0,0.10), 0px 2px 6px 2px rgba(0,0,0,0.08)",
+        "elevation-3": "0px 4px 8px 3px rgba(0,0,0,0.10), 0px 1px 3px rgba(0,0,0,0.12)"
+      }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background: #faf8ff; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="h-16 flex items-center justify-between px-8 shadow-elevation-1" style="background:#002155;">
+  <div class="flex items-center gap-2">
+    <span style="font-family:Manrope;font-size:24px;font-weight:800;color:#fff;">RoomDee</span><span style="width:6px;height:6px;background:#fe9400;border-radius:9999px;display:inline-block;margin-bottom:10px;"></span>
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-sm font-medium" style="color:rgba(255,255,255,0.75);">My Bookings</span>
+    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm" style="background:#fe9400;color:#fff;">PT</div>
+  </div>
+</nav>
+
+<!-- Hero Banner -->
+<div class="py-12 px-8 text-center" style="background:linear-gradient(135deg,#001633 0%,#002155 40%,#003a36 100%);">
+  <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6" style="background:rgba(126,246,236,0.2);border:3px solid rgba(126,246,236,0.5);">
+    <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background:#7ef6ec;">
+      <span class="material-symbols-outlined filled text-4xl" style="color:#002155;">check_circle</span>
+    </div>
+  </div>
+  <h1 style="font-family:Manrope;font-size:36px;font-weight:800;color:#ffffff;margin-bottom:8px;">Booking Confirmed!</h1>
+  <p style="color:rgba(255,255,255,0.7);font-size:16px;margin-bottom:16px;">Your trip is locked in — get ready for an amazing stay</p>
+  <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);">
+    <span class="material-symbols-outlined filled" style="font-size:18px;color:#7ef6ec;">confirmation_number</span>
+    <span style="color:#ffffff;font-size:14px;font-weight:600;">Booking Ref: <span style="color:#7ef6ec;">RD-2026-58341</span></span>
+  </div>
+  <p class="mt-4 text-sm" style="color:rgba(255,255,255,0.5);">Confirmation sent to <span style="color:rgba(255,255,255,0.8);">poom@roomdee.co.th</span></p>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-5xl mx-auto px-6 py-8">
+  <div class="grid gap-6" style="grid-template-columns:2fr 1fr;">
+
+    <!-- Left Column -->
+    <div class="space-y-6">
+
+      <!-- Property Card -->
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <h2 style="font-family:Manrope;font-size:18px;font-weight:700;color:#1a1b20;margin-bottom:16px;">Your Stay</h2>
+        <div class="flex gap-4">
+          <div class="w-32 h-32 rounded-2xl flex-shrink-0" style="background:linear-gradient(135deg,#002155,#003580,#004d47);"></div>
+          <div class="flex-1">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <h3 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;">Sukhumvit Modern Studio — BTS Nana</h3>
+                <p class="text-sm" style="color:#434651;">Condo · 1 Bedroom · Sukhumvit, Bangkok</p>
+              </div>
+              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full flex-shrink-0 ml-3" style="background:#fef3d9;">
+                <span class="material-symbols-outlined filled" style="font-size:14px;color:#fe9400;">workspace_premium</span>
+                <span style="font-size:11px;font-weight:600;color:#8c5000;">Superhost</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 mb-4">
+              <span class="material-symbols-outlined filled" style="font-size:16px;color:#fe9400;">star</span>
+              <span class="text-sm font-semibold" style="color:#1a1b20;">4.9</span>
+              <span class="text-sm" style="color:#747782;">(128 reviews)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-2xl" style="background:#f4f3fa;">
+                <p class="text-xs font-semibold mb-0.5" style="color:#747782;">CHECK-IN</p>
+                <p class="text-sm font-bold" style="color:#1a1b20;">Wed, 15 Apr 2026</p>
+                <p class="text-xs" style="color:#434651;">From 14:00</p>
+              </div>
+              <div class="p-3 rounded-2xl" style="background:#f4f3fa;">
+                <p class="text-xs font-semibold mb-0.5" style="color:#747782;">CHECK-OUT</p>
+                <p class="text-sm font-bold" style="color:#1a1b20;">Sat, 18 Apr 2026</p>
+                <p class="text-xs" style="color:#434651;">Before 12:00</p>
+              </div>
+              <div class="p-3 rounded-2xl" style="background:#f4f3fa;">
+                <p class="text-xs font-semibold mb-0.5" style="color:#747782;">DURATION</p>
+                <p class="text-sm font-bold" style="color:#1a1b20;">3 Nights</p>
+              </div>
+              <div class="p-3 rounded-2xl" style="background:#f4f3fa;">
+                <p class="text-xs font-semibold mb-0.5" style="color:#747782;">GUESTS</p>
+                <p class="text-sm font-bold" style="color:#1a1b20;">2 Adults</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 pt-4" style="border-top:1px solid #e8e7ee;">
+          <p class="text-xs font-semibold mb-2" style="color:#747782;">ADD-ONS INCLUDED</p>
+          <div class="flex gap-2">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold" style="background:#eef1fb;color:#002155;">
+              <span class="material-symbols-outlined filled" style="font-size:14px;">redeem</span>
+              Welcome Package
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What's Next -->
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <h2 style="font-family:Manrope;font-size:18px;font-weight:700;color:#1a1b20;margin-bottom:16px;">What's Next</h2>
+        <div class="space-y-4">
+          <div class="flex items-start gap-4 p-4 rounded-2xl" style="background:#f4f3fa;">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eef1fb;border:2px solid #002155;">
+              <span style="font-family:Manrope;font-size:14px;font-weight:800;color:#002155;">1</span>
+            </div>
+            <div>
+              <p class="font-semibold text-sm mb-1" style="color:#1a1b20;">Host will confirm within 24 hours</p>
+              <p class="text-xs" style="color:#434651;line-height:1.5;">You'll get a notification as soon as they confirm.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 p-4 rounded-2xl" style="background:#f4f3fa;">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eef1fb;border:2px solid rgba(0,33,85,0.3);">
+              <span style="font-family:Manrope;font-size:14px;font-weight:800;color:#002155;">2</span>
+            </div>
+            <div>
+              <p class="font-semibold text-sm mb-1" style="color:#1a1b20;">Check-in instructions will be sent</p>
+              <p class="text-xs" style="color:#434651;line-height:1.5;">3 days before arrival, you'll receive check-in details and key codes.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 p-4 rounded-2xl" style="background:#f4f3fa;">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eef1fb;border:2px solid rgba(0,33,85,0.3);">
+              <span style="font-family:Manrope;font-size:14px;font-weight:800;color:#002155;">3</span>
+            </div>
+            <div>
+              <p class="font-semibold text-sm mb-1" style="color:#1a1b20;">Enjoy your stay &amp; leave a review</p>
+              <p class="text-xs" style="color:#434651;line-height:1.5;">After check-out, share your experience to help future guests.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Host Contact -->
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <h2 style="font-family:Manrope;font-size:18px;font-weight:700;color:#1a1b20;margin-bottom:16px;">Your Host</h2>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-xl" style="background:linear-gradient(135deg,#002155,#003580);color:#fff;">KN</div>
+            <div>
+              <p class="font-semibold" style="color:#1a1b20;">Khun Nat</p>
+              <div class="flex items-center gap-1">
+                <span class="material-symbols-outlined filled" style="font-size:14px;color:#fe9400;">star</span>
+                <span class="text-sm font-semibold" style="color:#1a1b20;">4.98</span>
+                <span class="text-sm" style="color:#747782;">· 203 reviews</span>
+              </div>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="material-symbols-outlined filled" style="font-size:14px;color:#1a7f37;">verified</span>
+                <span class="text-xs font-medium" style="color:#1a7f37;">Identity Verified</span>
+              </div>
+            </div>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-semibold text-sm border" style="border-color:#002155;color:#002155;">
+            <span class="material-symbols-outlined" style="font-size:18px;">chat</span>
+            Message Host
+          </button>
+        </div>
+      </div>
+
+      <!-- Add to Calendar -->
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <h2 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:12px;">Add to Calendar</h2>
+        <div class="flex gap-3">
+          <button class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-semibold border" style="border-color:#c4c6d3;color:#1a1b20;">
+            <span style="color:#4285F4;font-size:16px;font-weight:700;">G</span>Google Calendar
+          </button>
+          <button class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-semibold border" style="border-color:#c4c6d3;color:#1a1b20;">
+            <span class="material-symbols-outlined filled" style="font-size:18px;color:#555;">event</span>Apple Calendar
+          </button>
+          <button class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-semibold border" style="border-color:#c4c6d3;color:#1a1b20;">
+            <span class="material-symbols-outlined" style="font-size:18px;color:#0078d4;">calendar_today</span>Outlook
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="space-y-5">
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <h2 style="font-family:Manrope;font-size:16px;font-weight:700;color:#1a1b20;margin-bottom:16px;">Payment Summary</h2>
+        <div class="flex items-center gap-2 px-4 py-3 rounded-2xl mb-4" style="background:#edfffe;border:1px solid #7ef6ec;">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#002155;">qr_code_2</span>
+          <div>
+            <p class="text-xs font-semibold" style="color:#002155;">PAID VIA PROMPTPAY</p>
+            <p class="text-xs" style="color:#434651;">Confirmed · 16 Apr 2026</p>
+          </div>
+          <span class="material-symbols-outlined filled ml-auto" style="font-size:18px;color:#1a7f37;">check_circle</span>
+        </div>
+        <div class="space-y-2.5 text-sm">
+          <div class="flex justify-between"><span style="color:#434651;">฿2,800 × 3 nights</span><span style="color:#1a1b20;font-weight:500;">฿8,400</span></div>
+          <div class="flex justify-between"><span style="color:#434651;">Welcome Package</span><span style="color:#1a1b20;font-weight:500;">฿350</span></div>
+          <div class="flex justify-between"><span style="color:#434651;">Cleaning fee</span><span style="color:#1a1b20;font-weight:500;">฿875</span></div>
+          <div class="flex justify-between"><span style="color:#434651;">Service fee</span><span style="color:#1a1b20;font-weight:500;">฿612</span></div>
+          <div class="flex justify-between pt-3 mt-1" style="border-top:1px solid #e8e7ee;">
+            <span style="font-family:Manrope;font-size:15px;font-weight:700;color:#1a1b20;">Total Paid</span>
+            <span style="font-family:Manrope;font-size:18px;font-weight:800;color:#002155;">฿10,237</span>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-3xl p-6 shadow-elevation-2" style="background:#ffffff;">
+        <div class="space-y-3">
+          <button class="w-full py-3 rounded-2xl font-semibold text-sm" style="background:#fe9400;color:#fff;">View Booking Details</button>
+          <button class="w-full py-3 rounded-2xl font-semibold text-sm border" style="border-color:#002155;color:#002155;">Download Receipt</button>
+          <button class="w-full py-3 rounded-2xl font-semibold text-sm" style="background:#f4f3fa;color:#434651;">Explore More Properties</button>
+        </div>
+      </div>
+      <div class="rounded-3xl p-5" style="background:#fff7ed;border:1px solid #fed7aa;">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined filled" style="font-size:20px;color:#fe9400;flex-shrink:0;margin-top:1px;">policy</span>
+          <div>
+            <p class="text-sm font-semibold mb-1" style="color:#7c2d12;">Cancellation Policy</p>
+            <p class="text-xs" style="color:#9a3412;line-height:1.5;">Free cancellation until <strong>12 Apr 2026</strong>. 50% refund after. No refund within 48h of check-in.</p>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-3xl p-5" style="background:#eef1fb;">
+        <p class="text-sm font-semibold mb-2" style="color:#002155;">Need help?</p>
+        <p class="text-xs mb-3" style="color:#434651;line-height:1.5;">Our support team is available 24/7.</p>
+        <button class="flex items-center gap-1.5 text-sm font-semibold" style="color:#002155;">
+          <span class="material-symbols-outlined" style="font-size:16px;">support_agent</span>Contact Support
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
