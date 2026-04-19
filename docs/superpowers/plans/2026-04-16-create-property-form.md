@@ -3118,6 +3118,26 @@ git push origin feat/create-property
 
 ---
 
+## Post-Implementation Fixes
+
+### Fix: `pnpm db:seed` — URL construction from individual env vars
+
+**Problem:** `seed.ts` originally read `process.env.DATABASE_URL` after `dotenv.config()`, but `.env.local` stores individual parts (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`) — not a combined `DATABASE_URL` key. The combined URL is only assembled in `src/config/env.server.ts` at runtime.
+
+**Fix applied to `src/shared/db/seed.ts`:**
+
+```ts
+config({ path: ".env.local" });
+const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
+if (!DB_HOST || !DB_USER || !DB_PASSWORD || !DB_NAME)
+  throw new Error("Missing DB env vars (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME) in .env.local");
+const DATABASE_URL = `postgresql://${DB_USER}:${encodeURIComponent(DB_PASSWORD)}@${DB_HOST}:${DB_PORT ?? 5432}/${DB_NAME}`;
+```
+
+**Also fixed:** `package.json` `db:seed` script changed from `npx tsx` → `pnpm dlx tsx` (npx not available in pnpm workspaces).
+
+---
+
 ## Acceptance Criteria Checklist
 
 - [x] Property created with correct `host_id` (from `host_profiles.id`, not `user.id`)
