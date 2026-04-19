@@ -3136,6 +3136,44 @@ const DATABASE_URL = `postgresql://${DB_USER}:${encodeURIComponent(DB_PASSWORD)}
 
 **Also fixed:** `package.json` `db:seed` script changed from `npx tsx` → `pnpm dlx tsx` (npx not available in pnpm workspaces).
 
+### Fix: `0001_custom_constraints.sql` — PostGIS `location` column was never applied
+
+**Problem:** `createPropertyDraft` runs `UPDATE properties SET location = ST_SetSRID(...)` but the `location GEOGRAPHY(POINT, 4326)` column did not exist in the database. The file `src/shared/db/migrations/0001_custom_constraints.sql` was created manually and is **not** in the Drizzle journal (`meta/_journal.json`) — so `pnpm db:migrate` never executed it.
+
+**Symptom:** `PostgresError: column "location" of relation "properties" does not exist` on every `createPropertyDraft` call.
+
+**Fix:** Applied the migration manually using a one-off `tsx` script (now deleted) that called `sql.unsafe(stmt)` for each statement. Key statement applied:
+
+```sql
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS location GEOGRAPHY(POINT, 4326);
+CREATE INDEX IF NOT EXISTS idx_properties_location ON properties USING GIST (location);
+```
+
+**Action for future environments (staging/prod):** Run `0001_custom_constraints.sql` statements directly via `psql` or Supabase SQL Editor before deploying — this file is not auto-applied by `pnpm db:migrate`.
+
+---
+
+### Fix: Supabase Storage RLS — `property-photos` bucket needs upload policy
+
+**Problem:** `getPropertyPhotoSignedUrl` calls `supabase.storage.from("property-photos").createSignedUploadUrl(...)` but gets `StorageApiError: new row violates row-level security policy (403)`. Supabase Storage has RLS enabled by default with no allow policies — so all INSERT operations are rejected even with a valid signed URL.
+
+**Fix:** Add this RLS policy in Supabase Dashboard → Storage → `property-photos` → Policies:
+
+```sql
+CREATE POLICY "Authenticated users can upload own photos"
+ON storage.objects
+FOR INSERT
+TO authenticated
+WITH CHECK (
+  bucket_id = 'property-photos'
+  AND (storage.foldername(name))[1] = auth.uid()::text
+);
+```
+
+> `foldername(name)[1]` = first path segment = `{userId}` (storage path is `property-photos/{userId}/{propertyId}/file.jpg`). This prevents any user from writing into another user's folder (IDOR).
+
+**This is infra config — not a code change.** Must be applied manually in each Supabase project (dev/staging/prod).
+
 ---
 
 ## Acceptance Criteria Checklist
