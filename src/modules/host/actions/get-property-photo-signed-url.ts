@@ -9,15 +9,14 @@ import { hostProfiles } from "@/shared/db/schema/user";
 import { createClient } from "@/shared/lib/supabase/server";
 import { logger } from "@/shared/lib/logger";
 import { rateLimit } from "@/shared/middleware/rate-limit";
+import { photoSignedUrlSchema } from "@/modules/host/validators/property";
 
-const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
-type AllowedMime = (typeof ALLOWED_MIMES)[number];
+type AllowedMime = "image/jpeg" | "image/png" | "image/webp";
 const MIME_EXT: Record<AllowedMime, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
-const MAX_SIZE = 10 * 1024 * 1024;
 const MAX_PHOTOS = 20;
 
 // UUID validation — prevents path traversal or malformed IDs reaching DB or storage path
@@ -48,14 +47,12 @@ export async function getPropertyPhotoSignedUrl(
   const { success: notLimited } = await rateLimit(user.id, "upload");
   if (!notLimited) return { success: false, error: "RATE_LIMITED" };
 
-  // 2. Validate MIME
-  if (!ALLOWED_MIMES.includes(mimeType as AllowedMime))
-    return { success: false, error: "INVALID_MIME_TYPE" };
+  // 2. Validate MIME + size via schema (single source of truth — replaces fragmented manual checks)
+  const parsed = photoSignedUrlSchema.safeParse({ propertyId, mimeType, fileSizeBytes });
+  if (!parsed.success) return { success: false, error: "INVALID_INPUT" };
+  const validInput = parsed.data;
 
-  // 3. Validate size (client-reported — defence-in-depth; bucket limit enforces server-side)
-  if (fileSizeBytes > MAX_SIZE) return { success: false, error: "FILE_TOO_LARGE" };
-
-  // 4. Verify property belongs to this host (IDOR prevention)
+  // 3. Verify property belongs to this host (IDOR prevention)
   const owned = await db
     .select({ propertyId: properties.id })
     .from(properties)
@@ -63,7 +60,7 @@ export async function getPropertyPhotoSignedUrl(
       hostProfiles,
       and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
     )
-    .where(eq(properties.id, propertyId));
+    .where(eq(properties.id, validInput.propertyId));
 
   if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
 
@@ -71,15 +68,15 @@ export async function getPropertyPhotoSignedUrl(
   const [countRow] = await db
     .select({ count: count() })
     .from(propertyPhotos)
-    .where(eq(propertyPhotos.propertyId, propertyId));
+    .where(eq(propertyPhotos.propertyId, validInput.propertyId));
 
   // Number() cast: Drizzle count() on PostgreSQL bigint may return string in some driver versions
   if (Number(countRow?.count ?? 0) >= MAX_PHOTOS)
     return { success: false, error: "MAX_PHOTOS_REACHED" };
 
   // 6. Generate server-side filename (never use client filename — prevents path traversal)
-  const ext = MIME_EXT[mimeType as AllowedMime];
-  const storagePath = `property-photos/${user.id}/${propertyId}/${randomUUID()}.${ext}`;
+  const ext = MIME_EXT[validInput.mimeType];
+  const storagePath = `property-photos/${user.id}/${validInput.propertyId}/${randomUUID()}.${ext}`;
 
   // 7. Create signed upload URL (1hr TTL)
   // createSignedUploadUrl only accepts { upsert } — TTL is set at bucket level in Supabase Dashboard

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/shared/db", () => ({
-  db: { select: vi.fn(), insert: vi.fn() },
+  db: { select: vi.fn(), insert: vi.fn(), delete: vi.fn() },
 }));
 vi.mock("@/shared/lib/supabase/server", () => ({
   createClient: vi.fn(),
@@ -19,6 +19,7 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { rateLimit } from "@/shared/middleware/rate-limit";
 import { getPropertyPhotoSignedUrl } from "../actions/get-property-photo-signed-url";
 import { savePropertyPhoto } from "../actions/save-property-photo";
+import { deletePropertyPhoto } from "../actions/delete-property-photo";
 
 const PROPERTY_ID = "550e8400-e29b-41d4-a716-446655440000";
 const USER_ID = "660e8400-e29b-41d4-a716-446655440000";
@@ -52,6 +53,46 @@ function mockOwnership(found = true) {
   } as any);
 }
 
+// ─── helpers for deletePropertyPhoto tests ───────────────────────────────────
+
+let removeMock: ReturnType<typeof vi.fn>;
+
+function mockAuthForDelete(userId: string | null = USER_ID) {
+  removeMock = vi.fn();
+  vi.mocked(createClient).mockResolvedValue({
+    auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: userId ? { id: userId } : null },
+        error: userId ? null : new Error("no session"),
+      }),
+    },
+    storage: {
+      from: vi.fn().mockReturnValue({ remove: removeMock }),
+    },
+  } as any);
+}
+
+// deletePropertyPhoto SELECT uses TWO innerJoins (propertyPhotos → properties → hostProfiles)
+function mockPhotoOwnership(storagePath: string, found = true) {
+  vi.mocked(db.select).mockReturnValue({
+    from: vi.fn().mockReturnValue({
+      innerJoin: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue(found ? [{ storagePath }] : []),
+        }),
+      }),
+    }),
+  } as any);
+}
+
+function mockStorageRemoveSuccess() {
+  removeMock.mockResolvedValue({ error: null });
+}
+
+function mockStorageRemoveError(message: string) {
+  removeMock.mockResolvedValue({ error: new Error(message) });
+}
+
 describe("getPropertyPhotoSignedUrl", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -73,18 +114,18 @@ describe("getPropertyPhotoSignedUrl", () => {
     expect(result).toEqual({ success: false, error: "RATE_LIMITED" });
   });
 
-  it("returns INVALID_MIME_TYPE for disallowed MIME", async () => {
+  it("returns INVALID_INPUT for disallowed MIME", async () => {
     mockAuth();
     vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
     const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/gif", 1000);
-    expect(result).toEqual({ success: false, error: "INVALID_MIME_TYPE" });
+    expect(result).toEqual({ success: false, error: "INVALID_INPUT" });
   });
 
-  it("returns FILE_TOO_LARGE when size exceeds 10MB", async () => {
+  it("returns INVALID_INPUT when size exceeds 10MB", async () => {
     mockAuth();
     vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
     const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/jpeg", 11 * 1024 * 1024);
-    expect(result).toEqual({ success: false, error: "FILE_TOO_LARGE" });
+    expect(result).toEqual({ success: false, error: "INVALID_INPUT" });
   });
 
   it("returns PROPERTY_NOT_FOUND when property does not belong to host", async () => {
@@ -177,15 +218,88 @@ describe("savePropertyPhoto", () => {
     expect(result).toEqual({ success: false, error: "INVALID_STORAGE_PATH" });
   });
 
-  it("returns success and inserts photo on valid input", async () => {
+  it("returns success with photoId on valid input", async () => {
     mockAuth();
     mockOwnership(true);
     vi.mocked(db.insert).mockReturnValue({
-      values: vi.fn().mockResolvedValue([]),
+      values: vi.fn().mockReturnValue({
+        returning: vi.fn().mockResolvedValue([{ photoId: "photo-db-uuid-123" }]),
+      }),
     } as any);
 
     const result = await savePropertyPhoto(VALID_INPUT);
-    expect(result).toEqual({ success: true });
+    expect(result).toEqual({ success: true, photoId: "photo-db-uuid-123" });
     expect(db.insert).toHaveBeenCalledOnce();
+  });
+
+  it("returns DB_INSERT_FAILED when DB insert throws", async () => {
+    mockAuth();
+    mockOwnership(true);
+    vi.mocked(db.insert).mockReturnValue({
+      values: vi.fn().mockReturnValue({
+        returning: vi.fn().mockRejectedValue(new Error("DB timeout")),
+      }),
+    } as any);
+
+    const result = await savePropertyPhoto(VALID_INPUT);
+    expect(result).toEqual({ success: false, error: "DB_INSERT_FAILED" });
+  });
+});
+
+describe("deletePropertyPhoto", () => {
+  const PHOTO_ID = "550e8400-e29b-41d4-a716-446655440001";
+  const STORAGE_PATH = `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`;
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it("returns INVALID_PHOTO_ID for non-UUID input", async () => {
+    const result = await deletePropertyPhoto("not-a-uuid");
+    expect(result).toEqual({ success: false, error: "INVALID_PHOTO_ID" });
+  });
+
+  it("returns UNAUTHORIZED when not logged in", async () => {
+    mockAuthForDelete(null);
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "UNAUTHORIZED" });
+  });
+
+  it("returns NOT_FOUND for another user's photo (IDOR prevention)", async () => {
+    mockAuthForDelete();
+    mockPhotoOwnership(STORAGE_PATH, false);
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "NOT_FOUND" });
+    expect(removeMock).not.toHaveBeenCalled();
+  });
+
+  it("returns STORAGE_DELETE_FAILED when Storage.remove errors", async () => {
+    mockAuthForDelete();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveError("RLS violation");
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "STORAGE_DELETE_FAILED" });
+    expect(vi.mocked(db.delete)).not.toHaveBeenCalled();
+  });
+
+  it("returns DB_DELETE_FAILED when db.delete throws after Storage succeeds", async () => {
+    mockAuthForDelete();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveSuccess();
+    vi.mocked(db.delete).mockReturnValue({
+      where: vi.fn().mockRejectedValue(new Error("DB timeout")),
+    } as any);
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "DB_DELETE_FAILED" });
+  });
+
+  it("returns success and calls both Storage.remove and db.delete", async () => {
+    mockAuthForDelete();
+    mockPhotoOwnership(STORAGE_PATH);
+    mockStorageRemoveSuccess();
+    vi.mocked(db.delete).mockReturnValue({
+      where: vi.fn().mockResolvedValue(undefined),
+    } as any);
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: true });
+    expect(removeMock).toHaveBeenCalledWith([STORAGE_PATH]);
   });
 });
