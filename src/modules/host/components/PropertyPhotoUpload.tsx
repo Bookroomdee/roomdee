@@ -108,26 +108,20 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
   async function handleFilesSelected(files: FileList | null) {
     if (!files) return;
     const allFiles = Array.from(files);
-    let photosToUpload: UploadedPhoto[] = [];
+    const remaining = MAX_PHOTOS - photos.length;
+    const newFiles = allFiles.slice(0, remaining);
+    if (newFiles.length === 0) return;
 
-    // Compute sortOrder inside functional updater to read latest state, not stale prop
-    onPhotosChange((prev) => {
-      const remaining = MAX_PHOTOS - prev.length;
-      const newFiles = allFiles.slice(0, remaining);
-      if (newFiles.length === 0) return prev;
-      photosToUpload = newFiles.map((file, i) => ({
-        id: crypto.randomUUID(),
-        file,
-        preview: URL.createObjectURL(file),
-        status: "pending" as const,
-        sortOrder: prev.length + i,
-      }));
-      return [...prev, ...photosToUpload];
-    });
+    const newPhotos: UploadedPhoto[] = newFiles.map((file, i) => ({
+      id: crypto.randomUUID(),
+      file,
+      preview: URL.createObjectURL(file),
+      status: "pending" as const,
+      sortOrder: photos.length + i,
+    }));
 
-    if (photosToUpload.length > 0) {
-      await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
-    }
+    onPhotosChange((prev) => [...prev, ...newPhotos]);
+    await Promise.allSettled(newPhotos.map((p) => uploadSinglePhoto({ ...p })));
   }
 
   function removePhoto(id: string) {

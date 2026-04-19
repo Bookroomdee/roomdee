@@ -3174,6 +3174,54 @@ WITH CHECK (
 
 **This is infra config — not a code change.** Must be applied manually in each Supabase project (dev/staging/prod).
 
+**Status:** Policy added in Supabase Dashboard but still returning 403 — under investigation (see next fix).
+
+---
+
+### Fix: `PropertyPhotoUpload` — photos stuck in `pending`, upload never triggered
+
+**Problem:** In `handleFilesSelected`, `photosToUpload` was set inside a React functional state updater:
+
+```tsx
+let photosToUpload: UploadedPhoto[] = [];
+onPhotosChange((prev) => {
+  photosToUpload = newFiles.map(...); // set inside updater
+  return [...prev, ...photosToUpload];
+});
+if (photosToUpload.length > 0) { // runs BEFORE updater executes in React 19
+  await Promise.allSettled(...);
+}
+```
+
+In React 19 concurrent mode, the updater function is not called synchronously when `setState` is invoked — it's deferred. So `photosToUpload` was still `[]` when the `if` check ran → `uploadSinglePhoto` was never called → all photos stayed in `"pending"` status forever → Next button stayed disabled.
+
+**Symptom:** Photos appear in the grid with no spinner/checkmark/error overlay; Next button always disabled.
+
+**Fix applied to `src/modules/host/components/PropertyPhotoUpload.tsx`:**
+
+```tsx
+async function handleFilesSelected(files: FileList | null) {
+  if (!files) return;
+  const allFiles = Array.from(files);
+  const remaining = MAX_PHOTOS - photos.length;
+  const newFiles = allFiles.slice(0, remaining);
+  if (newFiles.length === 0) return;
+
+  const newPhotos: UploadedPhoto[] = newFiles.map((file, i) => ({
+    id: crypto.randomUUID(),
+    file,
+    preview: URL.createObjectURL(file),
+    status: "pending" as const,
+    sortOrder: photos.length + i,
+  }));
+
+  onPhotosChange((prev) => [...prev, ...newPhotos]);
+  await Promise.allSettled(newPhotos.map((p) => uploadSinglePhoto({ ...p })));
+}
+```
+
+Build `newPhotos` synchronously before calling `setState`, so it's immediately available for `uploadSinglePhoto`.
+
 ---
 
 ## Acceptance Criteria Checklist
