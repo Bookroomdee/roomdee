@@ -12,28 +12,33 @@ export type AmenityWithTranslation = {
 };
 
 export async function getAmenities(locale: Locale): Promise<AmenityWithTranslation[]> {
-  const rows = await db
-    .select({
-      id: amenities.id,
-      slug: amenities.slug,
-      icon: amenities.icon,
-      name: amenityTranslations.name,
-    })
-    .from(amenities)
-    .innerJoin(
-      amenityTranslations,
-      and(eq(amenityTranslations.amenityId, amenities.id), eq(amenityTranslations.locale, locale))
-    )
-    .orderBy(amenities.slug);
+  try {
+    const rows = await db
+      .select({
+        id: amenities.id,
+        slug: amenities.slug,
+        icon: amenities.icon,
+        name: amenityTranslations.name,
+      })
+      .from(amenities)
+      .innerJoin(
+        amenityTranslations,
+        and(eq(amenityTranslations.amenityId, amenities.id), eq(amenityTranslations.locale, locale))
+      )
+      .orderBy(amenities.slug);
 
-  // Warn when innerJoin drops amenities that lack a translation for this locale — fix at seed time
-  const [total] = await db.select({ count: countFn() }).from(amenities);
-  if (rows.length < Number(total?.count ?? 0)) {
-    logger.warn(
-      { locale, returned: rows.length, total: Number(total?.count ?? 0) },
-      "getAmenities: some amenities have no translation for this locale — check seed data"
-    );
+    // Warn when innerJoin drops amenities that lack a translation for this locale — fix at seed time
+    const [total] = await db.select({ count: countFn() }).from(amenities);
+    if (rows.length < Number(total?.count ?? 0)) {
+      logger.warn(
+        { locale, returned: rows.length, total: Number(total?.count ?? 0) },
+        "getAmenities: some amenities have no translation for this locale — check seed data"
+      );
+    }
+
+    return rows;
+  } catch (err) {
+    logger.error({ err, locale }, "getAmenities: DB query failed");
+    return [];
   }
-
-  return rows;
 }
