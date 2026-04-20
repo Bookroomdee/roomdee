@@ -4,8 +4,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/shared/lib/i18n/routing";
 import { createClient } from "@/shared/lib/supabase/server";
-import { getHostProperties } from "@/modules/host/queries/get-host-properties";
-import { PropertyCard } from "@/modules/host/components/PropertyCard";
+import { getHostProperties, PropertyCard } from "@/modules/host";
 import { LOCALES } from "@/shared/types";
 
 type PageProps = {
