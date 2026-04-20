@@ -157,6 +157,21 @@ describe("getPropertyPhotoSignedUrl", () => {
     expect(result).toEqual({ success: false, error: "PROPERTY_NOT_FOUND" });
   });
 
+  it("returns DB_ERROR when ownership check throws", async () => {
+    mockAuth();
+    vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          where: vi.fn().mockRejectedValue(new Error("DB timeout")),
+        }),
+      }),
+    } as any);
+
+    const result = await getPropertyPhotoSignedUrl(PROPERTY_ID, "image/jpeg", 1000);
+    expect(result).toEqual({ success: false, error: "DB_ERROR" });
+  });
+
   it("returns MAX_PHOTOS_REACHED when photo count is at cap", async () => {
     mockAuth();
     vi.mocked(rateLimit).mockResolvedValue({ success: true } as any);
@@ -253,7 +268,6 @@ describe("savePropertyPhoto", () => {
   const VALID_INPUT = {
     propertyId: PROPERTY_ID,
     storagePath: VALID_STORAGE_PATH,
-    url: "https://example.com/photo.jpg",
     sortOrder: 0,
   };
 
@@ -268,7 +282,6 @@ describe("savePropertyPhoto", () => {
     const result = await savePropertyPhoto({
       propertyId: "bad",
       storagePath: "",
-      url: "not-url",
       sortOrder: -1,
     });
     expect(result).toEqual({ success: false, error: "INVALID_INPUT" });
@@ -316,6 +329,19 @@ describe("savePropertyPhoto", () => {
 
     const result = await savePropertyPhoto(VALID_INPUT);
     expect(result).toEqual({ success: false, error: "DB_INSERT_FAILED" });
+  });
+
+  it("returns INSERT_FAILED when db.insert returns empty array", async () => {
+    mockAuth();
+    mockOwnership(true);
+    vi.mocked(db.insert).mockReturnValue({
+      values: vi.fn().mockReturnValue({
+        returning: vi.fn().mockResolvedValue([]), // empty array → no row inserted
+      }),
+    } as any);
+
+    const result = await savePropertyPhoto(VALID_INPUT);
+    expect(result).toEqual({ success: false, error: "INSERT_FAILED" });
   });
 });
 
@@ -410,6 +436,30 @@ describe("getPropertyPhotos", () => {
     } as any);
     const result = await getPropertyPhotos(PROPERTY_ID);
     expect(result).toEqual({ success: false, error: "NOT_FOUND" });
+  });
+
+  it("returns DB_ERROR when photos fetch throws after ownership succeeds", async () => {
+    mockAuthForGetPhotos();
+    vi.mocked(db.select)
+      // First call: ownership check succeeds
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      // Second call: photos fetch throws
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockRejectedValue(new Error("DB timeout")),
+          }),
+        }),
+      } as any);
+
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toEqual({ success: false, error: "DB_ERROR" });
   });
 
   it("returns empty photos array when property has no photos", async () => {

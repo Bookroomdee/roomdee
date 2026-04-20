@@ -81,4 +81,18 @@ describe("getAmenities", () => {
     expect(result).toEqual([]);
     expect(logger.warn).toHaveBeenCalledOnce();
   });
+
+  it("returns empty array and logs error when DB query throws", async () => {
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          orderBy: vi.fn().mockRejectedValue(new Error("DB timeout")),
+        }),
+      }),
+    } as any);
+
+    const result = await getAmenities("en");
+    expect(result).toEqual([]);
+    expect(logger.error).toHaveBeenCalledOnce();
+  });
 });

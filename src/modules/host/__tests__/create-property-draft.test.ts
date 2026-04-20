@@ -94,6 +94,43 @@ describe("createPropertyDraft", () => {
     expect(result).toMatchObject({ success: false });
   });
 
+  it("returns HOST_PROFILE_NOT_FOUND when user has no host profile", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
+    } as any);
+    // getHostProfileOrThrow uses db.select — empty result triggers throw
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([]),
+      }),
+    } as any);
+
+    const result = await createPropertyDraft(VALID_INPUT);
+    expect(result).toMatchObject({
+      success: false,
+      fieldErrors: { _root: ["HOST_PROFILE_NOT_FOUND"] },
+    });
+  });
+
+  it("returns DRAFT_FAILED when db.transaction throws", async () => {
+    vi.mocked(createClient).mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
+    } as any);
+    // getHostProfileOrThrow succeeds
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ id: "host-1" }]),
+      }),
+    } as any);
+    vi.mocked(db.transaction).mockRejectedValue(new Error("DB timeout"));
+
+    const result = await createPropertyDraft(VALID_INPUT);
+    expect(result).toMatchObject({
+      success: false,
+      fieldErrors: { _root: ["DRAFT_FAILED"] },
+    });
+  });
+
   it("returns error when amenity IDs do not exist in DB", async () => {
     vi.mocked(createClient).mockResolvedValue({
       auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } }, error: null }) },
