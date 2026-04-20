@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
 import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
@@ -35,6 +35,13 @@ const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/webp"];
 export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Props) {
   const t = useTranslations("host.createProperty");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [droppedWarning, setDroppedWarning] = useState(false);
+
+  useEffect(() => {
+    if (!droppedWarning) return;
+    const id = setTimeout(() => setDroppedWarning(false), 4000);
+    return () => clearTimeout(id);
+  }, [droppedWarning]);
 
   // Functional update pattern: each parallel upload reads the *latest* photos state,
   // not the snapshot captured at the time uploadSinglePhoto was called
@@ -50,11 +57,11 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
     updatePhoto(photo.id, { status: "uploading" });
     try {
       if (!ALLOWED_MIMES.includes(photo.file.type)) {
-        updatePhoto(photo.id, { status: "error", error: "Invalid file type" });
+        updatePhoto(photo.id, { status: "error", error: t("errors.invalidFileType") });
         return;
       }
       if (photo.file.size > 10 * 1024 * 1024) {
-        updatePhoto(photo.id, { status: "error", error: "File too large (max 10MB)" });
+        updatePhoto(photo.id, { status: "error", error: t("errors.fileTooLarge") });
         return;
       }
 
@@ -83,7 +90,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         headers: { "Content-Type": compressed.type },
       });
       if (!uploadRes.ok) {
-        updatePhoto(photo.id, { status: "error", error: "Upload failed" });
+        updatePhoto(photo.id, { status: "error", error: t("errors.uploadFailed") });
         return;
       }
 
@@ -97,7 +104,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         sortOrder: photo.sortOrder,
       });
       if (!saveResult.success) {
-        updatePhoto(photo.id, { status: "error", error: "Failed to save photo" });
+        updatePhoto(photo.id, { status: "error", error: t("errors.uploadFailed") });
         return;
       }
 
@@ -111,27 +118,44 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
       );
     } catch (err) {
       console.error("[PropertyPhotoUpload] uploadSinglePhoto failed", err);
-      updatePhoto(photo.id, { status: "error", error: "Unexpected error" });
+      updatePhoto(photo.id, { status: "error", error: t("errors.generic") });
     }
   }
 
   async function handleFilesSelected(files: FileList | null) {
     if (!files) return;
     const allFiles = Array.from(files);
-    const remaining = MAX_PHOTOS - photos.length;
-    const newFiles = allFiles.slice(0, remaining);
-    if (newFiles.length === 0) return;
 
-    const newPhotos: UploadedPhoto[] = newFiles.map((file, i) => ({
+    // Pre-generate IDs and blob URLs before the updater — these don't depend on state
+    const candidates = allFiles.map((file) => ({
       id: crypto.randomUUID(),
       file,
       preview: URL.createObjectURL(file),
-      status: "pending" as const,
-      sortOrder: photos.length + i,
     }));
 
-    onPhotosChange((prev) => [...prev, ...newPhotos]);
-    await Promise.allSettled(newPhotos.map((p) => uploadSinglePhoto({ ...p })));
+    let photosToUpload: UploadedPhoto[] = [];
+
+    onPhotosChange((prev) => {
+      const remaining = MAX_PHOTOS - prev.length;
+      if (remaining <= 0) {
+        // All dropped — will notify below
+        return prev;
+      }
+      const accepted = candidates.slice(0, remaining);
+      const dropped = candidates.length - accepted.length;
+      if (dropped > 0) setDroppedWarning(true);
+      photosToUpload = accepted.map((c, i) => ({
+        ...c,
+        status: "pending" as const,
+        sortOrder: prev.length + i, // uses latest prev.length, not stale snapshot
+      }));
+      return [...prev, ...photosToUpload];
+    });
+
+    // Notify if all files were dropped (remaining was 0 before updater ran)
+    if (photosToUpload.length === 0 && candidates.length > 0) setDroppedWarning(true);
+
+    await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
   }
 
   function removePhoto(id: string) {
@@ -166,6 +190,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
 
   return (
     <div className="space-y-4">
+      {droppedWarning && <p className="text-sm text-amber-600">{t("photos.maxPhotos")}</p>}
       <div
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => e.preventDefault()}

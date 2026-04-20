@@ -117,7 +117,7 @@ export function PhotoStep({
           className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-8 text-center hover:border-blue-400"
         >
           <p className="text-sm text-gray-500">{t("photos.dragHint")}</p>
-          <p className="text-xs text-gray-400 mt-1">{t("photos.preparing")}</p>
+          <p className="text-xs text-gray-400 mt-1">{t("photos.hint")}</p>
         </div>
       ) : (
         <PropertyPhotoUpload

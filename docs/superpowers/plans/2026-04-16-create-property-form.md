@@ -4267,3 +4267,354 @@ useEffect(() => {
 - Commit 5: `fix(host): remove dead mock + add missing tests (NEW-B1..B3)`
 
 **Final verification (2026-04-20):** ✅ 50/50 tests pass · `pnpm build` clean
+
+---
+
+## Round 2 — Code & Security Review (2026-04-20)
+
+Second pass review found 9 Medium + 3 Low issues across validators, components, queries, and actions. None were addressed in prior commits.
+
+---
+
+### R2-M1 — No `max()` on bilingual fields in `validators/property.ts`
+
+**Severity:** Medium — DB accepts unlimited string length; long inputs can slow queries and bypass UX constraints
+
+**Location:** `src/modules/host/validators/property.ts` lines 9–15 — `bilingualFieldSchema`
+
+**Fix:**
+
+```ts
+const bilingualFieldSchema = z.object({
+  name: z.string().min(1).max(200),
+  description: z.string().min(1).max(5000),
+  address: z.string().min(1).max(500),
+  city: z.string().min(1).max(100),
+  province: z.string().min(1).max(100),
+});
+```
+
+---
+
+### R2-M2 — Error messages hardcoded English in `PropertyPhotoUpload.tsx`
+
+**Severity:** Medium — violates `next-intl` rule; Thai users see English-only errors
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` lines 53, 57, 86, 100, 114
+
+**Note:** i18n keys already exist in `messages/en.json` and `messages/th.json` — no new keys needed.
+
+| Hardcoded string              | Replace with                  |
+| ----------------------------- | ----------------------------- |
+| `"Invalid file type"`         | `t("errors.invalidFileType")` |
+| `"File too large (max 10MB)"` | `t("errors.fileTooLarge")`    |
+| `"Upload failed"`             | `t("errors.uploadFailed")`    |
+| `"Failed to save photo"`      | `t("errors.uploadFailed")`    |
+| `"Unexpected error"`          | `t("errors.generic")`         |
+
+---
+
+### R2-M3 — `sortOrder` uses stale snapshot of `photos` prop in `handleFilesSelected`
+
+**Severity:** Medium — if parent re-renders between two rapid selections, `photos.length` is stale → duplicate `sortOrder` values in DB
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` line 130
+
+**Root cause:** `sortOrder: photos.length + i` reads the prop value at render time. When called inside `onPhotosChange`, the actual `prev.length` may differ.
+
+**Fix:** Pre-generate stable UUIDs and blob URLs outside the updater (since they don't depend on state), then compute `sortOrder` from `prev.length` inside the updater:
+
+```ts
+async function handleFilesSelected(files: FileList | null) {
+  if (!files) return;
+  const allFiles = Array.from(files);
+
+  // Pre-generate IDs and blob URLs before the updater — these don't depend on state
+  const candidates = allFiles.map((file) => ({
+    id: crypto.randomUUID(),
+    file,
+    preview: URL.createObjectURL(file),
+  }));
+
+  let photosToUpload: UploadedPhoto[] = [];
+  let droppedCount = 0;
+
+  onPhotosChange((prev) => {
+    const remaining = MAX_PHOTOS - prev.length;
+    if (remaining <= 0) {
+      droppedCount = candidates.length;
+      return prev;
+    }
+    const accepted = candidates.slice(0, remaining);
+    droppedCount = candidates.length - accepted.length;
+    photosToUpload = accepted.map((c, i) => ({
+      ...c,
+      status: "pending" as const,
+      sortOrder: prev.length + i, // uses latest prev.length, not stale snapshot
+    }));
+    return [...prev, ...photosToUpload];
+  });
+
+  // R2-M5: notify if some files were silently dropped
+  if (droppedCount > 0) setDroppedWarning(true);
+
+  await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
+}
+```
+
+**Note:** React executes `setState` updaters synchronously before returning — `photosToUpload` is populated before `Promise.allSettled` runs. In React Strict Mode (double-invocation), the result is idempotent because `candidates` is computed before the updater.
+
+---
+
+### R2-M4 — Private bucket URL stored with public-path format
+
+**Severity:** Medium — URL schema is wrong for private Supabase bucket; should use `/authenticated/` segment
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` line 91
+
+**Current:**
+
+```ts
+const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${storagePath}`;
+// → .../storage/v1/object/property-photos/userId/...  (public path, unauthenticated)
+```
+
+**Fix:** Use the authenticated path so the stored URL accurately describes the access model:
+
+```ts
+// Authenticated private-bucket reference (storagePath already includes bucket prefix)
+const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${storagePath}`;
+// → .../storage/v1/object/authenticated/property-photos/userId/...
+```
+
+**Important:** `storedUrl` is stored in DB as a reference only. `getPropertyPhotos` calls `createSignedUrls(paths)` using `storagePath` (bare path within the bucket), NOT `storedUrl`. The two fields serve different purposes and this change does not affect signed URL generation.
+
+---
+
+### R2-M5 — Files exceeding cap silently dropped without notifying user
+
+**Severity:** Medium — user selects 5 files when cap=20 and 18 already uploaded; 3 are accepted, 2 disappear silently
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` lines 121–123
+
+**Fix:** Add a `droppedWarning` boolean state. When `droppedCount > 0` after the updater runs, show a warning banner using the existing i18n key `t("photos.maxPhotos")`. Auto-clear after 4 seconds.
+
+```ts
+const [droppedWarning, setDroppedWarning] = useState(false);
+
+// In JSX, above the upload zone:
+{droppedWarning && (
+  <p className="text-sm text-amber-600">{t("photos.maxPhotos")}</p>
+)}
+```
+
+Use `useEffect` to auto-clear:
+
+```ts
+useEffect(() => {
+  if (!droppedWarning) return;
+  const id = setTimeout(() => setDroppedWarning(false), 4000);
+  return () => clearTimeout(id);
+}, [droppedWarning]);
+```
+
+---
+
+### R2-M6 — `PhotoStep.tsx` shows "Preparing..." before any action is taken
+
+**Severity:** Medium — misleading UX; "Preparing..." implies loading but nothing is happening
+
+**Location:** `src/modules/host/components/steps/PhotoStep.tsx` line 121
+
+**Current:**
+
+```tsx
+<p className="text-xs text-gray-400 mt-1">{t("photos.preparing")}</p>
+```
+
+`photos.preparing` = "Preparing..." — shown as subtitle in the placeholder div before user clicks.
+
+**Fix:** Replace with the informative hint instead:
+
+```tsx
+<p className="text-xs text-gray-400 mt-1">{t("photos.hint")}</p>
+```
+
+`photos.hint` = "Upload at least 1 photo. Max 20 photos, 10MB each." — accurate and actionable.
+
+---
+
+### R2-M7 — `ReviewStep.tsx` `isSubmitting` not reset if `router.push` throws
+
+**Severity:** Medium — if navigation fails (network error), button stays permanently disabled; user must reload
+
+**Location:** `src/modules/host/components/steps/ReviewStep.tsx` lines 35–39
+
+**Fix:** Wrap `clearDraft()` in try/catch (not `router.push` — Next.js App Router `router.push` does **not throw** on navigation failure; it navigates to a 404 silently). `clearDraft()` can throw if localStorage is unavailable:
+
+```ts
+async function handleSubmit() {
+  if (isSubmitting) return; // R2-M8: double-submit guard
+  setIsSubmitting(true);
+  try {
+    clearDraft();
+  } catch {
+    setIsSubmitting(false);
+    return;
+  }
+  router.push(`/${locale}/host/properties`);
+}
+```
+
+**Note:** After `router.push` navigates away, the component unmounts and `isSubmitting` is irrelevant — no reset needed on the success path.
+
+---
+
+### R2-M8 — `ReviewStep.tsx` no double-submit guard at function level
+
+**Severity:** Medium — `disabled={isSubmitting}` guards UI only; rapid programmatic calls or race conditions can bypass it
+
+**Location:** `src/modules/host/components/steps/ReviewStep.tsx` `handleSubmit`
+
+**Fix:** Add `if (isSubmitting) return;` at top of `handleSubmit` (combined with R2-M7 fix above).
+
+---
+
+### R2-M9 — `get-amenities.ts` `innerJoin` silently drops amenities with missing translations
+
+**Severity:** Medium — a seeded amenity without a translation row for the requested locale vanishes from the list without any warning
+
+**Location:** `src/modules/host/queries/get-amenities.ts` line 22
+
+**Decision after review:** Keep `innerJoin` — switching to `leftJoin` introduces complexity, requires a type guard (`(r): r is AmenityWithTranslation => r.name !== null`), and creates a latent multi-tenant data-leak surface if amenity IDs become tenant-scoped in a future sprint. The `innerJoin` behavior is semantically correct: only amenities with a translation for the requested locale should appear in that locale's UI.
+
+**Fix:** Keep `innerJoin`. Add a logger.warn by comparing the result count against the total amenity count:
+
+```ts
+import { count as countFn } from "drizzle-orm";
+import { logger } from "@/shared/lib/logger";
+
+// After the existing innerJoin query, add:
+const [total] = await db.select({ count: countFn() }).from(amenities);
+if (rows.length < Number(total?.count ?? 0)) {
+  logger.warn(
+    { locale, returned: rows.length, total: Number(total?.count ?? 0) },
+    "getAmenities: some amenities have no translation for this locale — check seed data"
+  );
+}
+return rows;
+```
+
+**Note:** This adds one extra SELECT (cheap — amenities table is small and rarely changes). Amenities are typically fetched once per page load and cached at the server component level.
+
+---
+
+### R2-L1 — `create-property-draft.ts` hardcodes locale strings in `revalidatePath`
+
+**Severity:** Low — adding a new locale requires a code change
+
+**Location:** `src/modules/host/actions/create-property-draft.ts` lines 130–131
+
+**Fix:**
+
+```ts
+import { LOCALES } from "@/shared/types";
+// ...
+LOCALES.forEach((locale) => revalidatePath(`/${locale}/properties`, "page"));
+```
+
+---
+
+### R2-L2 — `get-property-photos.ts` `signedUrl ?? ""` is ambiguous
+
+**Severity:** Low — empty string fallback looks the same as "no preview" — caller cannot distinguish storage failure from missing preview
+
+**Location:** `src/modules/host/actions/get-property-photos.ts` line 66 (post-linter renumber)
+
+**Fix:** Use `null` as fallback and update the `Photo` type. In `PhotoStep.tsx`, filter out restored photos where `signedUrl` is null (don't restore unloadable photos to avoid broken thumbnails):
+
+```ts
+// get-property-photos.ts
+type Photo = {
+  id: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+  signedUrl: string | null;
+};
+// ...
+signedUrl: signed[i]?.signedUrl ?? null,
+```
+
+```ts
+// PhotoStep.tsx — use explicit type predicate so TypeScript narrows correctly (no `as string` cast)
+type PhotoWithSignedUrl = (typeof result.photos)[number] & { signedUrl: string };
+
+const restored: UploadedPhoto[] = result.photos
+  .filter((p): p is PhotoWithSignedUrl => p.signedUrl !== null)
+  .map((p) => ({
+    id: p.id,
+    dbId: p.id,
+    preview: p.signedUrl, // narrowed to string by type predicate — no cast needed
+    status: "done" as const,
+    storagePath: p.storagePath,
+    url: p.url,
+    sortOrder: p.sortOrder,
+  }));
+```
+
+**Why type predicate:** TypeScript does not automatically narrow `string | null` after `.filter((p) => p.signedUrl !== null)` for nested object properties. The explicit predicate `(p): p is PhotoWithSignedUrl` makes the narrowing explicit and removes the need for `as string` casts that would otherwise hide type errors in future refactors.
+
+---
+
+### R2-L3 — `PropertyForm.tsx` uses array index as `key` in progress bar
+
+**Severity:** Low — steps array is static so no bugs occur today, but violates React best-practice
+
+**Location:** `src/modules/host/components/PropertyForm.tsx` line 219
+
+**Fix:**
+
+```tsx
+{STEP_LABELS.map((label, i) => (
+  <div key={label} className="flex items-center">
+```
+
+---
+
+### R2: Required Test Changes
+
+| Fix   | File                          | What to add                                                                                                                |
+| ----- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| R2-M1 | `property-validators.test.ts` | 5 tests: name >200, description >5000, address >500, city >100, province >100 chars → all reject                           |
+| R2-M9 | `get-amenities.test.ts` (new) | 3 tests: happy path, some missing translations (logger.warn called), all missing (empty array)                             |
+| R2-L2 | `photo-actions.test.ts`       | 1 test in `getPropertyPhotos`: mock `createSignedUrls` returning `[{ signedUrl: null }]` → verify response field is `null` |
+
+**No component tests for R2-M3, R2-M5, R2-M7/M8** — React component unit tests don't exist in this codebase; these are verified manually via the dev server.
+
+---
+
+### R2: Implementation Order
+
+Group by commit to minimize diff churn and test reruns:
+
+| Order | Issues       | Files                                     | Commit   |
+| ----- | ------------ | ----------------------------------------- | -------- |
+| 1     | R2-M1        | `validators/property.ts`                  | Commit 6 |
+| 2     | R2-M2        | `PropertyPhotoUpload.tsx`                 | Commit 6 |
+| 3     | R2-M5        | `PropertyPhotoUpload.tsx`                 | Commit 6 |
+| 4     | R2-M6        | `PhotoStep.tsx`                           | Commit 6 |
+| 5     | R2-M3        | `PropertyPhotoUpload.tsx`                 | Commit 7 |
+| 6     | R2-M4        | `PropertyPhotoUpload.tsx`                 | Commit 7 |
+| 7     | R2-M7, R2-M8 | `ReviewStep.tsx`                          | Commit 7 |
+| 8     | R2-M9        | `get-amenities.ts`                        | Commit 8 |
+| 9     | R2-L1        | `create-property-draft.ts`                | Commit 8 |
+| 10    | R2-L2        | `get-property-photos.ts`, `PhotoStep.tsx` | Commit 8 |
+| 11    | R2-L3        | `PropertyForm.tsx`                        | Commit 8 |
+
+**Commits:**
+
+- Commit 6: `fix(host): add max() to bilingual fields + i18n error messages + cap notification + PhotoStep hint text (R2-M1, M2, M5, M6)`
+- Commit 7: `fix(host): sortOrder in updater + authenticated storage URL + ReviewStep double-submit guard (R2-M3, M4, M7, M8)`
+- Commit 8: `fix(host): innerJoin warn + locale loop revalidatePath + null signedUrl type predicate + stable progress key (R2-M9, L1, L2, L3)`
+- Commit 9: `test(host): max length validation + getAmenities coverage + null signedUrl assertion (R2-M1, M9, L2 tests)`

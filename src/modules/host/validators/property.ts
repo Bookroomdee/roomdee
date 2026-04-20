@@ -7,11 +7,11 @@ import {
 } from "@/shared/types";
 
 const bilingualFieldSchema = z.object({
-  name: z.string().min(1),
-  description: z.string().min(1),
-  address: z.string().min(1),
-  city: z.string().min(1),
-  province: z.string().min(1),
+  name: z.string().min(1).max(200),
+  description: z.string().min(1).max(5000),
+  address: z.string().min(1).max(500),
+  city: z.string().min(1).max(100),
+  province: z.string().min(1).max(100),
 });
 
 export const createPropertyDraftSchema = z.object({
