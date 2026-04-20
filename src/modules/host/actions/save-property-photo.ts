@@ -7,13 +7,13 @@ import { hostProfiles } from "@/shared/db/schema/user";
 import { createClient } from "@/shared/lib/supabase/server";
 import { logger } from "@/shared/lib/logger";
 import { savePropertyPhotoSchema } from "@/modules/host/validators/property";
+import { clientEnv } from "@/config/env.client";
 
 type Result = { success: true; photoId: string } | { success: false; error: string };
 
 export async function savePropertyPhoto(input: {
   propertyId: string;
   storagePath: string;
-  url: string;
   sortOrder: number;
 }): Promise<Result> {
   // 1. Auth
@@ -47,7 +47,15 @@ export async function savePropertyPhoto(input: {
 
   if (owned.length === 0) return { success: false, error: "PROPERTY_NOT_FOUND" };
 
-  // 4. Verify storage path prefix — prevents IDOR via crafted storagePath
+  // 4. Reject path traversal segments + verify prefix (FIND-001 / FIND-003)
+  // `..` is not resolved by S3-compatible storage but still corrupts DB records
+  if (data.storagePath.includes("..")) {
+    logger.warn(
+      { userId: user.id, storagePath: data.storagePath },
+      "savePropertyPhoto: path traversal attempt"
+    );
+    return { success: false, error: "INVALID_STORAGE_PATH" };
+  }
   const expectedPrefix = `property-photos/${user.id}/${data.propertyId}/`;
   if (!data.storagePath.startsWith(expectedPrefix)) {
     logger.warn(
@@ -57,15 +65,18 @@ export async function savePropertyPhoto(input: {
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
 
-  // 5. Insert photo metadata — return DB row ID so client can sync dbId for deletePropertyPhoto
+  // 5. Derive URL server-side — never trust client-supplied URL (FIND-001)
+  const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${data.storagePath}`;
+
+  // 6. Insert photo metadata — return DB row ID so client can sync dbId for deletePropertyPhoto
   try {
     const [inserted] = await db
       .insert(propertyPhotos)
       .values({
         propertyId: data.propertyId,
         storagePath: data.storagePath,
-        url: data.url,
-        thumbnailUrl: data.url,
+        url: derivedUrl,
+        thumbnailUrl: derivedUrl,
         sortOrder: data.sortOrder,
       })
       .returning({ photoId: propertyPhotos.id });

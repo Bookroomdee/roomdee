@@ -13,6 +13,9 @@ vi.mock("@/shared/lib/logger", () => ({
 vi.mock("@/shared/middleware/rate-limit", () => ({
   rateLimit: vi.fn(),
 }));
+vi.mock("@/config/env.client", () => ({
+  clientEnv: { NEXT_PUBLIC_SUPABASE_URL: "https://test.supabase.co" },
+}));
 
 import { db } from "@/shared/db";
 import { createClient } from "@/shared/lib/supabase/server";
@@ -360,6 +363,23 @@ describe("deletePropertyPhoto", () => {
     mockAuthForDelete(null);
     const result = await deletePropertyPhoto(PHOTO_ID);
     expect(result).toEqual({ success: false, error: "UNAUTHORIZED" });
+  });
+
+  it("returns DB_ERROR when ownership check throws", async () => {
+    mockAuthForDelete();
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        innerJoin: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockRejectedValue(new Error("DB timeout")),
+          }),
+        }),
+      }),
+    } as any);
+
+    const result = await deletePropertyPhoto(PHOTO_ID);
+    expect(result).toEqual({ success: false, error: "DB_ERROR" });
+    expect(removeMock).not.toHaveBeenCalled();
   });
 
   it("returns NOT_FOUND for another user's photo (IDOR prevention)", async () => {

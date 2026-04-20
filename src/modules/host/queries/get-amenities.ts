@@ -28,11 +28,19 @@ export async function getAmenities(locale: Locale): Promise<AmenityWithTranslati
       .orderBy(amenities.slug);
 
     // Warn when innerJoin drops amenities that lack a translation for this locale — fix at seed time
-    const [total] = await db.select({ count: countFn() }).from(amenities);
-    if (rows.length < Number(total?.count ?? 0)) {
+    // Inner try so a count failure doesn't discard the successfully fetched rows
+    try {
+      const [total] = await db.select({ count: countFn() }).from(amenities);
+      if (rows.length < Number(total?.count ?? 0)) {
+        logger.warn(
+          { locale, returned: rows.length, total: Number(total?.count ?? 0) },
+          "getAmenities: some amenities have no translation for this locale — check seed data"
+        );
+      }
+    } catch (countErr) {
       logger.warn(
-        { locale, returned: rows.length, total: Number(total?.count ?? 0) },
-        "getAmenities: some amenities have no translation for this locale — check seed data"
+        { countErr, locale },
+        "getAmenities: count check failed — skipping mismatch warning"
       );
     }
 

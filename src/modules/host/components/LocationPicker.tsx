@@ -33,7 +33,7 @@ export function LocationPicker({ latitude, longitude, onChange }: Props) {
   const onChangeRef = useRef(onChange);
   useEffect(() => {
     onChangeRef.current = onChange;
-  });
+  }, [onChange]);
 
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;

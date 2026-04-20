@@ -4618,3 +4618,284 @@ Group by commit to minimize diff churn and test reruns:
 - Commit 7: `fix(host): sortOrder in updater + authenticated storage URL + ReviewStep double-submit guard (R2-M3, M4, M7, M8)`
 - Commit 8: `fix(host): innerJoin warn + locale loop revalidatePath + null signedUrl type predicate + stable progress key (R2-M9, L1, L2, L3)`
 - Commit 9: `test(host): max length validation + getAmenities coverage + null signedUrl assertion (R2-M1, M9, L2 tests)`
+
+---
+
+## Round 3 — Production Bug Fixes (2026-04-20)
+
+Two runtime bugs discovered during manual testing of the photo upload flow.
+
+---
+
+### BUG-01 — `handleFilesSelected`: `photosToUpload` always `[]` — no uploads ever happen
+
+**Severity:** Critical — all photo uploads silently fail
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` — `handleFilesSelected`
+
+**Root cause:**
+React 18 `setState(updater)` does NOT call the updater synchronously. The updater is queued and flushed after the current JavaScript execution context yields. The previous implementation assigned `photosToUpload` inside the updater and then immediately used it in `Promise.allSettled`:
+
+```ts
+let photosToUpload: UploadedPhoto[] = [];
+onPhotosChange((prev) => {
+  photosToUpload = accepted.map(...); // updater NOT called yet
+  return [...prev, ...photosToUpload];
+});
+// photosToUpload is still [] here — updater has not run
+await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p }))); // [] → no uploads
+```
+
+The photos appeared in the UI (React eventually flushed the update) in `"pending"` status with no overlay, but `uploadSinglePhoto` was never called for any of them.
+
+**Symptom:** Photos appear in the grid after selection but never get a green checkmark, spinner, or error. No `getPropertyPhotoSignedUrl` or `savePropertyPhoto` calls appear in the terminal.
+
+**Fix:** Compute `photosToUpload` synchronously before calling `onPhotosChange`, using `photos.length` from the prop (correct since `handleFilesSelected` is triggered by a single user event, not called concurrently):
+
+```ts
+const currentCount = photos.length;
+const remaining = MAX_PHOTOS - currentCount;
+
+if (remaining <= 0) {
+  setDroppedWarning(true);
+  return;
+}
+
+const accepted = candidates.slice(0, remaining);
+if (candidates.length > accepted.length) setDroppedWarning(true);
+
+const photosToUpload: UploadedPhoto[] = accepted.map((c, i) => ({
+  ...c,
+  status: "pending" as const,
+  sortOrder: currentCount + i,
+}));
+
+onPhotosChange((prev) => [...prev, ...photosToUpload]); // functional updater still used for safe append
+await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p }))); // now non-empty
+```
+
+---
+
+### BUG-02 — Blob URLs revoked on step transition — photos show as broken on Back navigation
+
+**Severity:** High — UX break: navigating step 5 → 6 → Back shows broken images
+
+**Location:** `src/modules/host/components/PropertyPhotoUpload.tsx` (cleanup effect) + `src/modules/host/components/PropertyForm.tsx`
+
+**Root cause:**
+The `useEffect` cleanup in `PropertyPhotoUpload` revoked all blob URLs on unmount. `PropertyPhotoUpload` unmounts whenever the user leaves step 5 (e.g., clicks Next → step 6). When the user pressed Back to return to step 5:
+
+1. `PropertyPhotoUpload` remounted
+2. `getPropertyPhotos` was called and returned fresh signed URLs
+3. BUT the restore condition `prev.length > 0 ? prev : restored` prevented restoration because photos were still in `PropertyForm.photos` state
+4. The photos in state still had the revoked blob URLs as `preview` → images were broken
+
+**Fix:** Move blob URL cleanup to `PropertyForm` (which unmounts only when the user actually leaves the page, not on step transitions). Remove the cleanup effect from `PropertyPhotoUpload` entirely.
+
+`PropertyForm.tsx`:
+
+```ts
+import { useState, useEffect, useCallback, useRef } from "react";
+// ...
+const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
+const photosRef = useRef<UploadedPhoto[]>([]);
+useEffect(() => {
+  photosRef.current = photos;
+}, [photos]);
+useEffect(() => {
+  return () => {
+    photosRef.current.forEach((p) => {
+      if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+    });
+  };
+}, []);
+```
+
+`PropertyPhotoUpload.tsx`: Remove `photosRef` tracking effect and cleanup effect. Keep `useRef` import (still needed for `inputRef`).
+
+**Result:** Blob URLs remain valid across step 5 ↔ 6 transitions. Photos display correctly when navigating Back.
+
+---
+
+## Round 4 — Security Audit Fixes (2026-04-20)
+
+> Full audit scope: all 5 server actions, 3 validators, 1 query, 10 components, 3 test files.
+> Overall risk before fixes: **Low** — auth/IDOR fundamentals were solid. No Critical/High findings.
+
+---
+
+### FIND-001 (Medium) — FIXED: Client-supplied URL stored in DB without storagePath verification
+
+**Symptom:** `savePropertyPhoto` accepted `{ storagePath, url }` from the client. `storagePath` was prefix-checked but `url` was only validated as `z.string().url()` — any URL including external domains passed.
+
+**Risk:** A malicious host could store `url: "https://external-site.com/image.jpg"` in `property_photos.url` alongside a valid `storagePath`. If future code renders `propertyPhotos.url` directly (e.g., host dashboard thumbnails), it would display attacker-controlled images.
+
+**Fix:**
+
+- Removed `url` field from `savePropertyPhotoSchema` and from the action's input type
+- Removed `url` from `PropertyPhotoUpload.tsx` call site (also removed now-unused `clientEnv` import)
+- Server derives `url` from validated `storagePath`:
+
+```ts
+// save-property-photo.ts
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const derivedUrl = `${supabaseUrl}/storage/v1/object/authenticated/${data.storagePath}`;
+```
+
+**Files changed:** `src/modules/host/validators/property.ts`, `src/modules/host/actions/save-property-photo.ts`, `src/modules/host/components/PropertyPhotoUpload.tsx`
+
+---
+
+### FIND-002 (Medium) — FIXED: Stale propertyId in localStorage causes silent failure with no recovery
+
+**Symptom:** If a draft property is deleted from the DB (admin cleanup, manual deletion) while the host's `propertyId` is still persisted in localStorage, the host re-enters step 5 with a stale ID. `ensureDraftCreated()` short-circuits because `propertyId` is set. All subsequent photo uploads return `PROPERTY_NOT_FOUND`. There was no user-visible recovery path — the only fix was manually clearing localStorage.
+
+**Fix:** In `PhotoStep.useEffect`, handle the `NOT_FOUND` error from `getPropertyPhotos` by resetting `propertyId` to `null`. This causes `ensureDraftCreated()` to create a fresh draft on the next user interaction.
+
+```ts
+// PhotoStep.tsx
+getPropertyPhotos(propertyId).then((result) => {
+  if (!result.success) {
+    if (result.error === "NOT_FOUND") setPropertyId(null);
+    return;
+  }
+  // ... restore photos
+});
+```
+
+Also updated `setPropertyId` prop type from `(id: string) => void` to `(id: string | null) => void`.
+
+**Files changed:** `src/modules/host/components/steps/PhotoStep.tsx`
+
+---
+
+### FIND-003 (Low) — FIXED: `..` path segments bypass storagePath prefix check
+
+**Symptom:** `save-property-photo.ts` used `data.storagePath.startsWith(expectedPrefix)` for path validation. A client could supply `property-photos/user1/prop1/../../other/file.jpg` which starts with the expected prefix and passes the check. Supabase/S3 storage does not resolve `..` as directory traversal (paths are opaque keys), so no cross-user file access was possible — but the check was logically weaker than intended and a corrupted DB record could be created.
+
+**Fix:** Added explicit `..` rejection before the prefix check:
+
+```ts
+// save-property-photo.ts
+if (data.storagePath.includes("..")) {
+  logger.warn(
+    { userId: user.id, storagePath: data.storagePath },
+    "savePropertyPhoto: path traversal attempt"
+  );
+  return { success: false, error: "INVALID_STORAGE_PATH" };
+}
+```
+
+**Files changed:** `src/modules/host/actions/save-property-photo.ts`
+
+---
+
+### FIND-004 (Low) — OPEN: No AbortController on getPropertyPhotos in PhotoStep
+
+**Symptom:** `PhotoStep.useEffect` calls `getPropertyPhotos(propertyId).then(...)` with no cancellation. Rapid step 5 → 4 → 5 navigation can leave an in-flight request that calls `onPhotosChange` after a newer request has resolved. The `prev.length > 0 ? prev : restored` guard prevents overwriting in the common case, but a race between two responses arriving when photos is still empty could display stale data.
+
+**Recommended fix:**
+
+```ts
+useEffect(() => {
+  if (!propertyId) return;
+  let cancelled = false;
+  getPropertyPhotos(propertyId).then((result) => {
+    if (cancelled || !result.success || result.photos.length === 0) return;
+    // ... restore
+  });
+  return () => {
+    cancelled = true;
+  };
+}, [propertyId, onPhotosChange]);
+```
+
+**Status:** Not yet fixed. Low probability race; no security impact.
+
+---
+
+### FIND-005 (Low) — OPEN: LocationPicker map rebuilds when onChange reference changes
+
+**Symptom:** `LocationPicker.useEffect([onChange])` — Leaflet map is destroyed and rebuilt every time the `onChange` prop reference changes identity. Currently safe because `handleLocationChange` in `LocationStep` is wrapped in `useCallback([updateField])` and `updateField` in `PropertyForm` is `useCallback([])`. But this is three levels of implicit coupling — removing any `useCallback` in the chain causes the map to flicker and the host's location selection to be lost.
+
+**Recommended fix:** Use a ref to decouple map init from `onChange`:
+
+```ts
+const onChangeRef = useRef(onChange);
+useEffect(() => {
+  onChangeRef.current = onChange;
+});
+// Map click handler: onChangeRef.current(lat, lng)
+// Map init effect: deps = [] (run once only)
+```
+
+**Status:** Not yet fixed. No security impact; maintenance/fragility concern.
+
+---
+
+### FIND-006 (Info) — OPEN: ReviewStep Submit has no server action — property stays "draft" silently
+
+**Symptom:** `ReviewStep.handleSubmit()` only calls `clearDraft()` and `router.push(...)`. No server action is called to change property status. The property remains in `draft` status in the DB permanently. The button label "Submit" implies to the host that the property is published.
+
+**Note:** This is by design — admin approval flow is deferred to SP4. The UI feedback is the gap.
+
+**Recommended fix (SP4):** Update button label to "Submit for Review" and show a confirmation message explaining the property will be reviewed before going live.
+
+**Status:** Deferred to SP4 (admin approval workflow).
+
+---
+
+### FIND-007 (Info) — OPEN: getAmenities has no try/catch — DB error propagates to error boundary
+
+**Symptom:** `getAmenities` is called in the server component page. If the DB is down, it throws unhandled, causing Next.js to render the nearest `error.tsx`. In production, no stack trace leaks. In development, the error page may expose DB details.
+
+**Recommended fix:**
+
+```ts
+try {
+  const rows = await db.select(...);
+  // warn logic
+  return rows;
+} catch (err) {
+  logger.error({ err }, "getAmenities: DB query failed");
+  return [];
+}
+```
+
+**Status:** Not yet fixed. No security impact in production.
+
+---
+
+### FIND-008 (Info) — OPEN: localStorage propertyId restored without UUID validation
+
+**Symptom:** `PropertyForm.tsx` restores `propertyId` from localStorage with `as string` cast:
+
+```ts
+if (savedPropertyId) setPropertyId(savedPropertyId as string);
+```
+
+If localStorage is tampered (devtools), `propertyId` could be set to a non-string value. All downstream server actions validate it as UUID, so no security impact — but TypeScript safety is bypassed.
+
+**Recommended fix:**
+
+```ts
+if (typeof savedPropertyId === "string" && z.string().uuid().safeParse(savedPropertyId).success) {
+  setPropertyId(savedPropertyId);
+}
+```
+
+**Status:** Not yet fixed. No security impact; type safety improvement.
+
+---
+
+### Test Coverage Gaps Identified
+
+The following test cases are missing and should be added to close coverage gaps:
+
+| Test file                       | Missing case                                                                |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `create-property-draft.test.ts` | HOST_PROFILE_NOT_FOUND — guest user (no host profile) calls action          |
+| `create-property-draft.test.ts` | DB transaction failure — `db.transaction` throws → returns `DRAFT_FAILED`   |
+| `photo-actions.test.ts`         | `savePropertyPhoto` INSERT_FAILED — `db.insert().returning()` returns `[]`  |
+| `photo-actions.test.ts`         | `getPropertyPhotoSignedUrl` DB_ERROR — ownership check `db.select` throws   |
+| `photo-actions.test.ts`         | `getPropertyPhotos` DB_ERROR — photos fetch throws after ownership succeeds |

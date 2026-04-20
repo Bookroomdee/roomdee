@@ -62,10 +62,16 @@ export async function createPropertyDraft(raw: unknown): Promise<Result> {
 
   // 4. Verify amenity IDs exist before transaction (prevent FK timing oracle)
   if (input.amenityIds.length > 0) {
-    const found = await db
-      .select({ id: amenities.id })
-      .from(amenities)
-      .where(inArray(amenities.id, input.amenityIds));
+    let found: { id: string }[];
+    try {
+      found = await db
+        .select({ id: amenities.id })
+        .from(amenities)
+        .where(inArray(amenities.id, input.amenityIds));
+    } catch (err) {
+      logger.error({ err, userId: user.id }, "createPropertyDraft: amenity check failed");
+      return { success: false, fieldErrors: { _root: ["DRAFT_FAILED"] } };
+    }
     if (found.length !== input.amenityIds.length) {
       return { success: false, fieldErrors: { amenityIds: ["INVALID_AMENITY_IDS"] } };
     }

@@ -1,0 +1,17 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e4]:
+        - button "เข้าสู่ระบบบัญชีของคุณด้วย Google" [ref=e6]
+        - text: อีเมล
+        - textbox "อีเมล" [ref=e7]
+        - text: รหัสผ่าน
+        - textbox "รหัสผ่าน" [ref=e8]
+        - link "ลืมรหัสผ่าน?" [ref=e9] [cursor=pointer]:
+            - /url: /th/forgot-password
+        - button "เข้าสู่ระบบ" [ref=e10]
+        - paragraph [ref=e11]:
+            - text: ยังไม่มีบัญชี?
+            - link "สมัครสมาชิก" [ref=e12] [cursor=pointer]:
+                - /url: /th/register
+    - region "Notifications alt+T"
+    - button "Open Next.js Dev Tools" [ref=e18] [cursor=pointer]:
+        - img [ref=e19]

@@ -22,15 +22,9 @@ describe("getAmenities", () => {
     vi.mocked(db.select)
       .mockReturnValueOnce({
         from: vi.fn().mockReturnValue({
-          leftJoin: vi.fn().mockReturnValue({
-            innerJoin: vi.fn().mockReturnValue({
-              orderBy: vi.fn().mockResolvedValue([AMENITY_ROW]),
-            }),
-          }),
           innerJoin: vi.fn().mockReturnValue({
             orderBy: vi.fn().mockResolvedValue([AMENITY_ROW]),
           }),
-          orderBy: vi.fn().mockResolvedValue([AMENITY_ROW]),
         }),
       } as any)
       .mockReturnValueOnce({

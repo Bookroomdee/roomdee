@@ -6,7 +6,6 @@ import imageCompression from "browser-image-compression";
 import { getPropertyPhotoSignedUrl } from "@/modules/host/actions/get-property-photo-signed-url";
 import { savePropertyPhoto } from "@/modules/host/actions/save-property-photo";
 import { deletePropertyPhoto } from "@/modules/host/actions/delete-property-photo";
-import { clientEnv } from "@/config/env.client";
 
 export type UploadedPhoto = {
   id: string; // stable client UUID — never changes; used as React key + UI filter
@@ -94,13 +93,9 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         return;
       }
 
-      // Authenticated private-bucket reference URL (storagePath includes bucket prefix)
-      const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${storagePath}`;
-
       const saveResult = await savePropertyPhoto({
         propertyId,
         storagePath,
-        url: storedUrl,
         sortOrder: photo.sortOrder,
       });
       if (!saveResult.success) {
@@ -126,34 +121,35 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
     if (!files) return;
     const allFiles = Array.from(files);
 
-    // Pre-generate IDs and blob URLs before the updater — these don't depend on state
     const candidates = allFiles.map((file) => ({
       id: crypto.randomUUID(),
       file,
       preview: URL.createObjectURL(file),
     }));
 
-    let photosToUpload: UploadedPhoto[] = [];
+    // React 18: setState(updater) queues the update — the updater is NOT called synchronously.
+    // We must compute photosToUpload before calling onPhotosChange, otherwise it stays [] when
+    // Promise.allSettled runs and no uploads happen. photos.length from the prop is correct
+    // here because handleFilesSelected is triggered by a single user event, not called concurrently.
+    const currentCount = photos.length;
+    const remaining = MAX_PHOTOS - currentCount;
 
-    onPhotosChange((prev) => {
-      const remaining = MAX_PHOTOS - prev.length;
-      if (remaining <= 0) {
-        // All dropped — will notify below
-        return prev;
-      }
-      const accepted = candidates.slice(0, remaining);
-      const dropped = candidates.length - accepted.length;
-      if (dropped > 0) setDroppedWarning(true);
-      photosToUpload = accepted.map((c, i) => ({
-        ...c,
-        status: "pending" as const,
-        sortOrder: prev.length + i, // uses latest prev.length, not stale snapshot
-      }));
-      return [...prev, ...photosToUpload];
-    });
+    if (remaining <= 0) {
+      setDroppedWarning(true);
+      return;
+    }
 
-    // Notify if all files were dropped (remaining was 0 before updater ran)
-    if (photosToUpload.length === 0 && candidates.length > 0) setDroppedWarning(true);
+    const accepted = candidates.slice(0, remaining);
+    if (candidates.length > accepted.length) setDroppedWarning(true);
+
+    const photosToUpload: UploadedPhoto[] = accepted.map((c, i) => ({
+      ...c,
+      status: "pending" as const,
+      sortOrder: currentCount + i,
+    }));
+
+    // Functional updater safely appends without racing against concurrent status patches
+    onPhotosChange((prev) => [...prev, ...photosToUpload]);
 
     await Promise.allSettled(photosToUpload.map((p) => uploadSinglePhoto({ ...p })));
   }
@@ -172,21 +168,6 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
       deletePropertyPhoto(photo.dbId);
     }
   }
-
-  // Track latest photos in a ref so unmount cleanup sees current list, not the stale mount-time closure
-  const photosRef = useRef<UploadedPhoto[]>(photos);
-  useEffect(() => {
-    photosRef.current = photos;
-  }, [photos]);
-
-  // Revoke all blob URLs on unmount to free browser memory (FIND-007 / NEW-A5)
-  useEffect(() => {
-    return () => {
-      photosRef.current.forEach((p) => {
-        if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
-      });
-    };
-  }, []);
 
   return (
     <div className="space-y-4">

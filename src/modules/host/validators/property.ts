@@ -45,7 +45,6 @@ export const photoSignedUrlSchema = z.object({
 export const savePropertyPhotoSchema = z.object({
   propertyId: z.string().uuid(),
   storagePath: z.string().min(1),
-  url: z.string().url(),
   sortOrder: z.number().int().min(0),
 });
 
