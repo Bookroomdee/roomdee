@@ -15,6 +15,7 @@ import { createClient } from "@/shared/lib/supabase/server";
 import { logger } from "@/shared/lib/logger";
 import { createPropertyDraftSchema } from "@/modules/host/validators/property";
 import { getHostProfileOrThrow } from "@/modules/host/queries/get-host-profile-or-throw";
+import { LOCALES } from "@/shared/types";
 
 function slugify(text: string): string {
   return text
@@ -126,9 +127,8 @@ export async function createPropertyDraft(raw: unknown): Promise<Result> {
       return id;
     });
 
-    // Revalidate both locale paths (no regex — must be explicit)
-    revalidatePath("/en/properties", "page");
-    revalidatePath("/th/properties", "page");
+    // Revalidate all locale paths — iterate LOCALES constant so adding a locale needs no code change
+    LOCALES.forEach((locale) => revalidatePath(`/${locale}/properties`, "page"));
     logger.info(
       { userId: user.id, propertyId, action: "property.draft.created" },
       "Property draft created"

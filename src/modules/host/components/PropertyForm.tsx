@@ -216,7 +216,7 @@ export function PropertyForm({ amenities, locale }: Props) {
       {/* Step progress bar */}
       <div className="mb-8 flex items-center">
         {STEP_LABELS.map((label, i) => (
-          <div key={i} className="flex items-center">
+          <div key={label} className="flex items-center">
             <div className="flex flex-col items-center">
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${

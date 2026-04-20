@@ -15,7 +15,7 @@ type Photo = {
   storagePath: string;
   url: string;
   sortOrder: number;
-  signedUrl: string; // signed read URL for thumbnail display (1hr TTL)
+  signedUrl: string | null; // null = storage failed for this path; caller must filter before display
 };
 type Result = { success: true; photos: Photo[] } | { success: false; error: string };
 
@@ -79,7 +79,7 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
 
   const photos: Photo[] = rows.map((row, i) => ({
     ...row,
-    signedUrl: signed[i]?.signedUrl ?? "",
+    signedUrl: signed[i]?.signedUrl ?? null,
   }));
 
   return { success: true, photos };

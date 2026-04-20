@@ -41,15 +41,19 @@ export function PhotoStep({
     if (!propertyId) return;
     getPropertyPhotos(propertyId).then((result) => {
       if (!result.success || result.photos.length === 0) return;
-      const restored: UploadedPhoto[] = result.photos.map((p) => ({
-        id: p.id,
-        dbId: p.id, // restored photos: id IS the DB UUID, set dbId so removePhoto can delete
-        preview: p.signedUrl, // 1hr signed read URL — shows real thumbnail
-        status: "done" as const,
-        storagePath: p.storagePath,
-        url: p.url,
-        sortOrder: p.sortOrder,
-      }));
+      // Type predicate narrows signedUrl from string|null to string — avoids `as string` cast
+      type PhotoWithUrl = (typeof result.photos)[number] & { signedUrl: string };
+      const restored: UploadedPhoto[] = result.photos
+        .filter((p): p is PhotoWithUrl => p.signedUrl !== null)
+        .map((p) => ({
+          id: p.id,
+          dbId: p.id, // restored photos: id IS the DB UUID, set dbId so removePhoto can delete
+          preview: p.signedUrl, // narrowed to string by type predicate; 1hr signed read URL
+          status: "done" as const,
+          storagePath: p.storagePath,
+          url: p.url,
+          sortOrder: p.sortOrder,
+        }));
       // Only restore if photos still empty — don't overwrite in-progress uploads
       onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
     });
