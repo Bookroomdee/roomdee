@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { z } from "zod";
 import type {
   PropertyType,
   BookingMode,
@@ -73,6 +74,20 @@ export function PropertyForm({ amenities, locale }: Props) {
   const [propertyId, setPropertyId] = useState<string | null>(null);
   // Lifted from PhotoStep so photos survive step transitions (Back from Review → Photos)
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
+  // Track latest photos in a ref so the unmount cleanup sees the current list, not the stale closure.
+  // Blob URL cleanup lives here (not in PropertyPhotoUpload) so step transitions don't revoke URLs
+  // that are still needed while the user navigates back and forth between steps 5 and 6.
+  const photosRef = useRef<UploadedPhoto[]>([]);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  useEffect(() => {
+    return () => {
+      photosRef.current.forEach((p) => {
+        if (p.preview?.startsWith("blob:")) URL.revokeObjectURL(p.preview);
+      });
+    };
+  }, []);
 
   // Restore from localStorage after hydration — runs client-only, after first render completes.
   // Must be useEffect (not lazy initializer) so SSR and first client render both use DEFAULT_FORM.
@@ -93,7 +108,12 @@ export function PropertyForm({ amenities, locale }: Props) {
         setFormData(formFields as PropertyFormData);
         // Restore propertyId so re-entering step 5 after reload doesn't create a duplicate draft
 
-        if (savedPropertyId) setPropertyId(savedPropertyId as string);
+        if (
+          typeof savedPropertyId === "string" &&
+          z.string().uuid().safeParse(savedPropertyId).success
+        ) {
+          setPropertyId(savedPropertyId);
+        }
       }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
