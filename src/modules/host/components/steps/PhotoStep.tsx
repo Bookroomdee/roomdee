@@ -12,7 +12,7 @@ type PhotosUpdater = (prev: UploadedPhoto[]) => UploadedPhoto[];
 type Props = {
   formData: PropertyFormData;
   propertyId: string | null;
-  setPropertyId: (id: string) => void;
+  setPropertyId: (id: string | null) => void;
   photos: UploadedPhoto[];
   onPhotosChange: (updater: PhotosUpdater) => void;
   onNext: () => void;
@@ -39,8 +39,16 @@ export function PhotoStep({
   // Fetch existing photos from DB so user doesn't re-upload → duplicate files in Storage.
   useEffect(() => {
     if (!propertyId) return;
+    let cancelled = false;
+
     getPropertyPhotos(propertyId).then((result) => {
-      if (!result.success || result.photos.length === 0) return;
+      if (cancelled) return;
+      // FIND-002: stale propertyId (property deleted from DB) — reset so ensureDraftCreated creates fresh
+      if (!result.success) {
+        if (result.error === "NOT_FOUND") setPropertyId(null);
+        return;
+      }
+      if (result.photos.length === 0) return;
       // Type predicate narrows signedUrl from string|null to string — avoids `as string` cast
       type PhotoWithUrl = (typeof result.photos)[number] & { signedUrl: string };
       const restored: UploadedPhoto[] = result.photos
@@ -57,6 +65,10 @@ export function PhotoStep({
       // Only restore if photos still empty — don't overwrite in-progress uploads
       onPhotosChange((prev) => (prev.length > 0 ? prev : restored));
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [propertyId, onPhotosChange]); // onPhotosChange is now stable via useCallback in PropertyForm
 
   async function ensureDraftCreated(): Promise<string | null> {
