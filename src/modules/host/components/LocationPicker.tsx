@@ -28,6 +28,12 @@ export function LocationPicker({ latitude, longitude, onChange }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  // Always holds the latest onChange — map click handler reads from ref so we never
+  // need onChange in the map init effect's deps (which would teardown/recreate the map).
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
 
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;
@@ -46,18 +52,17 @@ export function LocationPicker({ latitude, longitude, onChange }: Props) {
       } else {
         markerRef.current = L.marker([lat, lng]).addTo(map);
       }
-      onChange(parseFloat(lat.toFixed(6)), parseFloat(lng.toFixed(6)));
+      onChangeRef.current(parseFloat(lat.toFixed(6)), parseFloat(lng.toFixed(6)));
     });
 
     leafletMap.current = map;
     // STALE-REF FIX: reset markerRef in cleanup so the next mount starts fresh.
-    // Without this, markerRef.current still points to a destroyed Marker instance.
     return () => {
       map.remove();
       leafletMap.current = null;
       markerRef.current = null;
     };
-  }, [onChange]);
+  }, []); // deps=[] — map init runs once; onChange decoupled via onChangeRef
 
   // Sync marker when lat/lng controlled externally (e.g. from manual input fields)
   useEffect(() => {
