@@ -94,8 +94,8 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
         return;
       }
 
-      // PRIVATE bucket — store canonical path for signed read URL generation in SP4
-      const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${storagePath}`;
+      // Authenticated private-bucket reference URL (storagePath includes bucket prefix)
+      const storedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${storagePath}`;
 
       const saveResult = await savePropertyPhoto({
         propertyId,

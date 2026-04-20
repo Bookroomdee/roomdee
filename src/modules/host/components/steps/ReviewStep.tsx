@@ -16,7 +16,6 @@ type Props = {
   onBack: () => void;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function ReviewStep({
   formData,
   propertyId: _propertyId,
@@ -33,9 +32,15 @@ export function ReviewStep({
   // Property status stays 'draft' — admin approval flow comes in SP4.
   // Audit log was already written by createPropertyDraft, so just clear local state and redirect.
   async function handleSubmit() {
+    if (isSubmitting) return; // double-submit guard — disabled attr guards UI only
     setIsSubmitting(true);
-    clearDraft();
-    router.push(`/${locale}/host/properties`);
+    try {
+      clearDraft(); // may throw if localStorage is unavailable
+    } catch {
+      setIsSubmitting(false);
+      return;
+    }
+    router.push(`/${locale}/host/properties`); // App Router push does not throw
   }
 
   return (
