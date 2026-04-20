@@ -76,6 +76,61 @@ describe("createPropertyDraftSchema", () => {
     expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
   });
 
+  it("rejects name longer than 200 chars", () => {
+    const bad = {
+      ...validDraft,
+      translations: {
+        ...validDraft.translations,
+        en: { ...validDraft.translations.en, name: "a".repeat(201) },
+      },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects description longer than 5000 chars", () => {
+    const bad = {
+      ...validDraft,
+      translations: {
+        ...validDraft.translations,
+        en: { ...validDraft.translations.en, description: "a".repeat(5001) },
+      },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects address longer than 500 chars", () => {
+    const bad = {
+      ...validDraft,
+      translations: {
+        ...validDraft.translations,
+        en: { ...validDraft.translations.en, address: "a".repeat(501) },
+      },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects city longer than 100 chars", () => {
+    const bad = {
+      ...validDraft,
+      translations: {
+        ...validDraft.translations,
+        en: { ...validDraft.translations.en, city: "a".repeat(101) },
+      },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects province longer than 100 chars", () => {
+    const bad = {
+      ...validDraft,
+      translations: {
+        ...validDraft.translations,
+        en: { ...validDraft.translations.en, province: "a".repeat(101) },
+      },
+    };
+    expect(createPropertyDraftSchema.safeParse(bad).success).toBe(false);
+  });
+
   it("accepts empty amenityIds", () => {
     expect(createPropertyDraftSchema.safeParse({ ...validDraft, amenityIds: [] }).success).toBe(
       true

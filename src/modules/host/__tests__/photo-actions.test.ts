@@ -497,4 +497,32 @@ describe("getPropertyPhotos", () => {
       ],
     });
   });
+
+  it("returns signedUrl: null when createSignedUrls returns undefined for a path", async () => {
+    mockAuthForGetPhotos();
+    vi.mocked(db.select)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          innerJoin: vi.fn().mockReturnValue({
+            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
+          }),
+        }),
+      } as any)
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockResolvedValue([PHOTO_ROW]),
+          }),
+        }),
+      } as any);
+
+    // Supabase returns an array with undefined for failed paths (not an error)
+    createSignedUrlsMock.mockResolvedValue({ data: [{ signedUrl: undefined }], error: null });
+
+    const result = await getPropertyPhotos(PROPERTY_ID);
+    expect(result).toMatchObject({
+      success: true,
+      photos: [{ id: PHOTO_ROW.id, signedUrl: null }],
+    });
+  });
 });
