@@ -106,9 +106,7 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
       // Set dbId to DB row UUID — id stays as stable client UUID (never swapped)
       onPhotosChange((prev) =>
         prev.map((p) =>
-          p.id === photo.id
-            ? { ...p, dbId: saveResult.photoId, status: "done", storagePath, url: storedUrl }
-            : p
+          p.id === photo.id ? { ...p, dbId: saveResult.photoId, status: "done", storagePath } : p
         )
       );
     } catch (err) {
