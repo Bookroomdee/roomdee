@@ -5167,3 +5167,24 @@ git commit -m "fix(host): use public URL for restored photo preview in PhotoStep
 - `fix(host): remove bucket name prefix from storagePath — fix broken public photo URLs`
 
 **Test result:** 72/72 pass ✅
+
+---
+
+## Round 6 — Code Review Fixes (2026-04-21)
+
+**Context:** PR #34 review by lead identified 2 critical issues and 1 major issue before merge into `feat/sub-project-3`.
+
+| Finding | Severity | File                                                  | Fix                                                                                                              |
+| ------- | -------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| CRIT-01 | Critical | `messages/en.json`, `messages/th.json`                | Added `common.yes` / `common.no` keys — missing keys caused next-intl runtime crash at ReviewStep                |
+| CRIT-02 | Critical | `.gitignore`, `.playwright-mcp/`                      | Removed Playwright MCP debug artifacts from git tracking, added `.playwright-mcp/` to `.gitignore`               |
+| MAJ-01  | Major    | `src/modules/host/components/PropertyPhotoUpload.tsx` | `deletePropertyPhoto()` was fire-and-forget — added `.then()` handler that reverts optimistic removal on failure |
+| MAJ-02  | N/A      | —                                                     | Already resolved in R5 (`/authenticated/` → `/public/`) — reviewer saw pre-R5 code                               |
+
+**Commits:**
+
+- `fix(i18n): add common.yes / common.no keys — fixes ReviewStep runtime crash (CRIT-01)`
+- `chore: remove playwright-mcp debug files, add to .gitignore (CRIT-02)`
+- `fix(host): revert optimistic photo removal on deletePropertyPhoto failure (MAJ-01)`
+
+**Test result:** 72/72 pass ✅
