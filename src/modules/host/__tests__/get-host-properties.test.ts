@@ -134,4 +134,21 @@ describe("getHostProperties", () => {
     expect(result.items).toHaveLength(5);
     expect(result.hasNextPage).toBe(true);
   });
+
+  it("treats a malformed cursor as first page (graceful fallback)", async () => {
+    const now = new Date("2026-04-20T10:00:00.000Z");
+    mockLimit.mockResolvedValue([
+      {
+        id: "prop-0",
+        name: "Property 0",
+        type: "hotel" as const,
+        status: "active" as const,
+        thumbnailUrl: null,
+        createdAt: now,
+      },
+    ]);
+    const result = await getHostProperties({ userId: "user-1", locale: "en", cursor: "INVALID!!" });
+    expect(result.items).toHaveLength(1);
+    expect(result.hasNextPage).toBe(false);
+  });
 });

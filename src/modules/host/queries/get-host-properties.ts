@@ -1,4 +1,4 @@
-import { desc, lt, and, eq, or } from "drizzle-orm";
+import { desc, asc, lt, gt, and, eq, or } from "drizzle-orm";
 import { db } from "@/shared/db";
 import { properties, propertyTranslations, propertyPhotos } from "@/shared/db/schema/property";
 import { hostProfiles } from "@/shared/db/schema/user";
@@ -51,10 +51,11 @@ export async function getHostProperties(input: {
 
   const decoded = input.cursor ? decodeCursor(input.cursor) : null;
 
+  // Sort: createdAt DESC, id ASC — UUID v4 tiebreaker must be ASC so gt/lt align with sort direction.
   const cursorCondition = decoded
     ? or(
         lt(properties.createdAt, decoded.createdAt),
-        and(eq(properties.createdAt, decoded.createdAt), lt(properties.id, decoded.id))
+        and(eq(properties.createdAt, decoded.createdAt), gt(properties.id, decoded.id))
       )
     : undefined;
 
@@ -84,7 +85,7 @@ export async function getHostProperties(input: {
       and(eq(propertyPhotos.propertyId, properties.id), eq(propertyPhotos.sortOrder, 0))
     )
     .where(cursorCondition)
-    .orderBy(desc(properties.createdAt), desc(properties.id))
+    .orderBy(desc(properties.createdAt), asc(properties.id))
     .limit(limit);
 
   const hasNextPage = rows.length > pageSize;

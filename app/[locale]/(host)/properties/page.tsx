@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { redirect } from "@/shared/lib/i18n/routing";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/shared/lib/i18n/routing";
@@ -35,7 +35,7 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(`/${locale}/login`);
+    redirect("/login");
   }
 
   const t = await getTranslations("propertyList");
