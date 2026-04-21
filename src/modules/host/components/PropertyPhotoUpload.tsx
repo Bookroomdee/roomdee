@@ -163,7 +163,12 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
 
     // Use dbId (DB row UUID) for server delete — avoids stale client UUID race condition
     if (photo.storagePath && photo.dbId) {
-      deletePropertyPhoto(photo.dbId);
+      deletePropertyPhoto(photo.dbId).then((result) => {
+        if (!result.success) {
+          // Revert optimistic removal — put photo back so it reappears instead of becoming a ghost
+          onPhotosChange((prev) => [...prev, { ...photo }]);
+        }
+      });
     }
   }
 
