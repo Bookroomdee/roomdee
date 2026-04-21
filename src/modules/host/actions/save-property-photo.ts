@@ -66,7 +66,7 @@ export async function savePropertyPhoto(input: {
   }
 
   // 5. Derive URL server-side — never trust client-supplied URL (FIND-001)
-  const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${data.storagePath}`;
+  const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${data.storagePath}`;
 
   // 6. Insert photo metadata — return DB row ID so client can sync dbId for deletePropertyPhoto
   try {
