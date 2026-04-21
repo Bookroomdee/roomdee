@@ -8,7 +8,9 @@
     "home": "Home",
     "loading": "Loading...",
     "error": "Something went wrong",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "yes": "Yes",
+    "no": "No"
   },
   "auth": {
     "oauthPending": "Redirecting...",
@@ -77,7 +79,107 @@
     "dashboard": "Dashboard",
     "properties": "My Properties",
     "bookings": "Bookings",
-    "payouts": "Payouts"
+    "payouts": "Payouts",
+    "createProperty": {
+      "pageTitle": "List Your Property",
+      "steps": {
+        "basicInfo": "Basic Info",
+        "content": "Content",
+        "location": "Location",
+        "amenities": "Amenities",
+        "photos": "Photos",
+        "review": "Review"
+      },
+      "basicInfo": {
+        "type": "Property Type",
+        "bookingMode": "Booking Mode",
+        "paymentPolicy": "Payment Policy",
+        "cancellationPolicy": "Cancellation Policy",
+        "petFriendly": "Pet Friendly",
+        "types": {
+          "hotel": "Hotel",
+          "resort": "Resort",
+          "condo": "Condominium",
+          "rental_house": "Rental House"
+        },
+        "bookingModes": {
+          "instant": "Instant Booking",
+          "request": "Request to Book"
+        },
+        "paymentPolicies": {
+          "full_upfront": "Full Payment Upfront",
+          "deposit": "Deposit + Balance at Check-in",
+          "monthly": "Monthly Installments"
+        },
+        "cancellationPolicies": {
+          "flexible": "Flexible — full refund if cancelled 24hrs before check-in",
+          "moderate": "Moderate — 50% refund if cancelled 5 days before",
+          "strict": "Strict — 50% refund if cancelled 14 days before",
+          "non_refundable": "Non-Refundable"
+        }
+      },
+      "content": {
+        "name": "Property Name",
+        "description": "Description",
+        "address": "Address",
+        "city": "City",
+        "province": "Province",
+        "tabTh": "Thai",
+        "tabEn": "English"
+      },
+      "location": {
+        "title": "Property Location",
+        "hint": "Click on the map or enter coordinates manually",
+        "latitude": "Latitude",
+        "longitude": "Longitude"
+      },
+      "amenities": {
+        "title": "Select Amenities",
+        "hint": "Select all that apply to your property"
+      },
+      "photos": {
+        "title": "Property Photos",
+        "hint": "Upload at least 1 photo. Max 20 photos, 10MB each.",
+        "dragHint": "Drag & drop photos here or click to select",
+        "uploading": "Uploading...",
+        "done": "Uploaded",
+        "error": "Upload failed",
+        "retry": "Retry",
+        "remove": "Remove",
+        "preparing": "Preparing...",
+        "maxPhotos": "Maximum 20 photos reached"
+      },
+      "review": {
+        "title": "Review Your Listing",
+        "basicInfo": "Basic Information",
+        "content": "Property Details",
+        "location": "Location",
+        "amenities": "Amenities",
+        "photos": "Photos",
+        "noAmenities": "No amenities selected",
+        "submitButton": "Submit for Review",
+        "submitting": "Submitting..."
+      },
+      "navigation": {
+        "next": "Next",
+        "back": "Back",
+        "step": "Step {current} of {total}"
+      },
+      "common": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "hostProfileNotFound": "Host profile not found. Please complete the become-host setup.",
+        "maxPhotos": "Maximum 20 photos allowed.",
+        "fileTooLarge": "File must be under 10MB.",
+        "invalidFileType": "Only JPEG, PNG, and WebP images are allowed.",
+        "locationRequired": "Please select a location on the map.",
+        "draftFailed": "Failed to save property. Please try again.",
+        "uploadFailed": "Photo upload failed. Please retry."
+      }
+    }
   },
   "becomeHost": {
     "pageTitle": "Become a Host",

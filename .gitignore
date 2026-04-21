@@ -50,3 +50,6 @@ next-env.d.ts
 
 # Superpowers brainstorm sessions
 .superpowers/
+
+# Playwright MCP debug artifacts
+.playwright-mcp/
