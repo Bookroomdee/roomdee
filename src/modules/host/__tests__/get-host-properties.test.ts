@@ -17,6 +17,10 @@ vi.mock("@/shared/db", () => ({
   db: { select: mockSelect },
 }));
 
+vi.mock("@/shared/lib/logger", () => ({
+  logger: { error: vi.fn() },
+}));
+
 import { encodeCursor, decodeCursor, getHostProperties } from "../queries/get-host-properties";
 
 describe("encodeCursor / decodeCursor", () => {
@@ -39,6 +43,10 @@ describe("encodeCursor / decodeCursor", () => {
   it("returns null when createdAt part is not a valid date", () => {
     const bad = Buffer.from("not-a-date|uuid-here").toString("base64url");
     expect(decodeCursor(bad)).toBeNull();
+  });
+
+  it("returns null when cursor exceeds 200 chars (DoS guard)", () => {
+    expect(decodeCursor("a".repeat(201))).toBeNull();
   });
 });
 
@@ -148,7 +156,25 @@ describe("getHostProperties", () => {
     mockLimit.mockResolvedValue([]);
     const cursor = encodeCursor(now, "prop-abc");
     await getHostProperties({ userId: "user-1", locale: "en", cursor });
-    expect(mockWhere).toHaveBeenCalledWith(expect.anything());
+    const condition = mockWhere.mock.calls[0][0];
+    expect(condition).toBeDefined();
+  });
+
+  it("returns empty result when cursor points past the last page", async () => {
+    const cursor = encodeCursor(new Date("2026-01-01T00:00:00.000Z"), "prop-oldest");
+    mockLimit.mockResolvedValue([]);
+    const result = await getHostProperties({ userId: "user-1", locale: "en", cursor });
+    expect(result.items).toHaveLength(0);
+    expect(result.hasNextPage).toBe(false);
+    expect(result.nextCursor).toBeNull();
+  });
+
+  it("returns empty result when DB throws (graceful degradation)", async () => {
+    mockLimit.mockRejectedValue(new Error("connection timeout"));
+    const result = await getHostProperties({ userId: "user-1", locale: "en" });
+    expect(result.items).toHaveLength(0);
+    expect(result.hasNextPage).toBe(false);
+    expect(result.nextCursor).toBeNull();
   });
 
   it("treats a malformed cursor as first page (graceful fallback)", async () => {

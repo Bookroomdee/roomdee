@@ -39,11 +39,10 @@ export async function PropertyCard({ item }: PropertyCardProps) {
           />
         ) : (
           // Explicit placeholder div — never render <Image> with a null src
-          <div
-            className="w-full h-full bg-gray-200 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <span className="text-gray-400 text-xs text-center px-1">{t("noPhoto")}</span>
+          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+            <span className="text-gray-400 text-xs text-center px-1" aria-hidden="true">
+              {t("noPhoto")}
+            </span>
           </div>
         )}
       </div>

@@ -32,10 +32,11 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
+  if (authError || !user) {
+    redirect(`/login?next=/${locale}/properties`);
   }
 
   const t = await getTranslations("propertyList");

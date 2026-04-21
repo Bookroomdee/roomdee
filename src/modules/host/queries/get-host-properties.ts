@@ -2,6 +2,7 @@ import { desc, asc, lt, gt, and, eq, or } from "drizzle-orm";
 import { db } from "@/shared/db";
 import { properties, propertyTranslations, propertyPhotos } from "@/shared/db/schema/property";
 import { hostProfiles } from "@/shared/db/schema/user";
+import { logger } from "@/shared/lib/logger";
 import type { Locale, PropertyStatus, PropertyType } from "@/shared/types";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -26,6 +27,7 @@ export function encodeCursor(createdAt: Date, id: string): string {
 }
 
 export function decodeCursor(cursor: string): { createdAt: Date; id: string } | null {
+  if (cursor.length > 200) return null;
   try {
     const decoded = Buffer.from(cursor, "base64url").toString("utf-8");
     const pipeIdx = decoded.indexOf("|");
@@ -59,34 +61,51 @@ export async function getHostProperties(input: {
       )
     : undefined;
 
-  const rows = await db
-    .select({
-      id: properties.id,
-      name: propertyTranslations.name,
-      type: properties.type,
-      status: properties.status,
-      thumbnailUrl: propertyPhotos.thumbnailUrl,
-      createdAt: properties.createdAt,
-    })
-    .from(properties)
-    .innerJoin(
-      hostProfiles,
-      and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, input.userId))
-    )
-    .leftJoin(
-      propertyTranslations,
-      and(
-        eq(propertyTranslations.propertyId, properties.id),
-        eq(propertyTranslations.locale, input.locale)
+  let rows: Array<{
+    id: string;
+    name: string | null;
+    type: PropertyType;
+    status: PropertyStatus;
+    thumbnailUrl: string | null;
+    createdAt: Date;
+  }>;
+
+  try {
+    rows = await db
+      .select({
+        id: properties.id,
+        name: propertyTranslations.name,
+        type: properties.type,
+        status: properties.status,
+        thumbnailUrl: propertyPhotos.thumbnailUrl,
+        createdAt: properties.createdAt,
+      })
+      .from(properties)
+      .innerJoin(
+        hostProfiles,
+        and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, input.userId))
       )
-    )
-    .leftJoin(
-      propertyPhotos,
-      and(eq(propertyPhotos.propertyId, properties.id), eq(propertyPhotos.sortOrder, 0))
-    )
-    .where(cursorCondition)
-    .orderBy(desc(properties.createdAt), asc(properties.id))
-    .limit(limit);
+      .leftJoin(
+        propertyTranslations,
+        and(
+          eq(propertyTranslations.propertyId, properties.id),
+          eq(propertyTranslations.locale, input.locale)
+        )
+      )
+      .leftJoin(
+        propertyPhotos,
+        and(eq(propertyPhotos.propertyId, properties.id), eq(propertyPhotos.sortOrder, 0))
+      )
+      .where(cursorCondition)
+      .orderBy(desc(properties.createdAt), asc(properties.id))
+      .limit(limit);
+  } catch (err) {
+    logger.error(
+      { err, userId: input.userId, cursor: input.cursor },
+      "getHostProperties: DB query failed"
+    );
+    return { items: [], hasNextPage: false, nextCursor: null };
+  }
 
   const hasNextPage = rows.length > pageSize;
   const items: PropertyListItem[] = hasNextPage ? rows.slice(0, -1) : rows;
