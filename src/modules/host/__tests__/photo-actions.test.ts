@@ -99,19 +99,13 @@ function mockStorageRemoveError(message: string) {
 
 // ─── helpers for getPropertyPhotos tests ─────────────────────────────────────
 
-let createSignedUrlsMock: ReturnType<typeof vi.fn>;
-
 function mockAuthForGetPhotos(userId: string | null = USER_ID) {
-  createSignedUrlsMock = vi.fn();
   vi.mocked(createClient).mockResolvedValue({
     auth: {
       getUser: vi.fn().mockResolvedValue({
         data: { user: userId ? { id: userId } : null },
         error: userId ? null : new Error("no session"),
       }),
-    },
-    storage: {
-      from: vi.fn().mockReturnValue({ createSignedUrls: createSignedUrlsMock }),
     },
   } as any);
 }
@@ -504,10 +498,9 @@ describe("getPropertyPhotos", () => {
 
     const result = await getPropertyPhotos(PROPERTY_ID);
     expect(result).toEqual({ success: true, photos: [] });
-    expect(createSignedUrlsMock).not.toHaveBeenCalled();
   });
 
-  it("returns SIGNED_URL_FAILED when createSignedUrls errors", async () => {
+  it("returns photos with url on success", async () => {
     mockAuthForGetPhotos();
     vi.mocked(db.select)
       .mockReturnValueOnce({
@@ -525,74 +518,17 @@ describe("getPropertyPhotos", () => {
         }),
       } as any);
 
-    createSignedUrlsMock.mockResolvedValue({ data: null, error: new Error("storage error") });
-
     const result = await getPropertyPhotos(PROPERTY_ID);
-    expect(result).toEqual({ success: false, error: "SIGNED_URL_FAILED" });
-  });
-
-  it("returns photos with signedUrl on success", async () => {
-    mockAuthForGetPhotos();
-    vi.mocked(db.select)
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          innerJoin: vi.fn().mockReturnValue({
-            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
-          }),
-        }),
-      } as any)
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            orderBy: vi.fn().mockResolvedValue([PHOTO_ROW]),
-          }),
-        }),
-      } as any);
-
-    createSignedUrlsMock.mockResolvedValue({
-      data: [{ signedUrl: "https://signed.url/photo.jpg" }],
-      error: null,
-    });
-
-    const result = await getPropertyPhotos(PROPERTY_ID);
-    expect(result).toMatchObject({
+    expect(result).toEqual({
       success: true,
       photos: [
         {
           id: PHOTO_ROW.id,
           storagePath: PHOTO_ROW.storagePath,
-          sortOrder: 0,
-          signedUrl: "https://signed.url/photo.jpg",
+          url: PHOTO_ROW.url,
+          sortOrder: PHOTO_ROW.sortOrder,
         },
       ],
-    });
-  });
-
-  it("returns signedUrl: null when createSignedUrls returns undefined for a path", async () => {
-    mockAuthForGetPhotos();
-    vi.mocked(db.select)
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          innerJoin: vi.fn().mockReturnValue({
-            where: vi.fn().mockResolvedValue([{ id: PROPERTY_ID }]),
-          }),
-        }),
-      } as any)
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            orderBy: vi.fn().mockResolvedValue([PHOTO_ROW]),
-          }),
-        }),
-      } as any);
-
-    // Supabase returns an array with undefined for failed paths (not an error)
-    createSignedUrlsMock.mockResolvedValue({ data: [{ signedUrl: undefined }], error: null });
-
-    const result = await getPropertyPhotos(PROPERTY_ID);
-    expect(result).toMatchObject({
-      success: true,
-      photos: [{ id: PHOTO_ROW.id, signedUrl: null }],
     });
   });
 });

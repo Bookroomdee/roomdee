@@ -15,7 +15,6 @@ type Photo = {
   storagePath: string;
   url: string;
   sortOrder: number;
-  signedUrl: string | null; // null = storage failed for this path; caller must filter before display
 };
 type Result = { success: true; photos: Photo[] } | { success: false; error: string };
 
@@ -66,21 +65,5 @@ export async function getPropertyPhotos(propertyId: string): Promise<Result> {
     return { success: false, error: "DB_ERROR" };
   }
 
-  if (rows.length === 0) return { success: true, photos: [] };
-
-  // storagePath in DB includes the bucket subfolder prefix (e.g. "property-photos/userId/…")
-  // because createSignedUploadUrl was called with that full path — so use it as-is.
-  const paths = rows.map((r) => r.storagePath);
-  const { data: signed, error: signedError } = await supabase.storage
-    .from("property-photos")
-    .createSignedUrls(paths, 60 * 60); // 1hr TTL
-
-  if (signedError || !signed) return { success: false, error: "SIGNED_URL_FAILED" };
-
-  const photos: Photo[] = rows.map((row, i) => ({
-    ...row,
-    signedUrl: signed[i]?.signedUrl ?? null,
-  }));
-
-  return { success: true, photos };
+  return { success: true, photos: rows };
 }
