@@ -22,6 +22,7 @@
 | Create | `app/[locale]/(host)/properties/page.tsx`                | Page: auth guard, query call, list + empty state                                              |
 | Create | `app/[locale]/(host)/properties/new/page.tsx`            | Stub page — satisfies Next.js 16 typed-route validator until feat/create-property-form merges |
 | Modify | `src/modules/host/index.ts`                              | Export new query, types, component                                                            |
+| Modify | `next.config.ts`                                         | Broaden Supabase image pathname to cover `authenticated/` and direct bucket paths             |
 
 ---
 
@@ -691,6 +692,35 @@ Expected: Build completes with zero TypeScript errors
 ```bash
 git add src/modules/host/index.ts
 git commit -m "feat: export getHostProperties and PropertyCard from host module"
+```
+
+---
+
+## Task 6: Fix next/image Supabase hostname pattern
+
+**Files:**
+
+- Modify: `next.config.ts`
+
+**Why:** The original `remotePatterns` allowed only `/storage/v1/object/public/**`, but Supabase Storage also serves images via `/storage/v1/object/authenticated/**` (RLS-protected buckets) and direct bucket paths like `/storage/v1/object/property-photos/**`. `next/image` throws a 500 for any unmatched pathname, crashing the page.
+
+- [ ] **Step 1: Broaden the Supabase pathname pattern in `next.config.ts`**
+
+Change both `*.supabase.co` and `*.supabase.in` entries:
+
+```ts
+// Before
+pathname: "/storage/v1/object/public/**",
+
+// After
+pathname: "/storage/v1/object/**",
+```
+
+- [ ] **Step 2: Commit**
+
+```bash
+git add next.config.ts
+git commit -m "fix: broaden Supabase image pathname to cover authenticated and bucket paths"
 ```
 
 ---
