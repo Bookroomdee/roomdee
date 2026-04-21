@@ -261,7 +261,7 @@ describe("getPropertyPhotoSignedUrl", () => {
 describe("savePropertyPhoto", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  const VALID_STORAGE_PATH = `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`;
+  const VALID_STORAGE_PATH = `${USER_ID}/${PROPERTY_ID}/photo.jpg`;
   const VALID_INPUT = {
     propertyId: PROPERTY_ID,
     storagePath: VALID_STORAGE_PATH,
@@ -296,7 +296,7 @@ describe("savePropertyPhoto", () => {
     mockOwnership(true);
     const result = await savePropertyPhoto({
       ...VALID_INPUT,
-      storagePath: `property-photos/other-user/${PROPERTY_ID}/photo.jpg`,
+      storagePath: `other-user/${PROPERTY_ID}/photo.jpg`,
     });
     expect(result).toEqual({ success: false, error: "INVALID_STORAGE_PATH" });
   });
@@ -344,7 +344,7 @@ describe("savePropertyPhoto", () => {
 
 describe("deletePropertyPhoto", () => {
   const PHOTO_ID = "550e8400-e29b-41d4-a716-446655440001";
-  const STORAGE_PATH = `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`;
+  const STORAGE_PATH = `${USER_ID}/${PROPERTY_ID}/photo.jpg`;
 
   beforeEach(() => vi.clearAllMocks());
 
@@ -420,7 +420,7 @@ describe("deletePropertyPhoto", () => {
 describe("getPropertyPhotos", () => {
   const PHOTO_ROW = {
     id: "550e8400-e29b-41d4-a716-446655440002",
-    storagePath: `property-photos/${USER_ID}/${PROPERTY_ID}/photo.jpg`,
+    storagePath: `${USER_ID}/${PROPERTY_ID}/photo.jpg`,
     url: "https://example.com/photo.jpg",
     sortOrder: 0,
   };

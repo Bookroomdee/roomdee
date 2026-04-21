@@ -94,7 +94,7 @@ export async function getPropertyPhotoSignedUrl(
 
   // 6. Generate server-side filename (never use client filename — prevents path traversal)
   const ext = MIME_EXT[validInput.mimeType];
-  const storagePath = `property-photos/${user.id}/${validInput.propertyId}/${randomUUID()}.${ext}`;
+  const storagePath = `${user.id}/${validInput.propertyId}/${randomUUID()}.${ext}`;
 
   // 7. Create signed upload URL (1hr TTL)
   // createSignedUploadUrl only accepts { upsert } — TTL is set at bucket level in Supabase Dashboard

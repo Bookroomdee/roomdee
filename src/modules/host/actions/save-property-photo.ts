@@ -56,7 +56,8 @@ export async function savePropertyPhoto(input: {
     );
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
-  const expectedPrefix = `property-photos/${user.id}/${data.propertyId}/`;
+  // storagePath is path within the bucket (no bucket name prefix) e.g. "userId/propertyId/uuid.jpg"
+  const expectedPrefix = `${user.id}/${data.propertyId}/`;
   if (!data.storagePath.startsWith(expectedPrefix)) {
     logger.warn(
       { userId: user.id, storagePath: data.storagePath },
@@ -65,8 +66,8 @@ export async function savePropertyPhoto(input: {
     return { success: false, error: "INVALID_STORAGE_PATH" };
   }
 
-  // 5. Derive URL server-side — never trust client-supplied URL (FIND-001)
-  const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${data.storagePath}`;
+  // 5. Derive URL server-side — bucket name is hardcoded, storagePath is path within bucket
+  const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/property-photos/${data.storagePath}`;
 
   // 6. Insert photo metadata — return DB row ID so client can sync dbId for deletePropertyPhoto
   try {
