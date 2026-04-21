@@ -4899,3 +4899,271 @@ The following test cases are missing and should be added to close coverage gaps:
 | `photo-actions.test.ts`         | `savePropertyPhoto` INSERT_FAILED — `db.insert().returning()` returns `[]`  |
 | `photo-actions.test.ts`         | `getPropertyPhotoSignedUrl` DB_ERROR — ownership check `db.select` throws   |
 | `photo-actions.test.ts`         | `getPropertyPhotos` DB_ERROR — photos fetch throws after ownership succeeds |
+
+---
+
+## Round 5 — Public Bucket Migration (2026-04-21)
+
+**Context:** `property-photos` Supabase Storage bucket changed from **private → public** so property photos can be displayed to unauthenticated guests browsing listings. Three files must be updated to stop using signed URLs and start using permanent public URLs instead.
+
+**Security posture after change:**
+
+- Ownership checks (DB JOIN `properties → hostProfiles → userId`) remain intact on all write/delete actions — no regression.
+- Path traversal + prefix checks in `save-property-photo.ts` remain intact.
+- READ access is now open to anyone with the URL (by design — guests must see photos).
+- WRITE/DELETE still requires authenticated host who owns the property.
+
+**Files to modify:**
+
+| File                                               | Change                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/modules/host/actions/save-property-photo.ts`  | `/authenticated/` → `/public/` in derived URL                                                          |
+| `src/modules/host/actions/get-property-photos.ts`  | Remove `createSignedUrls` call; remove `signedUrl` from `Photo` type; return `url` from DB directly    |
+| `src/modules/host/components/steps/PhotoStep.tsx`  | Remove `PhotoWithUrl` type predicate + `.filter`; use `p.url` for `preview`                            |
+| `src/modules/host/__tests__/photo-actions.test.ts` | Remove `createSignedUrlsMock`; delete `SIGNED_URL_FAILED` + `signedUrl: null` tests; update assertions |
+
+---
+
+### Task R5-1: Fix URL derivation in `save-property-photo.ts`
+
+**Files:**
+
+- Modify: `src/modules/host/actions/save-property-photo.ts:69`
+- Modify: `src/modules/host/__tests__/photo-actions.test.ts` (URL assertion)
+
+- [x] **Step 1: Update URL derivation**
+
+In `save-property-photo.ts` line 69, change:
+
+```ts
+const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/authenticated/${data.storagePath}`;
+```
+
+to:
+
+```ts
+const derivedUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${data.storagePath}`;
+```
+
+- [x] **Step 2: Update test assertion**
+
+In `photo-actions.test.ts`, find the `savePropertyPhoto` success test that asserts the URL. Change `/authenticated/` → `/public/` in the expected URL string.
+
+- [x] **Step 3: Run tests**
+
+```bash
+pnpm test src/modules/host/__tests__/photo-actions.test.ts
+```
+
+Expected: savePropertyPhoto tests all pass.
+
+- [x] **Step 4: Commit**
+
+```bash
+git add src/modules/host/actions/save-property-photo.ts src/modules/host/__tests__/photo-actions.test.ts
+git commit -m "fix(host): derive public storage URL for property photos (bucket now public)"
+```
+
+---
+
+### Task R5-2: Remove signed URL logic from `get-property-photos.ts`
+
+**Files:**
+
+- Modify: `src/modules/host/actions/get-property-photos.ts`
+- Modify: `src/modules/host/__tests__/photo-actions.test.ts`
+
+- [x] **Step 1: Rewrite `get-property-photos.ts`**
+
+Replace the entire file with:
+
+```ts
+"use server";
+
+import { eq, and } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/shared/db";
+import { properties, propertyPhotos } from "@/shared/db/schema/property";
+import { hostProfiles } from "@/shared/db/schema/user";
+import { createClient } from "@/shared/lib/supabase/server";
+import { logger } from "@/shared/lib/logger";
+
+const uuidSchema = z.string().uuid();
+
+type Photo = {
+  id: string;
+  storagePath: string;
+  url: string;
+  sortOrder: number;
+};
+type Result = { success: true; photos: Photo[] } | { success: false; error: string };
+
+export async function getPropertyPhotos(propertyId: string): Promise<Result> {
+  if (!uuidSchema.safeParse(propertyId).success)
+    return { success: false, error: "INVALID_PROPERTY_ID" };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "UNAUTHORIZED" };
+
+  let owned: { id: string }[];
+  try {
+    owned = await db
+      .select({ id: properties.id })
+      .from(properties)
+      .innerJoin(
+        hostProfiles,
+        and(eq(hostProfiles.id, properties.hostId), eq(hostProfiles.userId, user.id))
+      )
+      .where(eq(properties.id, propertyId));
+  } catch (err) {
+    logger.error(
+      { err, userId: user.id, propertyId },
+      "getPropertyPhotos: DB ownership check failed"
+    );
+    return { success: false, error: "DB_ERROR" };
+  }
+  if (owned.length === 0) return { success: false, error: "NOT_FOUND" };
+
+  let rows: { id: string; storagePath: string; url: string; sortOrder: number }[];
+  try {
+    rows = await db
+      .select({
+        id: propertyPhotos.id,
+        storagePath: propertyPhotos.storagePath,
+        url: propertyPhotos.url,
+        sortOrder: propertyPhotos.sortOrder,
+      })
+      .from(propertyPhotos)
+      .where(eq(propertyPhotos.propertyId, propertyId))
+      .orderBy(propertyPhotos.sortOrder);
+  } catch (err) {
+    logger.error({ err, userId: user.id, propertyId }, "getPropertyPhotos: DB photos fetch failed");
+    return { success: false, error: "DB_ERROR" };
+  }
+
+  return { success: true, photos: rows };
+}
+```
+
+- [x] **Step 2: Update `getPropertyPhotos` tests in `photo-actions.test.ts`**
+
+Remove:
+
+- `createSignedUrlsMock` variable and its setup in `beforeEach`
+- `from: vi.fn().mockReturnValue({ createSignedUrls: createSignedUrlsMock })` from storage mock
+- Test: `"returns SIGNED_URL_FAILED when createSignedUrls errors"`
+- Test: `"returns signedUrl: null when createSignedUrls returns undefined for a path"`
+
+Update success test `"returns photos with signedUrl on success"` → rename to `"returns photos with url on success"` and change assertion to:
+
+```ts
+expect(result).toEqual({
+  success: true,
+  photos: [
+    {
+      id: PHOTO_ROW.id,
+      storagePath: PHOTO_ROW.storagePath,
+      url: PHOTO_ROW.url,
+      sortOrder: PHOTO_ROW.sortOrder,
+    },
+  ],
+});
+```
+
+- [x] **Step 3: Run tests**
+
+```bash
+pnpm test src/modules/host/__tests__/photo-actions.test.ts
+```
+
+Expected: all getPropertyPhotos tests pass, no references to `createSignedUrls` remain.
+
+- [x] **Step 4: Commit**
+
+```bash
+git add src/modules/host/actions/get-property-photos.ts src/modules/host/__tests__/photo-actions.test.ts
+git commit -m "fix(host): remove signed URL logic from getPropertyPhotos — bucket is now public"
+```
+
+---
+
+### Task R5-3: Update `PhotoStep.tsx` to use public URL for preview
+
+**Files:**
+
+- Modify: `src/modules/host/components/steps/PhotoStep.tsx`
+
+- [x] **Step 1: Remove signed URL restore logic, use `url` directly**
+
+Find the `useEffect` restore block. Replace:
+
+```ts
+type PhotoWithUrl = (typeof result.photos)[number] & { signedUrl: string };
+const restored: UploadedPhoto[] = result.photos
+  .filter((p): p is PhotoWithUrl => p.signedUrl !== null)
+  .map((p) => ({
+    id: p.id,
+    dbId: p.id,
+    preview: p.signedUrl,
+    status: "done" as const,
+    storagePath: p.storagePath,
+    url: p.url,
+    sortOrder: p.sortOrder,
+  }));
+```
+
+with:
+
+```ts
+const restored: UploadedPhoto[] = result.photos.map((p) => ({
+  id: p.id,
+  dbId: p.id,
+  preview: p.url, // public bucket — permanent URL, no TTL
+  status: "done" as const,
+  storagePath: p.storagePath,
+  url: p.url,
+  sortOrder: p.sortOrder,
+}));
+```
+
+- [x] **Step 2: Run full test suite**
+
+```bash
+pnpm test
+```
+
+Expected: all 74 tests pass (minus the 2 removed signed URL tests = 72 tests).
+
+- [x] **Step 3: Commit**
+
+```bash
+git add src/modules/host/components/steps/PhotoStep.tsx
+git commit -m "fix(host): use public URL for restored photo preview in PhotoStep"
+```
+
+---
+
+## Round 5 — Hotfix: storagePath bucket prefix bug (2026-04-21)
+
+**Context:** After R5 was merged, photos still showed as broken images after page reload. Root cause: `storagePath` was constructed with `property-photos/` prefix (e.g. `property-photos/userId/propertyId/uuid.jpg`), which meant the file was stored at path `property-photos/userId/...` **inside** the `property-photos` bucket. The derived public URL omitted this extra `property-photos/` nesting — causing a path mismatch.
+
+**Additionally:** Supabase Storage INSERT RLS policy checked `(storage.foldername(name))[2] = auth.uid()` (index 2 = userId when path was `property-photos/userId/...`). After removing the bucket prefix from storagePath, the userId is now at index 1 — so the policy also needed updating.
+
+**Files modified:**
+
+| File                                                        | Change                                                                                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/modules/host/actions/get-property-photo-signed-url.ts` | storagePath: removed `property-photos/` prefix → `userId/propertyId/uuid.ext`                                                                  |
+| `src/modules/host/actions/save-property-photo.ts`           | `expectedPrefix`: `property-photos/userId/propertyId/` → `userId/propertyId/`; `derivedUrl`: explicitly prepend `property-photos/` bucket name |
+| `src/modules/host/__tests__/photo-actions.test.ts`          | Updated all storagePath fixtures to new format                                                                                                 |
+| Supabase Dashboard (Storage RLS)                            | INSERT/DELETE policies: `(storage.foldername(name))[2]` → `[1]`; SELECT policies removed (redundant on public bucket)                          |
+
+**Commits:**
+
+- `fix(host): remove bucket name prefix from storagePath — fix broken public photo URLs`
+
+**Test result:** 72/72 pass ✅
