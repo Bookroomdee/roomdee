@@ -751,6 +751,19 @@ After running `pnpm dev`, navigate to `http://localhost:3000/th/properties` (or 
 
 ---
 
+## Post-Review Fixes (applied after code review)
+
+> Issues found by senior code review — fixed before merge.
+
+| #   | Severity | Fix                                                                                                                                                                                                                        |
+| --- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Major    | **Cursor test gap** — exported `mockWhere` from `vi.hoisted` and added 2 tests: (a) no cursor → `where(undefined)`, (b) valid cursor → `where(expect.anything())`. Prevents silent removal of cursor condition from query. |
+| 2   | Minor    | **Duplicate `aria-label`** — removed `aria-label={displayName}` from `<Link>` in `PropertyCard.tsx`; `<h3>` already provides the accessible name.                                                                          |
+| 3   | Minor    | **Pagination link accessibility** — added `aria-label={t("pagination.nextLabel")}` to "Next →" link; added `pagination.nextLabel` key to `en.json` and `th.json`.                                                          |
+| 4   | Minor    | **Tailwind canonical classes** — replaced `flex-shrink-0` → `shrink-0` in `PropertyCard.tsx` (Tailwind v3+ canonical form).                                                                                                |
+
+---
+
 ## Security Review Notes
 
 > Applied via security-reviewer and code-reviewer lenses.

@@ -372,7 +372,8 @@
       "rental_house": "Rental House"
     },
     "pagination": {
-      "next": "Next"
+      "next": "Next",
+      "nextLabel": "Load next page of properties"
     }
   }
 }

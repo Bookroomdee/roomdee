@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockLimit, mockSelect } = vi.hoisted(() => {
+const { mockLimit, mockSelect, mockWhere } = vi.hoisted(() => {
   const mockLimit = vi.fn();
+  const mockWhere = vi.fn();
   const self: Record<string, unknown> = {};
-  ["from", "innerJoin", "leftJoin", "where", "orderBy"].forEach((m) => {
+  ["from", "innerJoin", "leftJoin", "orderBy"].forEach((m) => {
     self[m] = vi.fn(() => self);
   });
+  self["where"] = mockWhere.mockReturnValue(self);
   self["limit"] = mockLimit;
   const mockSelect = vi.fn(() => self);
-  return { mockLimit, mockSelect };
+  return { mockLimit, mockSelect, mockWhere };
 });
 
 vi.mock("@/shared/db", () => ({
@@ -133,6 +135,20 @@ describe("getHostProperties", () => {
     const result = await getHostProperties({ userId: "user-1", locale: "en", pageSize: 5 });
     expect(result.items).toHaveLength(5);
     expect(result.hasNextPage).toBe(true);
+  });
+
+  it("passes undefined to where() when no cursor is given (first page)", async () => {
+    mockLimit.mockResolvedValue([]);
+    await getHostProperties({ userId: "user-1", locale: "en" });
+    expect(mockWhere).toHaveBeenCalledWith(undefined);
+  });
+
+  it("passes a non-undefined condition to where() when a valid cursor is given", async () => {
+    const now = new Date("2026-04-20T10:00:00.000Z");
+    mockLimit.mockResolvedValue([]);
+    const cursor = encodeCursor(now, "prop-abc");
+    await getHostProperties({ userId: "user-1", locale: "en", cursor });
+    expect(mockWhere).toHaveBeenCalledWith(expect.anything());
   });
 
   it("treats a malformed cursor as first page (graceful fallback)", async () => {

@@ -84,6 +84,7 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
               <Link
                 href={`/properties?cursor=${nextCursor}`}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                aria-label={t("pagination.nextLabel")}
               >
                 {t("pagination.next")} →
               </Link>

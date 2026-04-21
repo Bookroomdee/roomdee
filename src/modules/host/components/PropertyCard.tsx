@@ -26,10 +26,9 @@ export async function PropertyCard({ item }: PropertyCardProps) {
     <Link
       href={`/properties/${item.id}/edit`}
       className="flex gap-4 p-4 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-      aria-label={displayName}
     >
       {/* Cover photo — 96×96 px matching Booking.com/Agoda card thumbnail style */}
-      <div className="relative w-24 h-24 flex-shrink-0 rounded overflow-hidden">
+      <div className="relative w-24 h-24 shrink-0 rounded overflow-hidden">
         {item.thumbnailUrl ? (
           <Image
             src={item.thumbnailUrl}
@@ -59,7 +58,7 @@ export async function PropertyCard({ item }: PropertyCardProps) {
         </span>
       </div>
 
-      <span className="text-sm text-blue-600 flex-shrink-0 self-center" aria-hidden="true">
+      <span className="text-sm text-blue-600 shrink-0 self-center" aria-hidden="true">
         {t("edit")} →
       </span>
     </Link>
