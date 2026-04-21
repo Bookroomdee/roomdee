@@ -1,0 +1,248 @@
+-- ============================================================
+-- RLS Verification Script — Host Table Isolation Tests
+-- ============================================================
+-- Purpose: Verify that RLS policies correctly isolate host data
+--          and prevent cross-host IDOR attacks.
+--
+-- How to run (Supabase SQL Editor):
+--   1. Replace the UUIDs in the SETUP block below with real values
+--      from your database. Seed test data if needed (see comments).
+--   2. Run each BEGIN/ROLLBACK block individually.
+--   3. Verify actual output matches the "Expected" comment.
+--   4. ROLLBACK ensures no test data persists between blocks.
+--
+-- Required test data:
+--   - Host A: a real user with a host_profile (HOST_A_USER_ID)
+--   - Host B: a different user with a host_profile (HOST_B_USER_ID)
+--   - Property A: owned by Host A, status = 'draft' (PROPERTY_A_ID)
+--   - An active Property C: owned by Host A, status = 'active' (PROPERTY_C_ID)
+--   - Room Type A: under PROPERTY_A_ID (ROOM_TYPE_A_ID)
+-- ============================================================
+
+-- ============================================================
+-- SETUP — replace these with real UUIDs from your database
+-- ============================================================
+-- HOST_A_USER_ID   = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+-- HOST_B_USER_ID   = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+-- PROPERTY_A_ID    = 'cccccccc-cccc-cccc-cccc-cccccccccccc'  -- Host A, status='draft'
+-- PROPERTY_C_ID    = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee'  -- Host A, status='active'
+-- ROOM_TYPE_A_ID   = 'dddddddd-dddd-dddd-dddd-dddddddddddd'  -- under PROPERTY_A_ID
+
+-- ============================================================
+-- TEST 1: Host B cannot SELECT Host A's draft property
+-- Expected: 0 rows (draft is not 'active'; Host B is not the owner)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  -- Verify auth.uid() resolves correctly before running the test
+  SELECT auth.uid() AS resolved_uid;
+  -- Must equal HOST_B_USER_ID. If NULL, stop — Supabase runtime context is wrong.
+
+  SELECT 'TEST 1 — Host B SELECT draft property of Host A' AS test;
+  SELECT id, status FROM properties
+  WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: 0 rows
+ROLLBACK;
+
+-- ============================================================
+-- TEST 2: Host B cannot UPDATE Host A's property
+-- Expected: UPDATE 0 (USING filters out the row before update attempt)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 2 — Host B UPDATE Host A property' AS test;
+  UPDATE properties SET status = 'active'
+  WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: UPDATE 0
+ROLLBACK;
+
+-- ============================================================
+-- TEST 3: Host B cannot DELETE Host A's property
+-- Expected: DELETE 0
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 3 — Host B DELETE Host A property' AS test;
+  DELETE FROM properties WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: DELETE 0
+ROLLBACK;
+
+-- ============================================================
+-- TEST 4: Host B cannot SELECT Host A's room type pricing
+-- Expected: 0 rows (property is draft; Host B is not the owner)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 4 — Host B SELECT Host A room_type_pricing' AS test;
+  SELECT * FROM room_type_pricing
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: 0 rows
+ROLLBACK;
+
+-- ============================================================
+-- TEST 5: Host A cannot INSERT availability with source = 'channex'
+-- Expected: ERROR — new row violates WITH CHECK on "availability_insert"
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 5 — Host A INSERT availability with source=channex' AS test;
+  INSERT INTO availability (room_type_id, date, status, available_count, source)
+  VALUES (
+    'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    CURRENT_DATE + 1,
+    'available',
+    5,
+    'channex'
+  );
+  -- Expected: ERROR — new row violates row security policy "availability_insert"
+ROLLBACK;
+
+-- ============================================================
+-- TEST 6: Host A cannot UPDATE availability to source = 'channex'
+-- Expected: ERROR — new row violates WITH CHECK on "availability_update"
+-- Note: WITH CHECK failure raises an ERROR (not silent UPDATE 0).
+--       UPDATE 0 would mean USING filtered out the row (different path).
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 6 — Host A UPDATE availability.source to channex' AS test;
+  UPDATE availability
+  SET source = 'channex'
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: ERROR — new row violates row security policy "availability_update"
+ROLLBACK;
+
+-- ============================================================
+-- TEST 7: Host A CAN read their own draft property (positive test)
+-- Expected: 1 row returned
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 7 — Host A SELECT their own draft property' AS test;
+  SELECT id, status FROM properties
+  WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: 1 row with status = 'draft'
+ROLLBACK;
+
+-- ============================================================
+-- TEST 8: Anonymous guest sees ONLY active properties
+-- Expected: only rows with status = 'active'
+-- Requires: at least 1 draft and 1 active property exist in the DB
+-- ============================================================
+BEGIN;
+  SET LOCAL role = anon;
+
+  SELECT 'TEST 8 — Anonymous guest SELECT all properties' AS test;
+  SELECT id, status FROM properties;
+  -- Expected: only rows where status = 'active'
+  -- Must NOT include: 'draft', 'pending_review', 'suspended', 'archived'
+
+  -- Verification: this query should return 0 rows if RLS is working
+  SELECT id, status FROM properties WHERE status != 'active';
+  -- Expected: 0 rows
+ROLLBACK;
+
+-- ============================================================
+-- TEST 9: Host B cannot read Host A's property_photos (draft)
+-- Expected: 0 rows
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 9 — Host B SELECT Host A property_photos (draft)' AS test;
+  SELECT id FROM property_photos
+  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: 0 rows
+ROLLBACK;
+
+-- ============================================================
+-- TEST 10: Host B cannot read Host A's availability
+-- Expected: 0 rows (property is draft)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 10 — Host B SELECT Host A availability' AS test;
+  SELECT id, date, available_count FROM availability
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: 0 rows
+ROLLBACK;
+
+-- ============================================================
+-- TEST 11: Host B cannot INSERT into Host A's property (cross-host injection)
+-- Expected: ERROR — new row violates WITH CHECK on "property_translations_insert"
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 11 — Host B INSERT property_translation into Host A property' AS test;
+  INSERT INTO property_translations
+    (property_id, locale, name, description, address, city, province)
+  VALUES
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'en',
+     'Injected', 'Malicious description', 'Evil St', 'Bangkok', 'BKK');
+  -- Expected: ERROR — new row violates row security policy "property_translations_insert"
+ROLLBACK;
+
+-- ============================================================
+-- TEST 12: Host A CAN INSERT availability with source = 'platform'
+-- Expected: INSERT 1 (positive test — platform source is allowed)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 12 — Host A INSERT availability with source=platform' AS test;
+  INSERT INTO availability (room_type_id, date, status, available_count, source)
+  VALUES (
+    'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    CURRENT_DATE + 30,
+    'available',
+    3,
+    'platform'
+  );
+  -- Expected: INSERT 1
+ROLLBACK;
+
+-- ============================================================
+-- SUMMARY CHECKLIST
+-- ============================================================
+-- [ ] TEST 1:  Host B cannot SELECT draft property of Host A        → 0 rows
+-- [ ] TEST 2:  Host B cannot UPDATE Host A's property               → UPDATE 0
+-- [ ] TEST 3:  Host B cannot DELETE Host A's property               → DELETE 0
+-- [ ] TEST 4:  Host B cannot SELECT Host A's pricing                → 0 rows
+-- [ ] TEST 5:  source='channex' INSERT blocked                      → ERROR
+-- [ ] TEST 6:  source='channex' UPDATE blocked                      → ERROR
+-- [ ] TEST 7:  Host A CAN read their own draft property             → 1 row
+-- [ ] TEST 8:  Anonymous guest sees only active properties          → active only
+-- [ ] TEST 9:  Host B cannot read Host A's property_photos          → 0 rows
+-- [ ] TEST 10: Host B cannot read Host A's availability             → 0 rows
+-- [ ] TEST 11: Host B cannot INSERT into Host A's property          → ERROR
+-- [ ] TEST 12: Host A CAN insert platform availability              → INSERT 1
