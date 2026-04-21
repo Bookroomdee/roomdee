@@ -8,7 +8,9 @@
     "home": "Home",
     "loading": "Loading...",
     "error": "Something went wrong",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "yes": "Yes",
+    "no": "No"
   },
   "auth": {
     "oauthPending": "Redirecting...",
