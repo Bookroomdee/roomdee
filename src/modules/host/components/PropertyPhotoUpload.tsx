@@ -165,8 +165,10 @@ export function PropertyPhotoUpload({ propertyId, photos, onPhotosChange }: Prop
     if (photo.storagePath && photo.dbId) {
       deletePropertyPhoto(photo.dbId).then((result) => {
         if (!result.success) {
-          // Revert optimistic removal — put photo back so it reappears instead of becoming a ghost
-          onPhotosChange((prev) => [...prev, { ...photo }]);
+          // Revert optimistic removal — restore photo at original position by sortOrder
+          onPhotosChange((prev) =>
+            [...prev, { ...photo }].sort((a, b) => a.sortOrder - b.sortOrder)
+          );
         }
       });
     }
