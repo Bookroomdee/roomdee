@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "@/shared/lib/i18n/routing";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/shared/lib/i18n/routing";
@@ -25,7 +25,7 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
   // Narrow locale to the literal union type — next-intl routing guarantees valid locales,
   // but Drizzle's typed column requires the narrowed type.
   const localeResult = z.enum(LOCALES).safeParse(rawLocale);
-  if (!localeResult.success) redirect("/");
+  if (!localeResult.success) redirect("/th");
   const locale = localeResult.data;
 
   // Always use getUser() — never trust cookies directly for auth decisions.
@@ -36,7 +36,7 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect(`/login?next=/${locale}/properties`);
+    redirect(`/${locale}/login?next=/${locale}/properties`);
   }
 
   const t = await getTranslations("propertyList");
