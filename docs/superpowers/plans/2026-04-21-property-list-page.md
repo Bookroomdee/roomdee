@@ -755,12 +755,32 @@ After running `pnpm dev`, navigate to `http://localhost:3000/th/properties` (or 
 
 > Issues found by senior code review — fixed before merge.
 
-| #   | Severity | Fix                                                                                                                                                                                                                        |
-| --- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Major    | **Cursor test gap** — exported `mockWhere` from `vi.hoisted` and added 2 tests: (a) no cursor → `where(undefined)`, (b) valid cursor → `where(expect.anything())`. Prevents silent removal of cursor condition from query. |
-| 2   | Minor    | **Duplicate `aria-label`** — removed `aria-label={displayName}` from `<Link>` in `PropertyCard.tsx`; `<h3>` already provides the accessible name.                                                                          |
-| 3   | Minor    | **Pagination link accessibility** — added `aria-label={t("pagination.nextLabel")}` to "Next →" link; added `pagination.nextLabel` key to `en.json` and `th.json`.                                                          |
-| 4   | Minor    | **Tailwind canonical classes** — replaced `flex-shrink-0` → `shrink-0` in `PropertyCard.tsx` (Tailwind v3+ canonical form).                                                                                                |
+### Round 1 (self-review)
+
+| #   | Severity | Fix                                                                                                                                                                                                                       |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Major    | **Cursor test gap** — exported `mockWhere` from `vi.hoisted` and added 2 tests: (a) no cursor → `where(undefined)`, (b) valid cursor → `where(mock.calls[0][0])`. Prevents silent removal of cursor condition from query. |
+| 2   | Minor    | **Duplicate `aria-label`** — removed `aria-label={displayName}` from `<Link>` in `PropertyCard.tsx`; `<h3>` already provides the accessible name.                                                                         |
+| 3   | Minor    | **Pagination link accessibility** — added `aria-label={t("pagination.nextLabel")}` to "Next →" link; added `pagination.nextLabel` key to `en.json` and `th.json`.                                                         |
+| 4   | Minor    | **Tailwind canonical classes** — replaced `flex-shrink-0` → `shrink-0` in `PropertyCard.tsx` (Tailwind v3+ canonical form).                                                                                               |
+
+### Round 2 (teammate PR review — @Witchaya-Dithiphan)
+
+| #      | Severity | Fix                                                                                                                                                                                                               |
+| ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MAJ-01 | Major    | **No try/catch in getHostProperties** — wrapped DB query in try/catch; `logger.error({ err, userId, cursor })` on failure; returns `{ items: [], hasNextPage: false, nextCursor: null }` instead of throwing 500. |
+| MAJ-02 | Major    | **next.config.ts pathname not broadened** — changed `/storage/v1/object/public/**` → `/storage/v1/object/**` (covers `authenticated/` paths for legacy DB records).                                               |
+| MIN-01 | Minor    | **No authError check + no ?next= redirect** — destructure `error: authError` from `getUser()`; redirect to `/${locale}/login?next=/${locale}/properties` on error or missing user.                                |
+| MIN-02 | Minor    | **DoS via long cursor** — added `if (cursor.length > 200) return null` guard in `decodeCursor`.                                                                                                                   |
+| MIN-03 | Minor    | **aria-hidden on wrong element** — moved `aria-hidden="true"` from placeholder `<div>` to inner `<span>` so the div itself is accessible as a structural landmark.                                                |
+| MIN-05 | Minor    | **Weak cursor condition assertion** — replaced `expect.anything()` with `mock.calls[0][0]` + `toBeDefined()` for a more intentional assertion.                                                                    |
+| MIN-06 | Minor    | **Missing tests** — added: (a) cursor past last page → empty, (b) DB throws → graceful empty, (c) cursor length > 200 → null.                                                                                     |
+
+### Round 2 — CI fix
+
+| #   | Issue                        | Fix                                                                                                                                                                                                                                         |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **TypeScript build failure** | `redirect` from `@/shared/lib/i18n/routing` (next-intl v4) requires `{ href, locale }` object — not a plain string. Switched import to `next/navigation` (consistent with all layouts). Added explicit locale prefix to all redirect paths. |
 
 ---
 
