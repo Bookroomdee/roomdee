@@ -40,25 +40,22 @@ CREATE INDEX IF NOT EXISTS idx_property_photos_property_id
 -- property_amenities(property_id) is part of the composite PK — already indexed
 
 -- 2-hop child tables: room_type_id → room_types.id (PK, already indexed)
-CREATE INDEX IF NOT EXISTS idx_room_type_translations_room_type_id
-  ON room_type_translations (room_type_id);
-
-CREATE INDEX IF NOT EXISTS idx_room_type_photos_room_type_id
-  ON room_type_photos (room_type_id);
-
+-- idx_room_type_translations_room_type_id: SKIPPED — covered by the Drizzle-generated
+--   composite unique index room_type_translations_room_type_id_locale_idx(room_type_id, locale)
+-- idx_room_type_photos_room_type_id: SKIPPED — covered by the Drizzle-generated
+--   composite unique index room_type_photos_room_type_id_sort_order_idx(room_type_id, sort_order)
 CREATE INDEX IF NOT EXISTS idx_room_type_pricing_room_type_id
   ON room_type_pricing (room_type_id);
 
 CREATE INDEX IF NOT EXISTS idx_seasonal_pricing_room_type_id
   ON seasonal_pricing (room_type_id);
 
-CREATE INDEX IF NOT EXISTS idx_availability_room_type_id
-  ON availability (room_type_id);
+-- idx_availability_room_type_id: SKIPPED — room_type_id is the leading column of
+--   idx_availability_room_date(room_type_id, date, status); prefix is sufficient.
 
 -- Ownership chain traversal indexes
-CREATE INDEX IF NOT EXISTS idx_host_profiles_user_id
-  ON host_profiles (user_id);
-
+-- idx_host_profiles_user_id: SKIPPED — host_profiles.user_id has a UNIQUE constraint;
+--   Postgres automatically creates a unique index that serves the same purpose.
 CREATE INDEX IF NOT EXISTS idx_properties_host_id_status
   ON properties (host_id, status);
 
@@ -628,10 +625,13 @@ CREATE POLICY "seasonal_pricing_delete" ON seasonal_pricing
 ALTER TABLE availability ENABLE ROW LEVEL SECURITY;
 ALTER TABLE availability FORCE ROW LEVEL SECURITY;
 
--- Hosts see all their own availability (all statuses)
--- Guests see availability for active properties (to check booking dates)
+-- Hosts see all their own availability (all sources: platform + channex)
+-- Guests (anon/authenticated non-host) see availability for active properties
+-- to check booking dates. No source filter on the guest branch is intentional:
+-- guests need to see the merged inventory picture (platform + channex rows).
 CREATE POLICY "availability_select" ON availability
   FOR SELECT USING (
+    -- Host branch: owner sees all rows regardless of source
     EXISTS (
       SELECT 1 FROM room_types rt
       JOIN properties p ON p.id = rt.property_id
@@ -639,6 +639,7 @@ CREATE POLICY "availability_select" ON availability
       WHERE rt.id = availability.room_type_id
         AND hp.user_id = auth.uid()
     )
+    -- Guest branch: sees merged inventory for active properties (all sources intentional)
     OR EXISTS (
       SELECT 1 FROM room_types rt
       JOIN properties p ON p.id = rt.property_id
@@ -660,12 +661,14 @@ CREATE POLICY "availability_insert" ON availability
     )
   );
 
--- USING: which existing rows the host can target for update
--- WITH CHECK: new row values must keep source = 'platform'
+-- USING: restrict targeting to platform-sourced rows only (host must not
+--        be able to touch channex rows even if other columns are unchanged)
+-- WITH CHECK: new row values must also keep source = 'platform'
 CREATE POLICY "availability_update" ON availability
   FOR UPDATE
   USING (
-    EXISTS (
+    source = 'platform'
+    AND EXISTS (
       SELECT 1 FROM room_types rt
       JOIN properties p ON p.id = rt.property_id
       JOIN host_profiles hp ON hp.id = p.host_id
@@ -684,9 +687,11 @@ CREATE POLICY "availability_update" ON availability
     )
   );
 
+-- source = 'platform' in USING ensures hosts cannot delete channex-owned rows
 CREATE POLICY "availability_delete" ON availability
   FOR DELETE USING (
-    EXISTS (
+    source = 'platform'
+    AND EXISTS (
       SELECT 1 FROM room_types rt
       JOIN properties p ON p.id = rt.property_id
       JOIN host_profiles hp ON hp.id = p.host_id

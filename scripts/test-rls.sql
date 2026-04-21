@@ -113,9 +113,16 @@ ROLLBACK;
 
 -- ============================================================
 -- TEST 6: Host A cannot UPDATE availability to source = 'channex'
--- Expected: ERROR — new row violates WITH CHECK on "availability_update"
--- Note: WITH CHECK failure raises an ERROR (not silent UPDATE 0).
---       UPDATE 0 would mean USING filtered out the row (different path).
+-- Requires: at least one availability row exists with source='platform'
+--           for ROOM_TYPE_A_ID. Insert one first or use Test 12's INSERT.
+--
+-- Expected outcomes (two distinct paths):
+--   a) If a source='platform' row EXISTS for this room_type_id:
+--      ERROR — new row violates row security policy "availability_update"
+--      (USING passes, WITH CHECK blocks the channex write)
+--   b) If NO platform row exists for this room_type_id:
+--      UPDATE 0 — USING filters out everything (no platform rows to target)
+--      This is still correct; there is simply nothing to corrupt.
 -- ============================================================
 BEGIN;
   SET LOCAL role = authenticated;
@@ -123,6 +130,13 @@ BEGIN;
 
   SELECT auth.uid() AS resolved_uid;
   SELECT 'TEST 6 — Host A UPDATE availability.source to channex' AS test;
+
+  -- Seed a platform row so the USING clause has something to match
+  INSERT INTO availability (room_type_id, date, status, available_count, source)
+  VALUES ('dddddddd-dddd-dddd-dddd-dddddddddddd', CURRENT_DATE + 2, 'available', 2, 'platform')
+  ON CONFLICT DO NOTHING;
+
+  -- Now attempt to flip source to channex — must raise ERROR
   UPDATE availability
   SET source = 'channex'
   WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
@@ -232,6 +246,80 @@ BEGIN;
 ROLLBACK;
 
 -- ============================================================
+-- TEST 13: Anonymous role cannot mutate availability (INSERT / DELETE)
+-- Expected: ERROR — new row violates row security policy (no auth.uid())
+-- ============================================================
+BEGIN;
+  SET LOCAL role = anon;
+
+  SELECT 'TEST 13 — anon INSERT into availability' AS test;
+  INSERT INTO availability (room_type_id, date, status, available_count, source)
+  VALUES (
+    'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    CURRENT_DATE + 5,
+    'available',
+    1,
+    'platform'
+  );
+  -- Expected: ERROR — new row violates row security policy "availability_insert"
+ROLLBACK;
+
+-- ============================================================
+-- TEST 14: Host B cannot re-parent Host A's property_translation
+--          by changing property_id to one Host B owns (IDOR via UPDATE)
+-- Expected: ERROR — new row violates WITH CHECK on "property_translations_update"
+-- Requires: PROPERTY_B_ID — a property owned by Host B (add to SETUP block)
+-- ============================================================
+-- PROPERTY_B_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff'  -- Host B, any status
+-- TRANSLATION_A_ID — a property_translations row under PROPERTY_A_ID
+
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  -- Host A inserts a translation so there is a row to target
+  INSERT INTO property_translations
+    (property_id, locale, name, description, address, city, province)
+  VALUES
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'en',
+     'Host A Place', 'Nice stay', 'Main St', 'Bangkok', 'BKK')
+  ON CONFLICT DO NOTHING;
+
+ROLLBACK;
+
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 14 — Host B re-parents Host A translation to Host B property' AS test;
+
+  -- Host B tries to move a Host-A translation row to Host B's own property
+  UPDATE property_translations
+  SET property_id = 'ffffffff-ffff-ffff-ffff-ffffffffffff'
+  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+    AND locale = 'en';
+  -- Expected: UPDATE 0 (USING filters out Host A's row — Host B doesn't own it)
+  --           OR ERROR if the row were somehow visible (WITH CHECK would block re-parent)
+ROLLBACK;
+
+-- ============================================================
+-- TEST 15: Host B cannot DELETE Host A's seasonal_pricing (3-hop ownership)
+-- Expected: DELETE 0
+-- Requires: a seasonal_pricing row under ROOM_TYPE_A_ID
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 15 — Host B DELETE Host A seasonal_pricing (3-hop)' AS test;
+  DELETE FROM seasonal_pricing
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: DELETE 0 (3-hop ownership chain: seasonal_pricing → room_types → properties → host_profiles → user_id)
+ROLLBACK;
+
+-- ============================================================
 -- SUMMARY CHECKLIST
 -- ============================================================
 -- [ ] TEST 1:  Host B cannot SELECT draft property of Host A        → 0 rows
@@ -239,10 +327,13 @@ ROLLBACK;
 -- [ ] TEST 3:  Host B cannot DELETE Host A's property               → DELETE 0
 -- [ ] TEST 4:  Host B cannot SELECT Host A's pricing                → 0 rows
 -- [ ] TEST 5:  source='channex' INSERT blocked                      → ERROR
--- [ ] TEST 6:  source='channex' UPDATE blocked                      → ERROR
+-- [ ] TEST 6:  source='channex' UPDATE blocked                      → ERROR (requires platform row to exist)
 -- [ ] TEST 7:  Host A CAN read their own draft property             → 1 row
 -- [ ] TEST 8:  Anonymous guest sees only active properties          → active only
 -- [ ] TEST 9:  Host B cannot read Host A's property_photos          → 0 rows
 -- [ ] TEST 10: Host B cannot read Host A's availability             → 0 rows
 -- [ ] TEST 11: Host B cannot INSERT into Host A's property          → ERROR
 -- [ ] TEST 12: Host A CAN insert platform availability              → INSERT 1
+-- [ ] TEST 13: anon cannot INSERT availability                      → ERROR
+-- [ ] TEST 14: Host B re-parenting UPDATE blocked by USING          → UPDATE 0
+-- [ ] TEST 15: Host B cannot DELETE Host A's seasonal_pricing       → DELETE 0
