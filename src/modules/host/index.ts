@@ -17,3 +17,8 @@ export type { PropertyFormData, BilingualFields } from "./components/PropertyFor
 export { getRoomTypes } from "./queries/get-room-types";
 export type { RoomTypeListItem, GetRoomTypesResult } from "./queries/get-room-types";
 export { RoomTypeCard } from "./components/RoomTypeCard";
+
+export { getHostStats } from "./queries/get-host-stats";
+export { HostSidebar } from "./components/HostSidebar";
+export { DashboardStats } from "./components/DashboardStats";
+export type { HostStats } from "./types";
