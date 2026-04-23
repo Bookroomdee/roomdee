@@ -360,5 +360,33 @@
       "previous": "ก่อนหน้า",
       "next": "ถัดไป"
     }
+  },
+  "propertyList": {
+    "title": "ที่พักของฉัน",
+    "createProperty": "+ สร้างที่พัก",
+    "edit": "แก้ไข",
+    "untitledProperty": "ที่พักไม่มีชื่อ",
+    "noPhoto": "ไม่มีรูป",
+    "empty": {
+      "heading": "ยังไม่มีที่พัก",
+      "description": "สร้างที่พักแรกของคุณเพื่อเริ่มรับการจอง"
+    },
+    "status": {
+      "draft": "ฉบับร่าง",
+      "pending_review": "รอการตรวจสอบ",
+      "active": "เปิดรับจอง",
+      "suspended": "ระงับชั่วคราว",
+      "archived": "เก็บถาวร"
+    },
+    "type": {
+      "hotel": "โรงแรม",
+      "resort": "รีสอร์ท",
+      "condo": "คอนโด",
+      "rental_house": "บ้านเช่า"
+    },
+    "pagination": {
+      "next": "ถัดไป",
+      "nextLabel": "โหลดหน้าถัดไปของที่พัก"
+    }
   }
 }

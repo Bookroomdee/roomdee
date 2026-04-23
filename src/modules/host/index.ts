@@ -21,3 +21,7 @@ export { getHostStats } from "./queries/get-host-stats";
 export { HostSidebar } from "./components/HostSidebar";
 export { DashboardStats } from "./components/DashboardStats";
 export type { HostStats } from "./types";
+
+export { getHostProperties } from "./queries/get-host-properties";
+export type { PropertyListItem, GetHostPropertiesResult } from "./queries/get-host-properties";
+export { PropertyCard } from "./components/PropertyCard";

@@ -360,5 +360,33 @@
       "previous": "Previous",
       "next": "Next"
     }
+  },
+  "propertyList": {
+    "title": "My Properties",
+    "createProperty": "+ Create Property",
+    "edit": "Edit",
+    "untitledProperty": "Untitled Property",
+    "noPhoto": "No photo",
+    "empty": {
+      "heading": "No properties yet",
+      "description": "Create your first property to start accepting bookings."
+    },
+    "status": {
+      "draft": "Draft",
+      "pending_review": "Pending Review",
+      "active": "Active",
+      "suspended": "Suspended",
+      "archived": "Archived"
+    },
+    "type": {
+      "hotel": "Hotel",
+      "resort": "Resort",
+      "condo": "Condo",
+      "rental_house": "Rental House"
+    },
+    "pagination": {
+      "next": "Next",
+      "nextLabel": "Load next page of properties"
+    }
   }
 }
