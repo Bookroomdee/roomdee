@@ -76,7 +76,13 @@ export async function updateAvailability(rawInput: unknown): Promise<void> {
   const datesToUpdate = input.dates.filter((d) => !fullyBookedDates.has(d) && !channexDates.has(d));
 
   // ถ้าทุกวันถูก filter ออกหมด ไม่ต้องทำอะไร
-  if (datesToUpdate.length === 0) return;
+  if (datesToUpdate.length === 0) {
+    logger.info(
+      { userId: user.id, roomTypeId: input.roomTypeId, reason: "all_dates_protected" },
+      "availability.update.skipped"
+    );
+    return;
+  }
 
   // ─── 5. Upsert — INSERT or UPDATE status only ─────────────────────────────
   // INSERT ใหม่: ใส่ availableCount = totalUnits (ไม่ใส่ 0 เพราะจะเข้าใจผิดว่าเต็ม)
