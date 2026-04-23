@@ -13,7 +13,7 @@ export function getRequiredRole(pathname: string): Role | null {
   for (const [group, role] of Object.entries(PROTECTED_ROUTES)) {
     if (
       group === "(host)" &&
-      new RegExp(`/(${lp})/(dashboard|properties|bookings|payouts)`).test(pathname)
+      new RegExp(`/(${lp})/(dashboard|properties|bookings|payouts|calendar)`).test(pathname)
     ) {
       return role;
     }

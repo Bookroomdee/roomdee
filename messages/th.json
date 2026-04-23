@@ -76,7 +76,13 @@
     "backToLogin": "กลับไปเข้าสู่ระบบ"
   },
   "host": {
-    "dashboard": "แดชบอร์ด",
+    "dashboard": {
+      "title": "ภาพรวม",
+      "subtitle": "สรุปกิจกรรมการเป็นเจ้าของที่พักของคุณ",
+      "totalProperties": "ที่พักทั้งหมด",
+      "activeProperties": "ที่พักที่เปิดรับ",
+      "pendingBookings": "การจองที่รอดำเนินการ"
+    },
     "properties": "ที่พักของฉัน",
     "bookings": "การจอง",
     "payouts": "การจ่ายเงิน",
@@ -179,6 +185,13 @@
         "draftFailed": "บันทึกที่พักไม่สำเร็จ กรุณาลองอีกครั้ง",
         "uploadFailed": "อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง"
       }
+    },
+    "sidebar": {
+      "title": "RoomDee Host",
+      "dashboard": "ภาพรวม",
+      "properties": "ที่พักของฉัน",
+      "calendar": "ปฏิทิน",
+      "payouts": "การจ่ายเงิน"
     }
   },
   "becomeHost": {

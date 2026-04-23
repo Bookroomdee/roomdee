@@ -76,7 +76,13 @@
     "backToLogin": "Back to login"
   },
   "host": {
-    "dashboard": "Dashboard",
+    "dashboard": {
+      "title": "Overview",
+      "subtitle": "Your hosting activity at a glance",
+      "totalProperties": "Total Properties",
+      "activeProperties": "Active Properties",
+      "pendingBookings": "Pending Bookings"
+    },
     "properties": "My Properties",
     "bookings": "Bookings",
     "payouts": "Payouts",
@@ -179,6 +185,13 @@
         "draftFailed": "Failed to save property. Please try again.",
         "uploadFailed": "Photo upload failed. Please retry."
       }
+    },
+    "sidebar": {
+      "title": "RoomDee Host",
+      "dashboard": "Dashboard",
+      "properties": "My Properties",
+      "calendar": "Calendar",
+      "payouts": "Payouts"
     }
   },
   "becomeHost": {
