@@ -25,3 +25,9 @@ export type { HostStats } from "./types";
 export { getHostProperties } from "./queries/get-host-properties";
 export type { PropertyListItem, GetHostPropertiesResult } from "./queries/get-host-properties";
 export { PropertyCard } from "./components/PropertyCard";
+
+export { getAvailability } from "./queries/get-availability";
+export type { AvailabilityRow } from "./queries/get-availability";
+export { fetchAvailabilityAction } from "./actions/fetch-availability";
+export { updateAvailability } from "./actions/update-availability";
+export { AvailabilityCalendar } from "./components/AvailabilityCalendar";
