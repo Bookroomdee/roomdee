@@ -22,11 +22,13 @@
 -- ============================================================
 -- SETUP — replace these with real UUIDs from your database
 -- ============================================================
--- HOST_A_USER_ID   = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
--- HOST_B_USER_ID   = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
--- PROPERTY_A_ID    = 'cccccccc-cccc-cccc-cccc-cccccccccccc'  -- Host A, status='draft'
--- PROPERTY_C_ID    = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee'  -- Host A, status='active'
--- ROOM_TYPE_A_ID   = 'dddddddd-dddd-dddd-dddd-dddddddddddd'  -- under PROPERTY_A_ID
+-- HOST_A_USER_ID     = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+-- HOST_B_USER_ID     = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+-- PROPERTY_A_ID      = 'cccccccc-cccc-cccc-cccc-cccccccccccc'  -- Host A, status='draft'
+-- PROPERTY_B_ID      = 'ffffffff-ffff-ffff-ffff-ffffffffffff'  -- Host B, any status
+-- PROPERTY_C_ID      = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee'  -- Host A, status='active'
+-- ROOM_TYPE_A_ID     = 'dddddddd-dddd-dddd-dddd-dddddddddddd'  -- under PROPERTY_A_ID
+-- ROOM_TYPE_C_ID     = 'ffffffff-0000-0000-0000-ffffffffffff'  -- under PROPERTY_C_ID (active)
 
 -- ============================================================
 -- TEST 1: Host B cannot SELECT Host A's draft property
@@ -337,7 +339,8 @@ ROLLBACK;
 -- ============================================================
 -- TEST 17: Host A CAN UPDATE their own property_photo (positive)
 -- Expected: UPDATE 1
--- Requires: a property_photos row under PROPERTY_A_ID (PHOTO_A_ID)
+-- Note: photo row is seeded inside this transaction so the test is
+--       self-contained and deterministic regardless of DB state.
 -- ============================================================
 BEGIN;
   SET LOCAL role = authenticated;
@@ -345,15 +348,31 @@ BEGIN;
 
   SELECT auth.uid() AS resolved_uid;
   SELECT 'TEST 17 — Host A UPDATE their own property_photo' AS test;
+
+  -- Seed a photo row so the UPDATE always has something to target
+  INSERT INTO property_photos (property_id, storage_path, url, thumbnail_url, sort_order)
+  VALUES (
+    'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    'properties/test/rls-test-photo.webp',
+    'https://example.com/rls-test-photo.webp',
+    'https://example.com/rls-test-thumb.webp',
+    0
+  );
+  -- Expected: INSERT 1
+
   UPDATE property_photos
   SET sort_order = 1
-  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
-  -- Expected: UPDATE 1 (or UPDATE 0 if no photos exist — seed a row first)
+  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+    AND storage_path = 'properties/test/rls-test-photo.webp';
+  -- Expected: UPDATE 1 (deterministic — row was just inserted above)
 ROLLBACK;
 
 -- ============================================================
 -- TEST 18: Host A CAN INSERT and UPDATE room_type_pricing (positive)
--- Expected: INSERT 1 then UPDATE 1
+-- Expected: INSERT 1 (or upsert) then UPDATE 1
+-- Note: room_type_id is UNIQUE in room_type_pricing (1 pricing row per room type).
+--       ON CONFLICT DO UPDATE ensures the test works even if a pricing row already
+--       exists for ROOM_TYPE_A_ID in the database.
 -- ============================================================
 BEGIN;
   SET LOCAL role = authenticated;
@@ -362,15 +381,78 @@ BEGIN;
   SELECT auth.uid() AS resolved_uid;
   SELECT 'TEST 18 — Host A INSERT + UPDATE room_type_pricing on own room type' AS test;
   INSERT INTO room_type_pricing
-    (room_type_id, base_price, currency, min_stay_nights)
+    (room_type_id, nightly_rate, currency)
   VALUES
-    ('dddddddd-dddd-dddd-dddd-dddddddddddd', 1500.00, 'THB', 1);
-  -- Expected: INSERT 1
+    ('dddddddd-dddd-dddd-dddd-dddddddddddd', 1500.00, 'THB')
+  ON CONFLICT (room_type_id) DO UPDATE SET nightly_rate = EXCLUDED.nightly_rate;
+  -- Expected: INSERT 1 (or UPDATE 1 on conflict — either means RLS allowed the write)
 
   UPDATE room_type_pricing
-  SET base_price = 1800.00
+  SET nightly_rate = 1800.00
   WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
   -- Expected: UPDATE 1
+ROLLBACK;
+
+-- ============================================================
+-- TEST 19: Anonymous guest CAN SELECT property_translations of active property
+-- Expected: rows returned (positive — active property data is public)
+-- Requires: at least 1 translation row for PROPERTY_C_ID
+-- ============================================================
+BEGIN;
+  SET LOCAL role = anon;
+
+  SELECT 'TEST 19 — anon SELECT property_translations of active property' AS test;
+  SELECT locale, name FROM property_translations
+  WHERE property_id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
+  -- Expected: 1+ rows (translations of active property are publicly readable)
+
+  -- Verify: anon CANNOT see translations of the draft property
+  SELECT locale, name FROM property_translations
+  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: 0 rows (draft property translations are invisible to anon)
+ROLLBACK;
+
+-- ============================================================
+-- TEST 20: Anonymous guest CAN SELECT availability of active property
+-- Expected: rows returned (positive — guests need availability to check dates)
+-- Requires: at least 1 availability row for ROOM_TYPE_C_ID
+-- ============================================================
+BEGIN;
+  SET LOCAL role = anon;
+
+  SELECT 'TEST 20 — anon SELECT availability of active property' AS test;
+  SELECT date, available_count, source FROM availability
+  WHERE room_type_id = 'ffffffff-0000-0000-0000-ffffffffffff';
+  -- Expected: 1+ rows (availability of active property visible to all)
+
+  -- Verify: anon CANNOT see availability of draft property's room types
+  SELECT date, available_count FROM availability
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: 0 rows (draft property availability invisible to anon)
+ROLLBACK;
+
+-- ============================================================
+-- TEST 21: Host A CAN INSERT a new property for themselves (positive)
+-- Expected: INSERT 1 — ownership resolved via subquery, not client-sent ID
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 21 — Host A INSERT new property owned by themselves' AS test;
+
+  INSERT INTO properties (host_id, slug, type, latitude, longitude)
+  VALUES (
+    (SELECT id FROM host_profiles WHERE user_id = auth.uid()),
+    'rls-test-property-' || gen_random_uuid()::text,
+    'house',
+    '13.7563',
+    '100.5018'
+  );
+  -- Expected: INSERT 1
+  -- Note: host_id is resolved via subquery from auth.uid() — not from client input.
+  --       If HOST_A has no host_profile, EXISTS fails and INSERT is blocked (correct).
 ROLLBACK;
 
 -- ============================================================
@@ -392,5 +474,8 @@ ROLLBACK;
 -- [ ] TEST 14: Host B re-parenting UPDATE blocked by USING          → UPDATE 0
 -- [ ] TEST 15: Host B cannot DELETE Host A's seasonal_pricing       → DELETE 0
 -- [ ] TEST 16: Host A CAN INSERT property_translation               → INSERT 1
--- [ ] TEST 17: Host A CAN UPDATE their own property_photo           → UPDATE 1
--- [ ] TEST 18: Host A CAN INSERT + UPDATE room_type_pricing         → INSERT 1, UPDATE 1
+-- [ ] TEST 17: Host A CAN INSERT + UPDATE their own property_photo  → INSERT 1, UPDATE 1
+-- [ ] TEST 18: Host A CAN INSERT + UPDATE room_type_pricing         → INSERT/UPSERT 1, UPDATE 1
+-- [ ] TEST 19: anon CAN SELECT translations of active property      → 1+ rows; draft → 0 rows
+-- [ ] TEST 20: anon CAN SELECT availability of active property      → 1+ rows; draft → 0 rows
+-- [ ] TEST 21: Host A CAN INSERT new property for themselves        → INSERT 1

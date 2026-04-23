@@ -10,7 +10,11 @@
 -- Scope: 10 tables — properties, property_translations, property_photos,
 --        property_amenities, room_types, room_type_translations,
 --        room_type_photos, room_type_pricing, seasonal_pricing, availability
--- TODO: pricing_suggestions RLS — deferred to a future SP (out of scope for PR #43)
+--
+-- Out of scope (deferred to a future SP):
+--   pricing_suggestions   — TODO: needs host-owned SELECT + admin INSERT/UPDATE policy
+--   amenities             — TODO: needs public SELECT (no auth required) + admin-only INSERT/UPDATE/DELETE
+--   amenity_translations  — TODO: same as amenities — public read, admin write
 --
 -- Design rules:
 --   1. Per-operation policies (NOT FOR ALL) on every table
