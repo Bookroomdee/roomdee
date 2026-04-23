@@ -15,7 +15,9 @@ export async function fetchAvailabilityAction(rawInput: unknown): Promise<Availa
 
   // 2. Validate — Zod .parse() (throws ZodError on invalid input)
   // NOTE: userId is injected from server-side auth, overwriting any client-provided value
-  const input = GetAvailabilitySchema.parse({ ...(rawInput as object), userId: user.id });
+  // NOTE: Guard against null rawInput to prevent TypeError when spreading
+  const safeInput = rawInput !== null && typeof rawInput === "object" ? rawInput : {};
+  const input = GetAvailabilitySchema.parse({ ...safeInput, userId: user.id });
 
   // 3. Query — getAvailability enforces ownership via INNER JOINs
   return getAvailability(input);
