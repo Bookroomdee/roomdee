@@ -7,7 +7,6 @@ export { BecomeHostForm } from "./components/BecomeHostForm";
 export { PropertyForm } from "./components/PropertyForm";
 
 export { getAmenities } from "./queries/get-amenities";
-export { getHostProfileOrThrow } from "./queries/get-host-profile-or-throw";
 
 export type { BecomeHostInput } from "./validators/become-host";
 export type { CreatePropertyDraftInput, SavePropertyPhotoInput } from "./validators/property";
@@ -17,6 +16,11 @@ export type { PropertyFormData, BilingualFields } from "./components/PropertyFor
 export { getRoomTypes } from "./queries/get-room-types";
 export type { RoomTypeListItem, GetRoomTypesResult } from "./queries/get-room-types";
 export { RoomTypeCard } from "./components/RoomTypeCard";
+
+export { getHostStats } from "./queries/get-host-stats";
+export { HostSidebar } from "./components/HostSidebar";
+export { DashboardStats } from "./components/DashboardStats";
+export type { HostStats } from "./types";
 
 export { getHostProperties } from "./queries/get-host-properties";
 export type { PropertyListItem, GetHostPropertiesResult } from "./queries/get-host-properties";

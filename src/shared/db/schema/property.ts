@@ -1,4 +1,13 @@
-import { pgTable, uuid, text, boolean, timestamp, integer, primaryKey } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  text,
+  boolean,
+  timestamp,
+  integer,
+  primaryKey,
+  index,
+} from "drizzle-orm/pg-core";
 import { hostProfiles } from "./user";
 import {
   PROPERTY_TYPES,
@@ -9,30 +18,37 @@ import {
   LOCALES,
 } from "@/shared/types";
 
-export const properties = pgTable("properties", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  hostId: uuid("host_id")
-    .notNull()
-    .references(() => hostProfiles.id, { onDelete: "cascade" }),
-  slug: text("slug").unique().notNull(),
-  type: text("type", { enum: PROPERTY_TYPES }).notNull(),
-  status: text("status", { enum: PROPERTY_STATUSES }).notNull().default("draft"),
-  bookingMode: text("booking_mode", { enum: BOOKING_MODES }).notNull().default("instant"),
-  paymentPolicy: text("payment_policy", { enum: PAYMENT_POLICIES })
-    .notNull()
-    .default("full_upfront"),
-  cancellationPolicy: text("cancellation_policy", { enum: CANCELLATION_POLICIES })
-    .notNull()
-    .default("moderate"),
-  channexPropertyId: text("channex_property_id"),
-  petFriendly: boolean("pet_friendly").notNull().default(false),
-  // PostGIS location stored as text — we use raw SQL for geo queries
-  // Actual column type: GEOGRAPHY(POINT, 4326) — created via migration SQL
-  latitude: text("latitude").notNull(),
-  longitude: text("longitude").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const properties = pgTable(
+  "properties",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    hostId: uuid("host_id")
+      .notNull()
+      .references(() => hostProfiles.id, { onDelete: "cascade" }),
+    slug: text("slug").unique().notNull(),
+    type: text("type", { enum: PROPERTY_TYPES }).notNull(),
+    status: text("status", { enum: PROPERTY_STATUSES }).notNull().default("draft"),
+    bookingMode: text("booking_mode", { enum: BOOKING_MODES }).notNull().default("instant"),
+    paymentPolicy: text("payment_policy", { enum: PAYMENT_POLICIES })
+      .notNull()
+      .default("full_upfront"),
+    cancellationPolicy: text("cancellation_policy", { enum: CANCELLATION_POLICIES })
+      .notNull()
+      .default("moderate"),
+    channexPropertyId: text("channex_property_id"),
+    petFriendly: boolean("pet_friendly").notNull().default(false),
+    // PostGIS location stored as text — we use raw SQL for geo queries
+    // Actual column type: GEOGRAPHY(POINT, 4326) — created via migration SQL
+    latitude: text("latitude").notNull(),
+    longitude: text("longitude").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_properties_host_id").on(table.hostId),
+    index("idx_properties_status").on(table.status),
+  ]
+);
 
 export const propertyTranslations = pgTable("property_translations", {
   id: uuid("id").primaryKey().defaultRandom(),
