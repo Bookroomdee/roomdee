@@ -4,9 +4,10 @@ import { z } from "zod";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // daysBetween — คำนวณจำนวนวันระหว่างวันสองวัน
-// ⚠️ CRITICAL: ต้อง append "T00:00:00" เพื่อให้ Date object parse เป็น UTC midnight
-// ปัญหา: new Date("YYYY-MM-DD") จะ parse เป็น UTC ซึ่งเมื่อเป็น timezone Thai (UTC+7) จะเลื่อนไปจากที่คาดหวัง
-// solution: new Date("YYYY-MM-DDT00:00:00") ensures consistent UTC midnight across timezones
+// ⚠️ CRITICAL: ต้อง append "T00:00:00" (ไม่มี Z) เพื่อให้ parse เป็น local midnight
+// ปัญหา: new Date("YYYY-MM-DD") ถูก JS spec parse เป็น UTC midnight
+//        เมื่ออยู่ใน timezone Thai (UTC+7) วันจะเลื่อนไป -7 ชั่วโมง ทำให้ได้วันผิด
+// solution: new Date("YYYY-MM-DDT00:00:00") parses as local midnight — ถูกต้องทุก timezone
 function daysBetween(a: string, b: string): number {
   const msPerDay = 86_400_000; // milliseconds in one day
   return Math.round(
@@ -19,6 +20,10 @@ function daysBetween(a: string, b: string): number {
 // - userId: UUID ของ user (host) ที่ทำการ query
 // - startDate & endDate: ต้องเป็น format YYYY-MM-DD
 // - refine: ตรวจสอบว่าช่วงเวลาไม่เกิน 90 วัน (เหตุผล: ป้องกัน performance issue จากการ query ข้อมูลจำนวนมาก)
+/**
+ * NOTE: `userId` must ALWAYS be injected from `supabase.auth.getUser()` server-side.
+ * Never pass a client-supplied userId — this schema validates shape, not trust.
+ */
 export const GetAvailabilitySchema = z
   .object({
     roomTypeId: z.string().uuid(),
