@@ -388,5 +388,26 @@
       "next": "Next",
       "nextLabel": "Load next page of properties"
     }
+  },
+  "availability": {
+    "title": "Availability",
+    "legend": {
+      "available": "Available",
+      "blocked": "Blocked",
+      "fullyBooked": "Fully booked (read-only)"
+    },
+    "batch": {
+      "blockAll": "Block all",
+      "unblockAll": "Unblock all",
+      "clear": "Clear"
+    },
+    "nav": {
+      "prev": "Previous month",
+      "next": "Next month"
+    },
+    "toast": {
+      "success": "Availability updated",
+      "error": "Failed to update. Please try again."
+    }
   }
 }
