@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/shared/lib/supabase/get-user";
@@ -5,7 +6,7 @@ import { getHostStats, DashboardStats } from "@/modules/host";
 
 type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "host" });
   return { title: t("dashboard.title") };
@@ -33,6 +34,7 @@ export default async function HostDashboardPage({ params }: Props) {
       </div>
       <DashboardStats
         stats={stats}
+        locale={locale}
         labels={{
           totalProperties: t("dashboard.totalProperties"),
           activeProperties: t("dashboard.activeProperties"),

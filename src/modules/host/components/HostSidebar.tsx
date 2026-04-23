@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Building2, CalendarDays, Banknote } from "lucide-react";
 
@@ -25,28 +26,31 @@ export function HostSidebar({ locale, labels }: HostSidebarProps) {
   const pathname = usePathname();
 
   // Route group "(host)" is NOT a URL segment — paths are /{locale}/dashboard etc.
-  const navItems: NavItem[] = [
-    {
-      href: `/${locale}/dashboard`,
-      label: labels.dashboard,
-      icon: <LayoutDashboard size={18} />,
-    },
-    {
-      href: `/${locale}/properties`,
-      label: labels.properties,
-      icon: <Building2 size={18} />,
-    },
-    {
-      href: `/${locale}/calendar`,
-      label: labels.calendar,
-      icon: <CalendarDays size={18} />,
-    },
-    {
-      href: `/${locale}/payouts`,
-      label: labels.payouts,
-      icon: <Banknote size={18} />,
-    },
-  ];
+  const navItems = useMemo<NavItem[]>(
+    () => [
+      {
+        href: `/${locale}/dashboard`,
+        label: labels.dashboard,
+        icon: <LayoutDashboard size={18} />,
+      },
+      {
+        href: `/${locale}/properties`,
+        label: labels.properties,
+        icon: <Building2 size={18} />,
+      },
+      {
+        href: `/${locale}/calendar`,
+        label: labels.calendar,
+        icon: <CalendarDays size={18} />,
+      },
+      {
+        href: `/${locale}/payouts`,
+        label: labels.payouts,
+        icon: <Banknote size={18} />,
+      },
+    ],
+    [locale, labels]
+  );
 
   return (
     <aside
@@ -56,7 +60,7 @@ export function HostSidebar({ locale, labels }: HostSidebarProps) {
       <div className="p-6 border-b border-gray-700">
         <h2 className="text-lg font-bold tracking-tight">{labels.title}</h2>
       </div>
-      <nav className="flex-1 p-4 flex flex-col gap-1">
+      <nav aria-label={labels.title} className="flex-1 p-4 flex flex-col gap-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
           return (

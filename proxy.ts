@@ -53,8 +53,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // User is logged in — check if they have the required role
-    // app_metadata is server-only (service role key required) — cannot be forged by the client
+    // First-layer role check via JWT app_metadata (set by service-role key, cannot be forged).
+    // A second-layer DB check runs in layout.tsx for defence-in-depth.
+    // Source of truth for role: become-host action must update BOTH app_metadata AND userRoles table.
     const userRole = user.app_metadata?.role as Role | undefined;
     if (userRole !== requiredRole) {
       // Wrong role — redirect to home page

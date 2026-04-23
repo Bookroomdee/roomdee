@@ -7,7 +7,6 @@ export { BecomeHostForm } from "./components/BecomeHostForm";
 export { PropertyForm } from "./components/PropertyForm";
 
 export { getAmenities } from "./queries/get-amenities";
-export { getHostProfileOrThrow } from "./queries/get-host-profile-or-throw";
 
 export type { BecomeHostInput } from "./validators/become-host";
 export type { CreatePropertyDraftInput, SavePropertyPhotoInput } from "./validators/property";

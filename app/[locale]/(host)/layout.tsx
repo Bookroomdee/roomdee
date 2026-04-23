@@ -24,6 +24,10 @@ export default async function HostLayout({
     redirect(`/${locale}/login`);
   }
 
+  // Role check against userRoles DB table — second layer of defence after proxy.
+  // proxy.ts checks app_metadata.role (JWT, set by service-role key on become-host).
+  // This layout checks the DB directly so a stale JWT cannot bypass server-component guards.
+  // Both sources must stay in sync: the become-host action must update BOTH app_metadata AND userRoles.
   const hostRole = await db
     .select({ role: userRoles.role })
     .from(userRoles)
