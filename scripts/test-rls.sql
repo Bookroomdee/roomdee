@@ -267,17 +267,19 @@ ROLLBACK;
 -- ============================================================
 -- TEST 14: Host B cannot re-parent Host A's property_translation
 --          by changing property_id to one Host B owns (IDOR via UPDATE)
--- Expected: ERROR — new row violates WITH CHECK on "property_translations_update"
+-- Expected: UPDATE 0 (USING filters out Host A's row — Host B doesn't own it)
+--           The seed INSERT and the attacker UPDATE are in ONE transaction so
+--           the row actually exists when Host B tries to update it. If the row
+--           were somehow visible, WITH CHECK would block the re-parent.
 -- Requires: PROPERTY_B_ID — a property owned by Host B (add to SETUP block)
 -- ============================================================
 -- PROPERTY_B_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff'  -- Host B, any status
--- TRANSLATION_A_ID — a property_translations row under PROPERTY_A_ID
 
 BEGIN;
+  -- Step 1: seed a Host-A translation row (as the postgres/service role)
   SET LOCAL role = authenticated;
   SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
 
-  -- Host A inserts a translation so there is a row to target
   INSERT INTO property_translations
     (property_id, locale, name, description, address, city, province)
   VALUES
@@ -285,22 +287,17 @@ BEGIN;
      'Host A Place', 'Nice stay', 'Main St', 'Bangkok', 'BKK')
   ON CONFLICT DO NOTHING;
 
-ROLLBACK;
-
-BEGIN;
-  SET LOCAL role = authenticated;
+  -- Step 2: switch to Host B and attempt the re-parent
   SET LOCAL "request.jwt.claims" = '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}';
 
   SELECT auth.uid() AS resolved_uid;
   SELECT 'TEST 14 — Host B re-parents Host A translation to Host B property' AS test;
 
-  -- Host B tries to move a Host-A translation row to Host B's own property
   UPDATE property_translations
   SET property_id = 'ffffffff-ffff-ffff-ffff-ffffffffffff'
   WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
     AND locale = 'en';
   -- Expected: UPDATE 0 (USING filters out Host A's row — Host B doesn't own it)
-  --           OR ERROR if the row were somehow visible (WITH CHECK would block re-parent)
 ROLLBACK;
 
 -- ============================================================
@@ -317,6 +314,63 @@ BEGIN;
   DELETE FROM seasonal_pricing
   WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
   -- Expected: DELETE 0 (3-hop ownership chain: seasonal_pricing → room_types → properties → host_profiles → user_id)
+ROLLBACK;
+
+-- ============================================================
+-- TEST 16: Host A CAN INSERT a property_translation (positive)
+-- Expected: INSERT 1
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 16 — Host A INSERT property_translation on own property' AS test;
+  INSERT INTO property_translations
+    (property_id, locale, name, description, address, city, province)
+  VALUES
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'th',
+     'บ้านพักโฮสต์ A', 'ที่พักดีมาก', 'ถนนหลัก', 'กรุงเทพ', 'กรุงเทพมหานคร');
+  -- Expected: INSERT 1
+ROLLBACK;
+
+-- ============================================================
+-- TEST 17: Host A CAN UPDATE their own property_photo (positive)
+-- Expected: UPDATE 1
+-- Requires: a property_photos row under PROPERTY_A_ID (PHOTO_A_ID)
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 17 — Host A UPDATE their own property_photo' AS test;
+  UPDATE property_photos
+  SET sort_order = 1
+  WHERE property_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  -- Expected: UPDATE 1 (or UPDATE 0 if no photos exist — seed a row first)
+ROLLBACK;
+
+-- ============================================================
+-- TEST 18: Host A CAN INSERT and UPDATE room_type_pricing (positive)
+-- Expected: INSERT 1 then UPDATE 1
+-- ============================================================
+BEGIN;
+  SET LOCAL role = authenticated;
+  SET LOCAL "request.jwt.claims" = '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}';
+
+  SELECT auth.uid() AS resolved_uid;
+  SELECT 'TEST 18 — Host A INSERT + UPDATE room_type_pricing on own room type' AS test;
+  INSERT INTO room_type_pricing
+    (room_type_id, base_price, currency, min_stay_nights)
+  VALUES
+    ('dddddddd-dddd-dddd-dddd-dddddddddddd', 1500.00, 'THB', 1);
+  -- Expected: INSERT 1
+
+  UPDATE room_type_pricing
+  SET base_price = 1800.00
+  WHERE room_type_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  -- Expected: UPDATE 1
 ROLLBACK;
 
 -- ============================================================
@@ -337,3 +391,6 @@ ROLLBACK;
 -- [ ] TEST 13: anon cannot INSERT availability                      → ERROR
 -- [ ] TEST 14: Host B re-parenting UPDATE blocked by USING          → UPDATE 0
 -- [ ] TEST 15: Host B cannot DELETE Host A's seasonal_pricing       → DELETE 0
+-- [ ] TEST 16: Host A CAN INSERT property_translation               → INSERT 1
+-- [ ] TEST 17: Host A CAN UPDATE their own property_photo           → UPDATE 1
+-- [ ] TEST 18: Host A CAN INSERT + UPDATE room_type_pricing         → INSERT 1, UPDATE 1

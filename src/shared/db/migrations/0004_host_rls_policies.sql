@@ -10,6 +10,7 @@
 -- Scope: 10 tables — properties, property_translations, property_photos,
 --        property_amenities, room_types, room_type_translations,
 --        room_type_photos, room_type_pricing, seasonal_pricing, availability
+-- TODO: pricing_suggestions RLS — deferred to a future SP (out of scope for PR #43)
 --
 -- Design rules:
 --   1. Per-operation policies (NOT FOR ALL) on every table
@@ -24,6 +25,8 @@
 --      role used by migration runners) — prevents accidental RLS bypass
 -- ============================================================
 
+BEGIN;
+
 -- ============================================================
 -- Performance indexes for RLS EXISTS subqueries
 -- Without these, every RLS check becomes a sequential scan at scale.
@@ -31,8 +34,8 @@
 
 -- 1-hop child tables: property_id → properties.id (PK, already indexed)
 --    but we need indexes on the referencing side for outer→inner traversal
-CREATE INDEX IF NOT EXISTS idx_property_translations_property_id
-  ON property_translations (property_id);
+-- idx_property_translations_property_id: SKIPPED — covered by the Drizzle-generated
+--   unique constraint uq_property_locale (property_id, locale); prefix is sufficient.
 
 CREATE INDEX IF NOT EXISTS idx_property_photos_property_id
   ON property_photos (property_id);
@@ -69,30 +72,30 @@ CREATE INDEX IF NOT EXISTS idx_room_types_property_id
 ALTER TABLE properties ENABLE ROW LEVEL SECURITY;
 ALTER TABLE properties FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "properties_select" ON properties
+CREATE OR REPLACE POLICY "properties_select" ON properties
   FOR SELECT USING (
-    host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())
+    EXISTS (SELECT 1 FROM host_profiles hp WHERE hp.id = properties.host_id AND hp.user_id = auth.uid())
     OR status = 'active'
   );
 
-CREATE POLICY "properties_insert" ON properties
+CREATE OR REPLACE POLICY "properties_insert" ON properties
   FOR INSERT WITH CHECK (
-    host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())
+    EXISTS (SELECT 1 FROM host_profiles hp WHERE hp.id = properties.host_id AND hp.user_id = auth.uid())
   );
 
-CREATE POLICY "properties_update" ON properties
+CREATE OR REPLACE POLICY "properties_update" ON properties
   FOR UPDATE
   USING (
-    host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())
+    EXISTS (SELECT 1 FROM host_profiles hp WHERE hp.id = properties.host_id AND hp.user_id = auth.uid())
   )
   WITH CHECK (
     -- Prevents changing host_id to another host's profile
-    host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())
+    EXISTS (SELECT 1 FROM host_profiles hp WHERE hp.id = properties.host_id AND hp.user_id = auth.uid())
   );
 
-CREATE POLICY "properties_delete" ON properties
+CREATE OR REPLACE POLICY "properties_delete" ON properties
   FOR DELETE USING (
-    host_id IN (SELECT id FROM host_profiles WHERE user_id = auth.uid())
+    EXISTS (SELECT 1 FROM host_profiles hp WHERE hp.id = properties.host_id AND hp.user_id = auth.uid())
   );
 
 -- ============================================================
@@ -102,7 +105,7 @@ CREATE POLICY "properties_delete" ON properties
 ALTER TABLE property_translations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE property_translations FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "property_translations_select" ON property_translations
+CREATE OR REPLACE POLICY "property_translations_select" ON property_translations
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -117,7 +120,7 @@ CREATE POLICY "property_translations_select" ON property_translations
     )
   );
 
-CREATE POLICY "property_translations_insert" ON property_translations
+CREATE OR REPLACE POLICY "property_translations_insert" ON property_translations
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM properties p
@@ -127,7 +130,7 @@ CREATE POLICY "property_translations_insert" ON property_translations
     )
   );
 
-CREATE POLICY "property_translations_update" ON property_translations
+CREATE OR REPLACE POLICY "property_translations_update" ON property_translations
   FOR UPDATE
   USING (
     EXISTS (
@@ -147,7 +150,7 @@ CREATE POLICY "property_translations_update" ON property_translations
     )
   );
 
-CREATE POLICY "property_translations_delete" ON property_translations
+CREATE OR REPLACE POLICY "property_translations_delete" ON property_translations
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -164,7 +167,7 @@ CREATE POLICY "property_translations_delete" ON property_translations
 ALTER TABLE property_photos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE property_photos FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "property_photos_select" ON property_photos
+CREATE OR REPLACE POLICY "property_photos_select" ON property_photos
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -179,7 +182,7 @@ CREATE POLICY "property_photos_select" ON property_photos
     )
   );
 
-CREATE POLICY "property_photos_insert" ON property_photos
+CREATE OR REPLACE POLICY "property_photos_insert" ON property_photos
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM properties p
@@ -189,7 +192,7 @@ CREATE POLICY "property_photos_insert" ON property_photos
     )
   );
 
-CREATE POLICY "property_photos_update" ON property_photos
+CREATE OR REPLACE POLICY "property_photos_update" ON property_photos
   FOR UPDATE
   USING (
     EXISTS (
@@ -208,7 +211,7 @@ CREATE POLICY "property_photos_update" ON property_photos
     )
   );
 
-CREATE POLICY "property_photos_delete" ON property_photos
+CREATE OR REPLACE POLICY "property_photos_delete" ON property_photos
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -227,7 +230,7 @@ CREATE POLICY "property_photos_delete" ON property_photos
 ALTER TABLE property_amenities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE property_amenities FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "property_amenities_select" ON property_amenities
+CREATE OR REPLACE POLICY "property_amenities_select" ON property_amenities
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -242,7 +245,7 @@ CREATE POLICY "property_amenities_select" ON property_amenities
     )
   );
 
-CREATE POLICY "property_amenities_insert" ON property_amenities
+CREATE OR REPLACE POLICY "property_amenities_insert" ON property_amenities
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM properties p
@@ -252,7 +255,7 @@ CREATE POLICY "property_amenities_insert" ON property_amenities
     )
   );
 
-CREATE POLICY "property_amenities_update" ON property_amenities
+CREATE OR REPLACE POLICY "property_amenities_update" ON property_amenities
   FOR UPDATE
   USING (
     EXISTS (
@@ -271,7 +274,7 @@ CREATE POLICY "property_amenities_update" ON property_amenities
     )
   );
 
-CREATE POLICY "property_amenities_delete" ON property_amenities
+CREATE OR REPLACE POLICY "property_amenities_delete" ON property_amenities
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -288,7 +291,7 @@ CREATE POLICY "property_amenities_delete" ON property_amenities
 ALTER TABLE room_types ENABLE ROW LEVEL SECURITY;
 ALTER TABLE room_types FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "room_types_select" ON room_types
+CREATE OR REPLACE POLICY "room_types_select" ON room_types
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -303,7 +306,7 @@ CREATE POLICY "room_types_select" ON room_types
     )
   );
 
-CREATE POLICY "room_types_insert" ON room_types
+CREATE OR REPLACE POLICY "room_types_insert" ON room_types
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM properties p
@@ -313,7 +316,7 @@ CREATE POLICY "room_types_insert" ON room_types
     )
   );
 
-CREATE POLICY "room_types_update" ON room_types
+CREATE OR REPLACE POLICY "room_types_update" ON room_types
   FOR UPDATE
   USING (
     EXISTS (
@@ -333,7 +336,7 @@ CREATE POLICY "room_types_update" ON room_types
     )
   );
 
-CREATE POLICY "room_types_delete" ON room_types
+CREATE OR REPLACE POLICY "room_types_delete" ON room_types
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM properties p
@@ -350,7 +353,7 @@ CREATE POLICY "room_types_delete" ON room_types
 ALTER TABLE room_type_translations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE room_type_translations FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "room_type_translations_select" ON room_type_translations
+CREATE OR REPLACE POLICY "room_type_translations_select" ON room_type_translations
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -367,7 +370,7 @@ CREATE POLICY "room_type_translations_select" ON room_type_translations
     )
   );
 
-CREATE POLICY "room_type_translations_insert" ON room_type_translations
+CREATE OR REPLACE POLICY "room_type_translations_insert" ON room_type_translations
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -378,7 +381,7 @@ CREATE POLICY "room_type_translations_insert" ON room_type_translations
     )
   );
 
-CREATE POLICY "room_type_translations_update" ON room_type_translations
+CREATE OR REPLACE POLICY "room_type_translations_update" ON room_type_translations
   FOR UPDATE
   USING (
     EXISTS (
@@ -399,7 +402,7 @@ CREATE POLICY "room_type_translations_update" ON room_type_translations
     )
   );
 
-CREATE POLICY "room_type_translations_delete" ON room_type_translations
+CREATE OR REPLACE POLICY "room_type_translations_delete" ON room_type_translations
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -417,7 +420,7 @@ CREATE POLICY "room_type_translations_delete" ON room_type_translations
 ALTER TABLE room_type_photos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE room_type_photos FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "room_type_photos_select" ON room_type_photos
+CREATE OR REPLACE POLICY "room_type_photos_select" ON room_type_photos
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -434,7 +437,7 @@ CREATE POLICY "room_type_photos_select" ON room_type_photos
     )
   );
 
-CREATE POLICY "room_type_photos_insert" ON room_type_photos
+CREATE OR REPLACE POLICY "room_type_photos_insert" ON room_type_photos
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -445,7 +448,7 @@ CREATE POLICY "room_type_photos_insert" ON room_type_photos
     )
   );
 
-CREATE POLICY "room_type_photos_update" ON room_type_photos
+CREATE OR REPLACE POLICY "room_type_photos_update" ON room_type_photos
   FOR UPDATE
   USING (
     EXISTS (
@@ -466,7 +469,7 @@ CREATE POLICY "room_type_photos_update" ON room_type_photos
     )
   );
 
-CREATE POLICY "room_type_photos_delete" ON room_type_photos
+CREATE OR REPLACE POLICY "room_type_photos_delete" ON room_type_photos
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -485,7 +488,7 @@ CREATE POLICY "room_type_photos_delete" ON room_type_photos
 ALTER TABLE room_type_pricing ENABLE ROW LEVEL SECURITY;
 ALTER TABLE room_type_pricing FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "room_type_pricing_select" ON room_type_pricing
+CREATE OR REPLACE POLICY "room_type_pricing_select" ON room_type_pricing
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -502,7 +505,7 @@ CREATE POLICY "room_type_pricing_select" ON room_type_pricing
     )
   );
 
-CREATE POLICY "room_type_pricing_insert" ON room_type_pricing
+CREATE OR REPLACE POLICY "room_type_pricing_insert" ON room_type_pricing
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -513,7 +516,7 @@ CREATE POLICY "room_type_pricing_insert" ON room_type_pricing
     )
   );
 
-CREATE POLICY "room_type_pricing_update" ON room_type_pricing
+CREATE OR REPLACE POLICY "room_type_pricing_update" ON room_type_pricing
   FOR UPDATE
   USING (
     EXISTS (
@@ -534,7 +537,7 @@ CREATE POLICY "room_type_pricing_update" ON room_type_pricing
     )
   );
 
-CREATE POLICY "room_type_pricing_delete" ON room_type_pricing
+CREATE OR REPLACE POLICY "room_type_pricing_delete" ON room_type_pricing
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -552,7 +555,7 @@ CREATE POLICY "room_type_pricing_delete" ON room_type_pricing
 ALTER TABLE seasonal_pricing ENABLE ROW LEVEL SECURITY;
 ALTER TABLE seasonal_pricing FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY "seasonal_pricing_select" ON seasonal_pricing
+CREATE OR REPLACE POLICY "seasonal_pricing_select" ON seasonal_pricing
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -569,7 +572,7 @@ CREATE POLICY "seasonal_pricing_select" ON seasonal_pricing
     )
   );
 
-CREATE POLICY "seasonal_pricing_insert" ON seasonal_pricing
+CREATE OR REPLACE POLICY "seasonal_pricing_insert" ON seasonal_pricing
   FOR INSERT WITH CHECK (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -580,7 +583,7 @@ CREATE POLICY "seasonal_pricing_insert" ON seasonal_pricing
     )
   );
 
-CREATE POLICY "seasonal_pricing_update" ON seasonal_pricing
+CREATE OR REPLACE POLICY "seasonal_pricing_update" ON seasonal_pricing
   FOR UPDATE
   USING (
     EXISTS (
@@ -601,7 +604,7 @@ CREATE POLICY "seasonal_pricing_update" ON seasonal_pricing
     )
   );
 
-CREATE POLICY "seasonal_pricing_delete" ON seasonal_pricing
+CREATE OR REPLACE POLICY "seasonal_pricing_delete" ON seasonal_pricing
   FOR DELETE USING (
     EXISTS (
       SELECT 1 FROM room_types rt
@@ -629,7 +632,7 @@ ALTER TABLE availability FORCE ROW LEVEL SECURITY;
 -- Guests (anon/authenticated non-host) see availability for active properties
 -- to check booking dates. No source filter on the guest branch is intentional:
 -- guests need to see the merged inventory picture (platform + channex rows).
-CREATE POLICY "availability_select" ON availability
+CREATE OR REPLACE POLICY "availability_select" ON availability
   FOR SELECT USING (
     -- Host branch: owner sees all rows regardless of source
     EXISTS (
@@ -649,7 +652,7 @@ CREATE POLICY "availability_select" ON availability
   );
 
 -- Application code may only insert platform-sourced rows
-CREATE POLICY "availability_insert" ON availability
+CREATE OR REPLACE POLICY "availability_insert" ON availability
   FOR INSERT WITH CHECK (
     source = 'platform'
     AND EXISTS (
@@ -664,7 +667,7 @@ CREATE POLICY "availability_insert" ON availability
 -- USING: restrict targeting to platform-sourced rows only (host must not
 --        be able to touch channex rows even if other columns are unchanged)
 -- WITH CHECK: new row values must also keep source = 'platform'
-CREATE POLICY "availability_update" ON availability
+CREATE OR REPLACE POLICY "availability_update" ON availability
   FOR UPDATE
   USING (
     source = 'platform'
@@ -688,7 +691,7 @@ CREATE POLICY "availability_update" ON availability
   );
 
 -- source = 'platform' in USING ensures hosts cannot delete channex-owned rows
-CREATE POLICY "availability_delete" ON availability
+CREATE OR REPLACE POLICY "availability_delete" ON availability
   FOR DELETE USING (
     source = 'platform'
     AND EXISTS (
@@ -699,3 +702,5 @@ CREATE POLICY "availability_delete" ON availability
         AND hp.user_id = auth.uid()
     )
   );
+
+COMMIT;
