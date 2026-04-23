@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { eq, and } from "drizzle-orm";
-import { createClient } from "@/shared/lib/supabase/server";
+import { getAuthUser } from "@/shared/lib/supabase/get-user";
 import { db } from "@/shared/db";
 import { userRoles } from "@/shared/db/schema/user";
 import { HostSidebar } from "@/modules/host";
@@ -16,10 +16,9 @@ export default async function HostLayout({
   const { locale } = await params;
 
   // Server-side auth guard — defence-in-depth on top of proxy enforcement
-  const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getAuthUser();
 
   if (!user) {
     redirect(`/${locale}/login`);
