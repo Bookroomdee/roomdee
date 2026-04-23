@@ -1,3 +1,5 @@
+"use client";
+
 import dynamic from "next/dynamic";
 import type { AvailabilityRow } from "@/modules/host/queries/get-availability";
 
