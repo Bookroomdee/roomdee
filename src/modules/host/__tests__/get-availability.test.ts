@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockWhere, mockSelect } = vi.hoisted(() => {
+const { mockWhere, mockSelect, mockInnerJoin } = vi.hoisted(() => {
   const mockWhere = vi.fn();
+  const mockInnerJoin = vi.fn();
   const self: Record<string, unknown> = {};
-  ["from", "innerJoin", "where"].forEach((m) => {
-    self[m] = vi.fn(() => self);
-  });
+  self["from"] = vi.fn(() => self);
+  self["innerJoin"] = mockInnerJoin.mockReturnValue(self);
   self["where"] = mockWhere;
   const mockSelect = vi.fn(() => self);
-  return { mockWhere, mockSelect };
+  return { mockWhere, mockSelect, mockInnerJoin };
 });
 
 vi.mock("@/shared/db", () => ({
@@ -45,7 +45,14 @@ describe("getAvailability", () => {
     expect(result[1]).toMatchObject({ date: "2026-04-08", status: "blocked" });
   });
 
-  it("returns empty array when ownership chain fails (DB returns nothing)", async () => {
+  it("builds 3 innerJoins for full ownership chain (roomTypes, properties, hostProfiles)", async () => {
+    mockWhere.mockResolvedValue([]);
+    await getAvailability(INPUT);
+    // 3 INNER JOINs: room_types → properties → host_profiles
+    expect(mockInnerJoin).toHaveBeenCalledTimes(3);
+  });
+
+  it("returns empty array — propagates whatever DB returns", async () => {
     mockWhere.mockResolvedValue([]);
     const result = await getAvailability({
       ...INPUT,
